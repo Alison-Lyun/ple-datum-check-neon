@@ -1,0 +1,53 @@
+# Copyright 2026 Datum Check contributors. Apache-2.0.
+"""Infer explicit output paths only from the user's live instruction."""
+import re
+import shlex
+from pathlib import Path, PurePosixPath
+
+PATH = re.compile(r"(?<![\w./:~-])(?:/|\./)?(?:[\w.-]+/)*(?:output|outputs|deliverables)/[\w./-]+\.[A-Za-z0-9]{1,9}(?![\w/-])")
+
+# Detect explicit local destinations, including a simple quoted filename.
+DESTINATION = re.compile(
+    r"\b(?:create|save|write|produce|export|deliver|submit|generate|return|output|store|place)"
+    r"(?:\s+(?:a|an|the|file|report|named|called|to|as|at|in|into|under|this|new|result|script|archive|document|output)){0,7}"
+    r"\s+[`'\"]((?:/|\./)?(?:[\w.-]+/)*[\w.-]+\.[A-Za-z0-9]{1,9})[`'\"]",re.I)
+
+def explicit_references(prompt):
+    """Do not spend a repair session on an optional file or a script default."""
+    for match in DESTINATION.finditer(prompt):
+        if not PATH.fullmatch(match[1]):yield match[1]
+    for match in PATH.finditer(prompt):
+        prefix=prompt[max(0,match.start()-130):match.start()]
+        if re.search(r"(?:\bdefault(?:s to)?|\boptional(?:ly)?|\byou may (?:also )?(?:write|save|include|produce))\s*[:=]?\s*[`'\"]?$",prefix,re.I):
+            continue
+        if re.search(r"\boptional(?: side)? (?:file|output|deliverable|attachment)\)?[ *]*\n[^\n]{0,90}$",prefix,re.I) and not re.search(r"\b(?:must|required|mandatory)\b",prefix.split('\n')[-1],re.I):
+            continue
+        yield match.group()
+
+def targets(prompt):
+    result=[]
+    for raw in explicit_references(prompt):
+        p=PurePosixPath(raw)
+        if (p.is_absolute() and not raw.startswith('/app/')) or '..' in p.parts or p in result or len(str(p))>512:
+            continue
+        result.append(p)
+    return [str(p) for p in result[:8] if p.is_absolute() or not any(
+        q.is_absolute() and q.parts[-len(p.parts):]==p.parts for q in result)]
+
+def check_command(path):
+    quoted=shlex.quote(path)
+    cmd=f"test -f {quoted} && test -s {quoted} && ! test -L {quoted}"
+    if path.endswith(".zip"):
+        code=Path(__file__).with_name("inspect_archive.py").read_text()
+        cmd+=" && python3 -c "+shlex.quote(code)+" "+quoted
+    elif path.endswith(".py"):
+        cmd+=" && python3 -c "+shlex.quote("import ast,sys; assert ast.parse(open(sys.argv[1],'rb').read()).body")+" "+quoted
+    return cmd
+
+async def missing(session,paths):
+    bad=[]
+    for p in paths:
+        r=await session.exec(check_command(p),timeout_sec=15)
+        if r.get('exit_code')!=0 or r.get('timed_out'):
+            bad.append(p)
+    return bad

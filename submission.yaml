@@ -1,0 +1,32 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: datum-neon
+model_api: google-cloud/gemini-4-neon
+install: >-
+  mkdir /opt/harness/hermes
+  && ( curl -fsSL --retry 3 --max-time 360 https://codeload.github.com/NousResearch/hermes-agent/tar.gz/d923a5eb487a17c0a68801bba9ef0f56c81040a8 -o /tmp/hermes.tgz
+  && echo '616649f8ac7e3bb186999d000d77511e733b3930bd2b5921be4a85673320ef8b  /tmp/hermes.tgz' | sha256sum -c -
+  && tar -xzf /tmp/hermes.tgz --strip-components=1 -C /opt/harness/hermes
+  || ( git -c http.version=HTTP/1.1 clone --depth 1 --branch v0.22.2 https://github.com/NousResearch/hermes-agent /opt/harness/hermes
+  && test "$(git -C /opt/harness/hermes rev-parse HEAD)" = d923a5eb487a17c0a68801bba9ef0f56c81040a8 ) )
+  && rm -rf /opt/harness/hermes/.git /opt/harness/hermes/tests /opt/harness/hermes/website
+  && cd /opt/harness/hermes
+  && UV_PROJECT_ENVIRONMENT=/opt/harness/venv UV_COMPILE_BYTECODE=1 UV_HTTP_TIMEOUT=120
+  uv sync --frozen --no-dev --extra anthropic --extra mcp --python 3.14
+  && /opt/harness/venv/bin/python {src}/thinking_patch.py /opt/harness/hermes
+  && /opt/harness/venv/bin/python -m compileall -q -j 0 /opt/harness/hermes
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  DATUM_SESSION_SECONDS: "420"

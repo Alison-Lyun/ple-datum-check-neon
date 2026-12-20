@@ -1,0 +1,1 @@
+Saved and reopened output/Decision_Memo.docx. The review used document excerpts and did not independently verify drawings.
