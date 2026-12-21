@@ -27,6 +27,7 @@ def analyze(documents):
     output=[]
     limits={}
     policies=[]
+    budgets=[]
     for name,text in documents.items():
         if not name.lower().endswith(('.pdf','.txt','.md','.docx')):continue
         norm=' '.join(text.split())
@@ -44,6 +45,7 @@ def analyze(documents):
         if re.search(r'root[- ]sum[- ]square|\bRSS\b',norm,re.I):
             u=re.findall(r'(?i)(?:default value[^±.]{0,60}|component[ \w]+?=\s*)±\s*(\d+(?:\.\d+)?)\s*(min|s|sec|h|hr)\b',norm)
             if 2<=len(u)<=8 and len(set(k for _,k in u))==1:
+                budgets.append((name,math.hypot(*(float(n) for n,_ in u)),u[0][1]))
                 output.append(f'{name}: independent-component RSS of {u} = {math.hypot(*(float(n) for n,_ in u)):.3f} {u[0][1]} if all stated terms apply. Check for overrides.')
         policy=re.search(r'(?:absolute error|\|E\|)\s*(?:≤|<=)\s*(\d+(?:\.\d+)?)\s*%\s*of\s*(?:D\b|measured|observed|reference)',norm,re.I)
         if policy:policies.append((name,float(policy[1])))
@@ -85,5 +87,17 @@ def analyze(documents):
             output.append(gap)
             if len(audit)==2 and any(re.search(r'earli(?:er|est).{0,60}govern',s,re.I|re.S) for s in documents.values()):
                 time,key,datum,units,state=min(audit)
+                delta=time-datum
+                if len(budgets)==1 and budgets[0][2]==units:
+                    source,unc,_=budgets[0]
+                    output.append(f'Conditional on the unmodified independent terms in {source}, E = S − D = {delta:+.3f} {units}. Combined validation uncertainty u_val = {unc:.3f} {units}.')
+                    output.append(f'E ± u_val = {delta:+.3f} {units} ± {unc:.3f} {units}')
+                    output.append(f'Absolute error {abs(delta):.3f} {units} is {"greater than" if abs(delta)>unc else "no greater than"} the combined uncertainty. Interval from {delta-unc:+.3f} {units} to {delta+unc:+.3f} {units}. Recheck component substitutions before relying on this interval. Uncertainty does not expand a fixed acceptance band.')
+                if len(policies)==1:
+                    source,percent=policies[0]
+                    bounds=bands(datum,time,percent)
+                    margin=abs(delta)-bounds['tolerance']
+                    direction='later' if delta>0 else 'earlier' if delta<0 else 'at the same time as observed'
+                    output.append(f'The predicted crossing occurs {direction}. Absolute error minus allowed error = {margin:+.3f} {units}. Largest continuous prediction satisfying the limit is {bounds["upper"]:g} {units}, or {math.floor(bounds["upper"])} {units} on a whole-unit grid.')
                 output.append(f'Governing first event = {key}. Interpolated prediction {time:.0f} {units} to nearest whole unit vs measured {datum:g} {units}, {state} the permitted error band. Shorter observed duration controls when the first event governs.')
-    return output[:12]
+    return output[:20]

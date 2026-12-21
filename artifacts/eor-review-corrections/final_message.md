@@ -1,11 +1,3 @@
-The first version of `output/submission.zip` has been created within the project directory `/filesystem/dc_structural__eor_revision__blind/`. The deliverable contains the following seven files as specified:
+custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
 
-1. `disposition_register.csv`
-2. `sheet_index.csv`
-3. `revision_log.csv`
-4. `issue_plan.csv`
-5. `continuation_sheet.md`
-6. `constraint_register.xlsx`
-7. `design_basis.md`
-
-Next steps will involve populating these files with the required content based on the EOR review corrections for both bid packages (BP-2 and BP-3). I will now proceed to gather and process the necessary information from the project documents to complete each file.
+Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens

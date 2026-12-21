@@ -44,7 +44,11 @@ def search(query):
         lines=[re.sub(r'\s+',' ',x.strip())[:350] for x in text.splitlines() if x.strip()]
         if not lines:continue
         full[p.name]=text
-        def score(i):return sum(weight(k) for k in terms&words(lines[i]))
+        def score(i):
+            value=sum(weight(k) for k in terms&words(lines[i]))
+            if re.search(r'±|≤|≥|\b(?:shall|supersed\w+|override|exception|must|governs|controlling|due|revised)\b',lines[i],re.I):value+=3
+            if re.search(r'\d',lines[i]) and terms&words(lines[i]):value+=2
+            return value
         ids=sorted(range(len(lines)),key=lambda i:-score(i))
         use={0}
         for i in ids:
@@ -56,5 +60,14 @@ def search(query):
     if "analyze" in globals():
         derived=analyze({k:v for k,v in full.items() if k in results})
         if derived:results["Calculated observations (verify applicability)"]="\n".join(derived)
+    evidence=[]
+    for file,body in full.items():
+        if file not in results:continue
+        for line in body.splitlines():
+            line=' '.join(line.split())
+            if re.search(r'±|\b(?:uncertainty|supersede[sd]?|override|governing|exception|amended|as-built)\b',line,re.I) and line not in results[file]:
+                evidence.append((file,line[:300]))
+    for file,line in evidence[:12]:
+        if len(results[file])<2900:results[file]+='\n'+line
     return results
 if __name__=='__main__':print(json.dumps(search(sys.argv[1]),ensure_ascii=False))
