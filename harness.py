@@ -32,6 +32,9 @@ async def dispatch(session, run):
     if os.getenv('DATUM_AUDIT')=='off':
         return (await run(session,prompt))[0]
     paths=targets(prompt)
+    from cad import design
+    drawing=await design(session)
+    if drawing:return drawing
     from report import draft
     memo=await draft(session,paths)
     if memo and not session.mcp_servers:return memo
