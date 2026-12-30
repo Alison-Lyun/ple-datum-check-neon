@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-30T07:48:05Z",
+  "created": "2026-12-30T12:06:38Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "e742b69054e6c556ceaaff28c26b90d609947e389f1deed3051489e41610e455",
+    "tree": "e5519d173b99779faa302b812ecd1a984b46afe312b537bd2bbc186b2aadf450",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -14,25 +14,30 @@
       "cad.py": "100644 31f27de4b2dfea6677a02ac25a17d9d50082c723",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
-      "harness.py": "100644 4fefda4cd854eeeacbd9e5f69d670fff007d6707",
+      "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
+      "harness.py": "100644 c5b5a569b6b012e0e172b24ebcecb9bb948f75c5",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
-      "library_read.py": "100644 8817424cbd31c11f310bd86c871894c43dd4c640",
+      "library_read.py": "100644 03d12ce2e1d0bf239b686318e894a6db077e89cb",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
-      "report.py": "100644 f1dfb0e38e746f5946e4933296855cd79869cba1",
+      "report.py": "100644 c73e4e7dffc99acaacde7db98ae5588bfd29e569",
+      "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
       "serve.py": "100644 f22ebf7b25b6ced6cb084ea7319fe2cefe79ad97",
       "shortform.py": "100644 0bf0b42ffb3083a67fd1c18106f8e684dd1f7420",
       "siteplan.py": "100644 bb578e949f100af585fac2e7913e7e30eb8e582d",
-      "submission.yaml": "100644 94161825ededf8758e0c8dc87060656861a828bf",
+      "submission.yaml": "100644 0d9e41816c6eae0595b6133743eddd84730092ab",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
       "transfer.py": "100644 edd292b06769dc066436cb02acee4c5714ab1ec4",
+      "vendor/LICENSE.hermes": "100644 75410e73319c72cd3e991a501c5455eb78f38375",
+      "vendor/NOTICE": "100644 41ec8257d29026f5ccb08d04d6c175135ef69e06",
+      "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "workbook.py": "100644 257384d76dc0c1cd716e31ed498b92644f124172"
     },
-    "commit": "22242ffedf9c144d43830bdf630dac2b0debbb92",
+    "commit": "328f82a3765cce022877f0c58bba4885f02fe91c",
     "dirty": false
   },
   "tasks": {
@@ -298,18 +303,6 @@
       "deleted": [],
       "skipped": []
     },
-    "fire-solve-convergence": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "fire-solve-convergence",
-      "trial": "fire-solve-convergence__ki7SRTZ",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {},
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
-      "deleted": [],
-      "skipped": []
-    },
     "engineers-estimate-check": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "engineers-estimate-check",
@@ -339,16 +332,30 @@
       "skipped": []
     },
     "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "data-center-site-model",
       "trial": "data-center-site-model__jYcDS7v",
       "ended": "ok",
       "reward": 1.0,
       "tree": "e742b69054e6c556ceaaff28c26b90d609947e389f1deed3051489e41610e455",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/frontier__DCBim__p6_002/submission/model.ifc": "1b48c944168f957362b5dbc48948e38accd49a0e"
       },
       "final_message": "5ec86a77cdd2c961ff4618d6e93aeffc8f1bba3f",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-solve-convergence": {
+      "run": "fire-solve-convergence",
+      "trial": "fire-solve-convergence__n5cH774",
+      "ended": "ok; graded again from its deliverables",
+      "reward": 0.992248,
+      "tree": "e5519d173b99779faa302b812ecd1a984b46afe312b537bd2bbc186b2aadf450",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx": "3691a0a1346547e35c63d44d0ef112ba219d5dcb"
+      },
+      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
       "deleted": [],
       "skipped": []
     }

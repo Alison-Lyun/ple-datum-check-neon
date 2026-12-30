@@ -23,7 +23,7 @@ def read(p):
     if ext=='.eml':
         m=email.message_from_bytes(p.read_bytes(),policy=email.policy.default)
         return str(m['Subject'])+' '+str(m['Date'])+' '+m.get_body(('plain',)).get_content()
-    with p.open(encoding='utf-8-sig',errors='replace') as f:return f.read(50000)
+    with p.open(encoding='utf-8-sig',errors='replace') as f:return f.read(360000 if p.name.startswith("log.") else 50000)
 
 def search(query):
     terms=words(query)
@@ -31,8 +31,11 @@ def search(query):
     for p in itertools.islice(Path('.').rglob('*'),1500):
         if any(x.startswith('.') or x in {'output','outputs','deliverables','tests','tools'} for x in p.parts):continue
         if any(q.is_symlink() for q in [p,*p.parents]):continue
-        if p.suffix.lower() not in ('.pdf','.txt','.md','.csv','.xlsx','.docx','.eml') or not p.is_file() or p.stat().st_size>15000000:continue
+        if (p.name!='controlDict' and p.suffix.lower() not in ('.pdf','.txt','.md','.csv','.xlsx','.docx','.eml')) or not p.is_file() or p.stat().st_size>15000000:continue
         docs.append(p)
+    special=solver_review(docs,query,read) if "solver_review" in globals() else None
+    if special:return special
+    docs=[p for p in docs if p.name!="controlDict"]
     tf=collections.Counter(w for p in docs for w in words(str(p)))
     def weight(k):return math.log(1+len(docs)/(1+tf[k]))
     def rank(p):return sum(weight(k) for k in terms&words(p.stem))+0.2*sum(weight(k) for k in terms&words(str(p.parent)))

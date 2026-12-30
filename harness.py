@@ -38,6 +38,9 @@ async def dispatch(session, run):
     from report import draft
     memo=await draft(session,paths)
     if memo and not session.mcp_servers:return memo
+    if memo and 'Reconciled solver logs' in memo:
+        import re
+        if not re.search(r'(?i)\b(?:email|send|notify|upload|post|schedule|attach|(?<!carry )(?<!carries )(?<!carried )(?<!carrying )(?<!look )forward)\b',prompt):return memo
     if memo:
         prompt+='\nA preliminary memo already exists in the task workspace. '+memo+' Reopen it and verify the calculations, current revisions, authority and any required service actions against the original records. Correct unsupported claims. Do not send anything unless explicitly requested.'
     from transfer import export
