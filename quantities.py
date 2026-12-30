@@ -144,7 +144,13 @@ def capture(root):
     marks,docs,shapes,sheets=scan(root)
     if not sheets or len(marks)<2:raise ValueError('no plan series')
     observations={p:detect(p,shapes) for p in sheets}
+    added=0
+    for p,obs in observations.items():
+        n=len(obs)
+        overlaps(p,shapes,obs)
+        added+=len(obs)-n
     notes=revisions(docs,marks,observations)
+    notes.append(f'C1/C2: {added} additional symbol matches before revisions using interior ink and counterspaces where outlines contact other marks.')
     loc=Counter();sources=defaultdict(set);uncertain=[]
     for p,obs in observations.items():
         sheet=p.stem.split('_')[0]
@@ -161,6 +167,11 @@ def capture(root):
             # Mark unresolved structural grids explicitly. Pixel coordinates are
             # retained in the review notes instead of inventing grid dimensions.
             loc[sheet,k,'UNRESOLVED',cond]+=1
+    for p,k,n,c in implied(root,marks,observations):
+        sheet=p.stem.split('_')[0]
+        sources[k].add(sheet)
+        loc[sheet,k,'UNRESOLVED',c]+=n
+        notes.append(f'C5: {sheet}, {k} +{n} ({c}) from sheet notes and partition plan. Check allocation at match lines. Bay totals assume perimeter-to-first and last-to-perimeter spans.')
     if not loc:raise ValueError('no measurements')
     notes+=['Low confidence matches for review: '+', '.join(uncertain)] if uncertain else []
     return loc,marks,docs,sources,notes

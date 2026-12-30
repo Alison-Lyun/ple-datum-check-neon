@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-30T17:28:17Z",
+  "created": "2026-12-30T17:46:56Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "803bf3127eb4cc0c987cd8f2749c9b4c954205136e7a72dc8fac1ed142c0599c",
+    "tree": "c6dbee9cd08a0a683055be9da13ac132dd03014dadab43045fd12013aaf2742b",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -14,16 +14,18 @@
       "bundle.py": "100644 c0e9c5819a6d61b93e25a1a4880ea6acde37c039",
       "cad.py": "100644 31f27de4b2dfea6677a02ac25a17d9d50082c723",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
-      "estimate.py": "100644 9b657be7a7bd3665a5f1be99e5420473f342faf9",
+      "estimate.py": "100644 51da41f8f6541db2f4e1012ea64eb80b1567a4d0",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "harness.py": "100644 e3e7b33c9c85a296997f67ad47107a85b4bfe399",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
+      "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
-      "package_flow.py": "100644 cbefe5c1174d207d667d964cb2f85e11e85e17b1",
+      "overlap.py": "100644 4a17d5f44c8de15be7f5d7c1d0d038fbe636f235",
+      "package_flow.py": "100644 4d0724503c456c54a8adfe20e8dfd500eff4c964",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
-      "quantities.py": "100644 ad83c31a971d3abd8c92027689e666b6ed19b14b",
+      "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
       "reconciliation.py": "100644 0088ee14552031a2ac1d489e44a7e6137821e5f6",
       "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
@@ -43,7 +45,7 @@
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "workbook.py": "100644 257384d76dc0c1cd716e31ed498b92644f124172"
     },
-    "commit": "0f41610927416c9251701ed99051eb4116f713cb",
+    "commit": "00fa723b97b733efd0f1c2d7146bfd245f006376",
     "dirty": false
   },
   "tasks": {
@@ -337,31 +339,31 @@
       "deleted": [],
       "skipped": []
     },
-    "data-hall-device-takeoff": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "data-hall-device-takeoff",
-      "trial": "data-hall-device-takeoff__3WD2WLd",
-      "ended": "ok",
-      "reward": 0.191304,
-      "tree": "90461283f371e50294f3fb7feb2a32f1809700a1556d11dfa3190edbab5a315e",
-      "files": {
-        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "1618eb9eb39dc05d0c77556d7c678035721a0d7c"
-      },
-      "final_message": "959222da70ef2bd157ea83796296ff91c3d83c65",
-      "deleted": [],
-      "skipped": []
-    },
     "engineers-estimate-check": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "engineers-estimate-check",
       "trial": "engineers-estimate-check__HC8sgTk",
       "ended": "ok",
       "reward": 0.978261,
       "tree": "803bf3127eb4cc0c987cd8f2749c9b4c954205136e7a72dc8fac1ed142c0599c",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/Correspondence/Client/Memo_to_Callaway_2026-10-31.docx": "53bb59604557c6c567b4e879850fd91ea50991b5"
       },
       "final_message": "2b1ca591e5ba157ec3d0c0aa9fb25d96aa1efa92",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-device-takeoff": {
+      "run": "data-hall-device-takeoff",
+      "trial": "data-hall-device-takeoff__xAKcon8",
+      "ended": "ok",
+      "reward": 0.226087,
+      "tree": "c6dbee9cd08a0a683055be9da13ac132dd03014dadab43045fd12013aaf2742b",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "bd090d2b1fde0dcaf65d4e21c5b7e4b7ddb6dc3c"
+      },
+      "final_message": "473c91e71bc50403fa5ed8e0765427135723aeff",
       "deleted": [],
       "skipped": []
     }

@@ -16,13 +16,14 @@ def estimate(root,output):
            'The device schedule supplies mark order and mounting. The legend supplies each shape. Order must be checked against printed marks.',
            'Count each cluster once within its view. Compare raster outlines at the plotted scale, including broken circular outlines.',
            'Use the branch and mounting first, then weather protection or proximity to continuous coloured partition hatching. Wall assignments are estimates.',
-           'Open items: match-line overlaps, unscheduled symbols, structural grid labels, door and equipment keynotes, damp extents, wall ratings and opposite-face separation require drawing review. No allowance for unconfirmed devices. Provide specified while-in-use hoods separately if absent from the catalogue.',
+           'Open items: match-line overlaps, unscheduled symbols, structural grid labels, door and equipment keynotes, damp extents, wall ratings and opposite-face separation require drawing review. Separate C5 allowances below reflect legible keynotes. Repeated notes counted once by discipline. Confirm door wall types before release. Provide specified while-in-use hoods separately if absent from the catalogue.',
            *notes,'## Count by type and mounting — '+schedule.name]
     for k,r in marks.items():
         basis.append(f'- {k}: {totals[k]}, {r[2]}, '+(', '.join(sorted(sources[k])) or 'no measured instances'))
     basis.append('## Assemblies by condition')
     for (k,c),items in sorted(parts.items()):
-        basis.append(f'- {k} {c}: '+', '.join(f'{key} × {n}' for key,n in items.items()))
+        qty=sum(n for (_,mark,_,condition),n in loc.items() if mark==k and condition==c)
+        basis.append(f'- {k} {c} × {qty} (criteria §2, C8/C9, 26 05 33 §3.2): '+', '.join(f'{key} × {n}' for key,n in items.items()))
     for p,text in docs.items():
         if 'spec' in p.parts and 'condition' in text.lower():
             for line in text.splitlines():
@@ -39,7 +40,7 @@ def estimate(root,output):
             elif 'enlarged' in requirement.lower():status='Included enlarged views in the sheet inventory.'
             elif 'addendum' in requirement.lower():status=' '.join(notes)
             elif 'mounting height' in requirement.lower():status='Transcribed from '+schedule.name+' in basis.'
-            entries.append([r[0],rules.name,r[0],requirement,status])
+            entries.append([r[0],source,r[0],requirement,status])
     filename=re.search(r'`([\w.-]+\.md)`',manual)[1]
     items={filename:'\n\n'.join(basis)}
     headers=re.findall(r'(?m)^### [^\n]*?`([\w.-]+\.csv)`\s*\n\s*`([\w,\s]+)`',manual)

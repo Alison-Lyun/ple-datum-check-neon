@@ -23,9 +23,9 @@ async def measure(s,paths):
         advice=res['choices'][0]['message']['content'].strip()
         if re.match(r'(?i)^[* ]*gross\b',advice):return
         await s.log('Measuring raster plan symbols and checking procurement bands')
-        body='\n'.join(Path(__file__).with_name(f+'.py').read_text().split('if __name__==')[0] for f in ['inspect_archive','bundle','raster','quantities','estimate'])
+        body='\n'.join(Path(__file__).with_name(f+'.py').read_text().split('if __name__==')[0] for f in ['inspect_archive','bundle','raster','overlap','keynotes','quantities','estimate'])
         body+='\nroot=Path(sys.argv[1]);assert not any(p.is_symlink() for p in [root,*root.parents]);(root/"task.md").read_text();estimate(root.resolve(),Path(sys.argv[2]))'
-        res=await s.exec(shlex.join(['python3','-c',body,str(root),str(dest)]),timeout_sec=160)
+        res=await s.exec(shlex.join(['python3','-c',body,str(root),str(dest)]),timeout_sec=550)
         if res.get('exit_code')!=0:
             await s.log('Raster estimation could not establish a complete package: '+res.get('output','')[-220:])
             return
