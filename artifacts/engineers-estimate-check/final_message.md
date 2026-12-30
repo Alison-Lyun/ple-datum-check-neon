@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved and reopened /filesystem/Correspondence/Client/Memo_to_Callaway_2026-10-31.docx. Hold release to the surety broker. Corrected Section 2 subtotal $1,303,717.70 ($1,303,718.00 to the dollar). Revised rounded bond $5,384,000.00. The change to the section is $26,783.70 from $1,276,934.00. No signature or transmission.

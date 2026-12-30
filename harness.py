@@ -38,6 +38,7 @@ async def dispatch(session, run):
     from report import draft
     memo=await draft(session,paths)
     if memo and not session.mcp_servers:return memo
+    if memo and memo.endswith('No signature or transmission.'):return memo
     if memo and 'Reconciled solver logs' in memo:
         import re
         if not re.search(r'(?i)\b(?:email|send|notify|upload|post|schedule|attach|(?<!carry )(?<!carries )(?<!carried )(?<!carrying )(?<!look )forward)\b',prompt):return memo

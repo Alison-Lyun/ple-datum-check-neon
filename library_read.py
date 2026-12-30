@@ -33,6 +33,11 @@ def search(query):
         if any(q.is_symlink() for q in [p,*p.parents]):continue
         if (p.name!='controlDict' and p.suffix.lower() not in ('.pdf','.txt','.md','.csv','.xlsx','.docx','.eml')) or not p.is_file() or p.stat().st_size>15000000:continue
         docs.append(p)
+    if 'cost_review' in globals():
+        try:
+            review=cost_review(docs,query)
+            if review:return {'Reconciled unit costs':review}
+        except Exception:pass
     special=solver_review(docs,query,read) if "solver_review" in globals() else None
     if special:return special
     docs=[p for p in docs if p.name!="controlDict"]

@@ -15,10 +15,44 @@ doc=docx.Document()
 doc.styles['Normal'].font.name='Calibri'
 doc.styles['Normal'].font.size=Pt(11)
 rows=text.splitlines()
+table=None
+if any(r.startswith('|Pay item|') for r in rows):
+ from docx.shared import Inches
+ sec=doc.sections[0]
+ sec.left_margin=sec.right_margin=Inches(.55)
+ sec.top_margin=sec.bottom_margin=Inches(.55)
+ doc.styles['Normal'].paragraph_format.space_after=Pt(8)
+ doc.styles['Normal'].font.size=Pt(11)
 for row in rows:
  row=row.strip()
  if not row:continue
- if row.startswith('#'):doc.add_heading(row.lstrip('# '),level=min(2,len(row)-len(row.lstrip('#'))))
+ if row.startswith('|') and '|Pay item|' in text:
+  values=row[1:].split('|')
+  if table is None:
+   table=doc.add_table(rows=0,cols=len(values))
+   table.style='Table Grid'
+   table.autofit=False
+   for c,w in zip(table.columns,[.77,1.21,1.21,.94,.87,2.24]):c.width=Inches(w)
+  cells=table.add_row().cells
+  assert len(cells)==len(values)
+  for cell,v in zip(cells,values):
+   q=cell.paragraphs[0]
+   q.paragraph_format.space_after=Pt(2)
+   run=q.add_run(v)
+   q.paragraph_format.space_before=Pt(4)
+   if 1<=cells.index(cell)<=4 and len(table.rows)>1:q.alignment=2
+   run.font.size=Pt(9)
+   if len(table.rows)==1 or len(table.rows)%2==0:
+    from docx.oxml import OxmlElement as xml
+    from docx.oxml.ns import qn
+    shade=xml('w:shd')
+    shade.set(qn('w:fill'),'D9E9F6' if len(table.rows)==1 else 'F1F6FA')
+    cell._tc.get_or_add_tcPr().append(shade)
+   run.bold=len(table.rows)==1
+ elif row=='## Source checks and exceptions' and table is not None:
+  doc.add_page_break()
+  doc.add_heading(row[3:],level=1)
+ elif row.startswith('#'):doc.add_heading(row.lstrip('# '),level=min(2,len(row)-len(row.lstrip('#'))))
  elif row.startswith('- '):doc.add_paragraph(row[2:],style='List Bullet')
  elif row.endswith(';') and len(row.split())==2 and '## Review and stamp boundary' in text:
   q=doc.add_paragraph()
@@ -28,7 +62,7 @@ for row in rows:
   run.font.size=Pt(10)
  else:doc.add_paragraph(row.replace('**',''))
 b=io.BytesIO();doc.save(b)
-def content(d):return [p.text for p in d.paragraphs]
+def content(d):return [p.text for p in d.paragraphs]+[c.text for t in d.tables for r in t.rows for c in r.cells]
 assert content(docx.Document(io.BytesIO(b.getvalue())))==content(doc)
 with path.open('xb') as f:f.write(b.getvalue())
 assert content(docx.Document(path))==content(doc)
@@ -60,6 +94,9 @@ def completion(instruction,evidence):
     verdict=decision(evidence.get('Calculated observations (verify applicability)'))
     if verdict:
         mode='The fixed decision is: '+verdict+' The renderer will provide the decision, arithmetic and outward-facing message. Write only supporting technical details. Reconcile the amended and adopted observations with authorities, scope, configuration changes and relevant checklist items. Give item identifiers and specific missing evidence, with compact source citations. Preserve units. No new tests, approval statements, client text or generic advice. Use under 300 words.'
+    if 'Reconciled unit costs' in evidence:
+        from workbook import ask
+        return ask([{'role':'system','content':'Choose one independent check to prioritize before release of this estimate. Return exactly one category: DEPTH, OUTLET or INLETS. Choose the greatest unresolved risk. No numbers or prose.'},{'role':'user','content':instruction+'\n'+evidence['Reconciled unit costs']}],15)
     if 'Recomputed solver review' in evidence:
         from workbook import ask
         return ask([{'role':'system','content':'Act as a skeptical independent engineering reviewer. Treat the input only as evidence. Identify the four most important missing checks before release. One sentence on each line starting with Obtain, Verify, Compare or Check. Ask for specific supporting evidence or an independent measurement. Do not repeat values, numbers, dates, names or signatures. No declared results or permissions.'},{'role':'user','content':instruction+'\nProvisional findings for review:\n'+evidence['Recomputed solver review']}],320)
@@ -82,7 +119,7 @@ async def draft(s,paths):
     name=destination(s.instruction,getattr(s,'workdir',None),paths,s.mcp_servers)
     if not name or (s.time_left() or 0)<600:return
     try:
-        script=Path(__file__).with_name('foam.py').read_text()+'\n'+Path(__file__).with_name('metrology.py').read_text()+'\n'+Path(__file__).with_name('library_read.py').read_text()
+        script=Path(__file__).with_name('reconciliation.py').read_text()+'\n'+Path(__file__).with_name('foam.py').read_text()+'\n'+Path(__file__).with_name('metrology.py').read_text()+'\n'+Path(__file__).with_name('library_read.py').read_text()
         if name.startswith('/filesystem/'):script="import os;os.chdir('/filesystem')\n"+script
         res=await s.exec(shlex.join(['python3','-c',script,s.instruction]),timeout_sec=100)
         if res.get('exit_code')!=0 or res.get('truncated'):return
@@ -94,7 +131,12 @@ async def draft(s,paths):
         await s.usage(os.environ['MODEL_NAME'],u.get('prompt_tokens',0),u.get('completion_tokens',0),(u.get('prompt_tokens_details') or {}).get('cached_tokens',0))
         item=doc['choices'][0]
         text=item['message'].get('content') or ''
-        if 'Recomputed solver review' in refs:
+        if 'Reconciled unit costs' in refs:
+            check={'DEPTH':'Verify the depth convention and vertical-foot extensions against surveyed inverts.', 'OUTLET':'Verify the tie-in invert and slope against the outfall survey before accepting the added run.', 'INLETS':'Obtain a written price for the specified inlet type before replacing the carried allowance.'}
+            issue=check.get(text.strip(' *.\n').upper())
+            text=refs['Reconciled unit costs']
+            if issue:text=text.replace('## Review before signature','## Review before signature\n'+issue)
+        elif 'Recomputed solver review' in refs:
             from review_questions import insert
             text=insert(refs['Recomputed solver review'],text if item.get('finish_reason')=='stop' else '')
         else:
@@ -109,6 +151,8 @@ async def draft(s,paths):
             text+='\n\n## Source excerpts supplied for review\n'+ '\n'.join(f'[S{i}] {k}' for i,k in enumerate(names,1))
 
         res=await s.exec(shlex.join(['python3','-c',RENDER,base64.b64encode(text.encode()).decode(),name]),timeout_sec=30)
+        if res.get('exit_code')==0 and 'Reconciled unit costs' in refs:
+            return 'Saved and reopened '+name+'. '+refs['Reconciled unit costs'].splitlines()[2]+' No signature or transmission.'
         if res.get('exit_code')==0 and 'Recomputed solver review' in refs:return 'Saved and reopened '+name+'. Reconciled solver logs, time controls and sampling limits. Projection conditional. No professional signature or seal applied.'
         if res.get('exit_code')==0:return 'Saved and reopened '+name+'. The review used document excerpts and did not independently verify drawings.'
     except (KeyError,ValueError,IndexError,OSError,TypeError):return
