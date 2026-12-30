@@ -51,6 +51,9 @@ async def dispatch(session, run):
     if short:return short
     from roots import locate
     paths,location=await locate(session,paths)
+    from package_flow import measure
+    measured=await measure(session,paths)
+    if measured:return measured
     task=GUIDE+location+'\n\nOriginal task:\n'+prompt
     from evidence import preview
     evidence=await preview(session,paths) if os.getenv('DATUM_PREVIEW','on')=='on' else ''
