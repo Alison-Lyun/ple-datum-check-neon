@@ -5,7 +5,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 from matplotlib.path import Path as Polygon
 from collections import defaultdict
-def solve_field(step,outline,holes,zones,G,ea,lines,bars,E,piers,loads,twists):
+def mesh(step,outline,holes,zones,G,ea):
     X,Y=np.max(outline,axis=0)
     pts=np.array([(x,y) for y in np.arange(step/2,Y,step) for x in np.arange(step/2,X,step)])
     valid=Polygon(outline).contains_points(pts)
@@ -16,7 +16,7 @@ def solve_field(step,outline,holes,zones,G,ea,lines,bars,E,piers,loads,twists):
     assert all(zone)
     nodes,inv=np.unique((pts[:,None,:]+step/2*np.array([[-1,-1],[1,-1],[1,1],[-1,1]])).reshape(-1,2),axis=0,return_inverse=True)
     cells=inv.reshape(-1,4);dofs=(cells[:,:,None]*2+[0,1]).reshape(-1,8)
-    N=len(nodes);M=len(twists)
+    N=len(nodes)
     def strain(u,v):
         du=np.array([v-1,1-v,1+v,-1-v])/(2*step)
         dv=np.array([u-1,-1-u,1+u,1-u])/(2*step)
@@ -28,6 +28,10 @@ def solve_field(step,outline,holes,zones,G,ea,lines,bars,E,piers,loads,twists):
     shear=np.array([12*G[z] for z in zone])
     matrices=unit[0]*ea[0]+unit[1]*ea[1]+shear[:,None,None]*unit[2]
     rows=[np.repeat(dofs,8,axis=1).ravel()];cols=[np.tile(dofs,(1,8)).ravel()];data=[matrices.ravel()]
+    return pts,zone,nodes,cells,dofs,N,strain,shear,rows,cols,data
+def solve_field(step,outline,holes,zones,G,ea,lines,bars,E,piers,loads,twists):
+    pts,zone,nodes,cells,dofs,N,strain,shear,rows,cols,data=mesh(step,outline,holes,zones,G,ea)
+    M=len(twists)
     F=np.zeros((2*N,M));edges={};stations={};barsets={}
     for name,(p,q) in lines.items():
         a=int(p[0]==q[0]);u=1-a

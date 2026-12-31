@@ -26,14 +26,31 @@ def study(root,dest,policy):
     sc=re.findall(r'\b(W\d+) (\d+) deg \(\w+\) (\d+) - (?:full pressure|torsional) ([-+]0\.\d+|-)',c)
     assert sc and 'ASD' in c
     V=num(ahj,'Basic wind speed V');zg=num(alta,'BM-2 [0-9.]+ [0-9.]+')
-    Kzt=num(ts,'Kzt =');Ke=math.exp(-num(c,r'exp\(-')*zg);Kd=num(c,'Kd =')
-    def pressure(z):return .00256*2.01*(max(z,15)/900)**(2/9.5)*Kzt*Kd*Ke*V**2
+    risk=re.search(r'Risk Category ([IV]+)\b',ahj)[1]
+    exposure=re.search(r'Exposure Category ([A-D])\b',ahj)[1]
+    standard=re.search(r'ASCE(?:/SEI)? [0-9]+-[0-9]+',ahj)[0]
+    if 'Exposure Category '+exposure not in c or 'Enclosure classification: enclosed' not in c:
+        raise ValueError('Check exposure and enclosure before using the net pressure model')
+    Kzt=num(ts,'Kzt =');decay=num(c,r'exp\(-');Ke=math.exp(-decay*zg);Kd=num(c,'Kd =')
+    scale=num(c,r'q\(z\) =')
+    kz=num(c,r'Kz\(z\) =')
+    gradient=num(c,r'Kz\(z\) = [0-9.]+ \* \(z /')
+    alpha=num(c,r'Kz\(z\) = [0-9.]+ \* \(z / [0-9.]+\)\^\(2/')
+    zmin=num(c,'z not taken less than')
+    wind_factor=num(c,r'load combination (?=[0-9.]+W)')
+    dead_factor=num(c,r'ASD combination (?=[0-9.]+D)')
+    density=num(c,'unit weight (?=[0-9.]+ pcf)')
+    shear_factor=num(c,r'\+ (?=[0-9.]+ h / \(G A\))')
+    drift_limit=num(c,r'must not exceed (?=[0-9.]+ in,)')
+    reduction=num(c,'line loads factored by')
+    eccentricity=max(abs(float(e)) for *_,e in sc if e!='-')
+    def pressure(z):return scale*kz*(max(z,zmin)/gradient)**(2/alpha)*Kzt*Kd*Ke*V**2
     model=ifcopenshell.open(str(src('*.ifc')))
     h=get_psets(model.by_type('IfcSlab')[0])['Pset_RoofCommon']['TopOfDeckElevationFt']
     assert abs(h-num(scan,'Top of deck bearing is'))<.05
     q=pressure(h)
     bands={s:(int(lo),int(hi)) for s,lo,hi in re.findall(r'(B\d+) = (\d+) to (\d+) ft',wt)}
-    factors=np.array([1 if typ=='1' else num(c,'line loads factored by') for _,az,typ,e in sc])*num(c,'load combination (?=0\\.)')
+    factors=np.array([1 if typ=='1' else reduction for _,az,typ,e in sc])*wind_factor
     cp={(r['patch_id'],int(r['azimuth_deg'])):float(r['cp']) for r in csv.DictReader(src('*Cp*csv').open())}
     dxf=ezdxf.readfile(src('*Roof_Framing_Plan*.dxf')).modelspace()
     shapes=[];walls={};zones={};bars={};grids=[]
@@ -73,7 +90,7 @@ def study(root,dest,policy):
         for j,(right,nextleft) in enumerate(sorted(openings)+[(hi,hi)]):
             if right-left>=minleg:
                 L=12*(right-left)
-                k=1/((12*h)**3/(3*Ec*t*L**3/12)+1.2*12*h/(G*t*L))
+                k=1/((12*h)**3/(3*Ec*t*L**3/12)+shear_factor*12*h/(G*t*L))
                 legs.append([f'{mark}-{j+1}',mark,wall,left,right,right-left,t,top,k])
             left=nextleft
         panels[mark]=(wall,hi-lo,t,top)
@@ -107,7 +124,7 @@ def study(root,dest,policy):
         out={};worst=0
         for mark,(wall,length,t,top) in panels.items():
             V=max(abs(forces[mark]))
-            resisting=.6*length*top*t/12*.150*length/2
+            resisting=dead_factor*length*top*t/12*(density/1000)*length/2
             need=max(0,(V*h-resisting)/length)
             worst=max(worst,need/tie,V/(base*length))
             out[mark]=(max(2,math.ceil(length/8),math.ceil(V/embed)),'yes' if need>0 else 'no')
@@ -129,7 +146,7 @@ def study(root,dest,policy):
             cn,violation=connections(r);costs=prices(r,D,B,cn)
             cost=sum(x[3] for x in costs)
             ratios=[r['zones'][z][1]*omega/d[4] for z,d in D.items()]+[max(r['forces'][b])/min(d[3:5]) for b,d in B.items()]
-            rank=(sum(v>1.00001 for v in ratios),max(1,max(ratios)),max(1,violation),max(1,r['drift'].max()/.55),cost)
+            rank=(sum(v>1.00001 for v in ratios),max(1,max(ratios)),max(1,violation),max(1,r['drift'].max()/drift_limit),cost)
             if best is None or rank<best[0]:best=rank,D,B,r,cn,costs
             B={b:choose(max(vals)*margin,steelwork,lambda v:min(v[3:5])) for b,vals in r['forces'].items()}
             D={z:choose(peak*omega*margin,decks,lambda v:v[4]) for z,(area,peak) in r['zones'].items()}
@@ -146,7 +163,7 @@ def study(root,dest,policy):
         cn,v=connections(r);costs=prices(r,D,B,cn)
         cost=sum(x[3] for x in costs)
         ratios=[r['zones'][z][1]*omega/d[4] for z,d in D.items()]+[max(r['forces'][b])/min(d[3:5]) for b,d in B.items()]
-        rank=(sum(a>1.00001 for a in ratios),max(1,max(ratios)),max(.96,v),max(.96,r['drift'].max()/.55),cost)
+        rank=(sum(a>1.00001 for a in ratios),max(1,max(ratios)),max(.96,v),max(.96,r['drift'].max()/drift_limit),cost)
         if rank<best[0]:best=rank,D,B,r,cn,costs
     for sweep in range(2):
         rank,D,B,r,cn,costs=best
@@ -188,18 +205,18 @@ def study(root,dest,policy):
     def cite(doc,clause,requirement,value='',units='',items='whole roof'):
         rr['Register'].append([doc,clause,requirement,str(value) if value!='' else 'applied',units or 'rule',items])
     for clause,req,value,units in [
-        ('2','risk category','III','class'),('3.1','strength input','wind','basis'),('3.2','lateral action','wind only','basis'),
-        ('3.3','ASD reporting','0.6W','combination'),('4.1','exposure','C','class'),('4.1','internal pressure cancels','enclosed','class'),
-        ('4.2','minimum height',15,'ft'),('4.2','directionality',Kd,'factor'),('4.2','pressure coefficient',.00256,'factor'),
-        ('4.3','site study','governs','basis'),('4.4','elevation exponent',-.0000362,'per ft'),('4.5','azimuths and torsion','all','cases'),
-        ('5.1','independent panels','no joint transfer','basis'),('5.2','elastic modulus',Ec,'ksi'),('5.2','shear modulus ratio',.4,'ratio'),('5.2','density',150,'pcf'),
-        ('5.3','as built model','current','geometry'),('5.4','minimum pier width',minleg,'ft'),('5.5','cantilever shear compliance',1.2,'factor'),
-        ('5.6','panel shear','sum of legs','basis'),('5.7','base shear','vendor','capacity'),('5.8','stability','0.6D + 0.6W','ASD'),
+        ('2','risk category',risk,'class'),('3.1','strength input','wind','basis'),('3.2','lateral action','wind only','basis'),
+        ('3.3','ASD reporting',f'{wind_factor:g}W','combination'),('4.1','exposure',exposure,'class'),('4.1','internal pressure cancels','enclosed','class'),
+        ('4.2','minimum height',zmin,'ft'),('4.2','directionality',Kd,'factor'),('4.2','pressure coefficient',scale,'factor'),
+        ('4.3','site study','governs','basis'),('4.4','elevation exponent',-decay,'per ft'),('4.5','azimuths and torsion','all','cases'),
+        ('5.1','independent panels','no joint transfer','basis'),('5.2','elastic modulus',Ec,'ksi'),('5.2','shear modulus ratio',G/Ec,'ratio'),('5.2','density',density,'pcf'),
+        ('5.3','as built model','current','geometry'),('5.4','minimum pier width',minleg,'ft'),('5.5','cantilever shear compliance',shear_factor,'factor'),
+        ('5.6','panel shear','sum of legs','basis'),('5.7','base shear','vendor','capacity'),('5.8','stability',f'{dead_factor:g}D + {wind_factor:g}W','ASD'),
         ('6.1','reference height','panel top for parapet','pressure'),('6.2','full panel patch','band','geometry'),
         ('6.3','gross area','include openings','pressure'),('6.4','transfer','centroid lever','reaction'),('6.5','normal','inward','load'),
-        ('6.6','pressure reduction',.75,'factor'),('6.6','eccentricity',.15,'fraction'),
+        ('6.6','pressure reduction',reduction,'factor'),('6.6','eccentricity',eccentricity,'fraction'),
         ('7.1','one system per zone','uniform','type'),('7.2','ASD capacity','nominal divided by safety factor','basis'),
-        ('7.3','adjust stiffness','span only','basis'),('8.1','allowable stress','ASD','basis'),('8.2','relative displacement',.55,'in'),
+        ('7.3','adjust stiffness','span only','basis'),('8.1','allowable stress','ASD','basis'),('8.2','relative displacement',drift_limit,'in'),
         ('8.3','pier movement','h/400','limit'),('9','analysis','DIAPH-MT','procedure'),('9.2','steel modulus',steel,'ksi'),
         ('9.2','Gauss quadrature','2 x 2','points'),('9.3','axial bars','every interval','mesh'),('9.4','springs','nearest node','support'),
         ('9.5','line loads','consistent hat functions','distribution'),('9.6','recovery','element centre','shear'),
@@ -212,13 +229,13 @@ def study(root,dest,policy):
         ('2.4','embed cost',embedcost,'USD'),('3.1','base connection',base,'kip/ft'),('4.2','tie uplift',tie,'kip'),('4.3','pair rate',tiecost,'USD')]:
         cite(vendor,clause,req,value,unit,'panels')
     for pattern,clause,req,value,unit in [
-        ('*AHJ*pdf','1','referenced loads','ASCE/SEI 7-16','standard'),('*AHJ*pdf','2','risk category','III','class'),
+        ('*AHJ*pdf','1','referenced loads',standard,'standard'),('*AHJ*pdf','2','risk category',risk,'class'),
         ('*AHJ*pdf','2','basic speed',V,'mph'),('*Topographic*pdf','4','topographic multiplier',Kzt,'factor'),
         ('*Site_Survey*pdf','1','benchmark elevation',format(zg,',.2f'),'ft'),('*Scan_Report*pdf','3','deck',h,'ft'),
         ('*Scan_Report*pdf','4','typical parapet',min(p[3] for p in panels.values()),'ft'),('*Scan_Report*pdf','5.2','screen top',screen,'ft'),
         ('*Boundary*Wind*pdf','4','wind azimuth','from north clockwise','direction'),('*Boundary*Wind*pdf','5','wall bands','full length','geometry'),
         ('*Boundary*Wind*pdf','6.1','pressure sign','positive inward','convention'),('*Boundary*Wind*pdf','6.3','net parapet','both faces','pressure'),
-        ('*Boundary*Wind*pdf','6.4','internal pressure','excluded','scope'),('*Owners*docx','4.4','deflection',.55,'in'),
+        ('*Boundary*Wind*pdf','6.4','internal pressure','excluded','scope'),('*Owners*docx','4.4','deflection',drift_limit,'in'),
         ('*Owners*docx','4.6','maximum deck types',num(owner,'not more than'),'types'),('*Owners*docx','4.7','installed limit',format(cap,',.0f'),'USD'),
         ('*Diaphragm*Manual*xlsx','Note 2','strength divisor',omega,'factor'),('*Diaphragm*Manual*xlsx','Note 4','short span',adjust,'multiplier'),
         ('*Chord*Schedule*xlsx','Note 4','installed steel',costlb,'USD/lb'),('*Joist*Schedule*xlsx','Note 2','mechanical span',4,'ft')]:
@@ -229,11 +246,11 @@ def study(root,dest,policy):
     note='# Lateral design review | ASD\n\n| item | value | source |\n|---|---|---|\n'
     for a,b,d in [('Kzt',Kzt,code('*Topographic*pdf')),('Ke',round(Ke,7),code('*Site_Survey*pdf')),('q_h_psf',round(q,4),design),
         ('screen_wall_top_ft',screen,code('*Scan_Report*pdf')),('asbuilt_opening_panel',', '.join(changes),'IFC openings'),
-        ('asd_combination','0.6W',design),('omega_d',omega,code('*Diaphragm*Manual*xlsx')),('analysis_method','DIAPH-MT 1.0',design),('mesh_level','L2',design)]:
+        ('asd_combination',f'{wind_factor:g}W',design),('omega_d',omega,code('*Diaphragm*Manual*xlsx')),('analysis_method','DIAPH-MT 1.0',design),('mesh_level','L2',design)]:
         note+=f'| {a} | {b} | {d} |\n'
     note+='\n| line | governing scenario |\n|---|---|\n'+''.join(f'| {w} | {v} |\n' for w,v in governing.items())
     note+=f"""
-The current AHJ letter sets Category III and {V:g} mph. The earlier 105 mph and unit topographic factor are withdrawn. Use the site study and the surveyed benchmark at {zg} ft, not a sea-level assumption. Exposure C applies. The internal pressure cancels across the enclosed building. Use the project wind study, excluding the archived lateral study of another building.
+The current AHJ letter sets Category {risk} and {V:g} mph. The topographic study gives Kzt = {Kzt:g}. Use the site study and the surveyed benchmark at {zg} ft, not a sea-level assumption. Exposure {exposure} applies. The internal pressure cancels across the enclosed building. Use the project wind study, excluding the archived lateral study of another building.
 
 The IFC and scan supersede the original precast schedule. The north screen rises to {screen:g} ft instead of the typical parapet. Field changes at {', '.join(changes)} alter stiffness. Pressure covers the gross facade while active legs exclude openings. Above-deck load is multiplied by its centroid height over deck height. Each leg contributes an independent spring. Deck strips in {special} use the span adjustment {adjust} on stiffness only.
 
@@ -250,7 +267,7 @@ The bilinear membrane includes axial collectors and full length chords. Pressure
             def label(p,msg,size=1.8):
                 space.add_text(msg,height=size,dxfattribs={'layer':'S-ANNO-TEXT'}).set_placement(point(p))
             def segment(p,q,layer):space.add_line(point(p),point(q),dxfattribs={'layer':layer})
-            label((0,H+26),f'{view}   {sc[i][0]}   ASD   0.6W   |   SHEAR plf   REACTION kip',3.0)
+            label((0,H+26),f'{view}   {sc[i][0]}   ASD   {wind_factor:g}W   |   SHEAR plf   REACTION kip',3.0)
             for p,q0 in grids:segment(p,q0,'S-GRID')
             for poly in shapes:space.add_lwpolyline(list(map(point,poly)),close=True,dxfattribs={'layer':'S-DIAP-ZONE'})
             for z,d in D.items():label(zones[z].min(axis=0)+[4,10],z+' '+d[0])
@@ -269,7 +286,7 @@ The bilinear membrane includes axial collectors and full length chords. Pressure
         def page(title,content):
             sheet=out.new_page(width=612,height=792)
             sheet.insert_text((42,50),title,fontsize=16)
-            sheet.insert_text((42,73),'ASD   /   0.6W     |     DIAPH-MT    /    review copy',fontsize=10)
+            sheet.insert_text((42,73),f'ASD   /   {wind_factor:g}W     |     DIAPH-MT    /    review copy',fontsize=10)
             for j,line in enumerate(content):sheet.insert_text((42,102+14*j),line[:102],fontsize=8.5,fontname='cour')
         page('Wind pressures and parapet cantilever transfer',[
           f'V {V:g} mph   Kzt {Kzt:g}   Kd {Kd:g}   Ke {Ke:.6f}    qh {q:.3f} psf    deck {h:g} ft',

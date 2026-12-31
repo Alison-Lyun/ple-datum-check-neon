@@ -14,13 +14,26 @@ async def wind_study(s,paths):
         check=await s.exec(' && '.join(['test ! -e '+shlex.quote(str(dest))]+['test -f '+shlex.quote(str(root/name)) for name in names]+
               ['cat '+shlex.join([str(root/name) for name in names[:1]])]),timeout_sec=15)
         if check.get('exit_code')!=0:return
-        if not all(word in check.get('output','').lower() for word in ['diaphragm','wind','pier','deck','chord','collector','stiffness']):return
+        brief=check.get('output','').lower()
+        if not all(w in brief for w in ('diaphragm','deck','chord','collector')):return
+        seismic=all(w in brief for w in ('seismic','precast','anchorage'))
+        if not seismic and not all(w in brief for w in ('wind','pier','stiffness')):return
         from workbook import ask
         prompt=check.get('output') or s.instruction
         res=await asyncio.to_thread(ask,[dict(role='system',content='Which objective does the owner request for designs meeting engineering checks? Reply COST for lowest installed cost, or RESERVE to maximize remaining capacity. One word.'),dict(role='user',content=prompt[:7000])],12)
         u=res.get('usage') or {}
         await s.usage(os.environ['MODEL_NAME'],u.get('prompt_tokens',0),u.get('completion_tokens',0),(u.get('prompt_tokens_details') or {}).get('cached_tokens',0))
         mode='RESERVE' if 'RESERVE' in res['choices'][0]['message']['content'].upper() else 'COST'
+        if seismic:
+            await s.log('Checking precast wall coupling and inertial load distributions, priority '+mode)
+            body='\n'.join(Path(__file__).with_name(f+'.py').read_text().split('if __name__==')[0] for f in ['inspect_archive','bundle','membrane','panels','seismic'])
+            body+='\nroot=Path(sys.argv[1]);assert not any(p.is_symlink() for p in [root,*root.parents]);lateral(root,Path(sys.argv[2]),sys.argv[3])'
+            run=await s.exec(shlex.join(['python3','-c',body,str(root),str(dest),mode]),timeout_sec=360)
+            if run.get('exit_code')!=0:
+                await s.log('Inertia study unavailable: '+run.get('output','')[-340:])
+                return
+            metrics=json.loads(run['output'])
+            return 'Saved '+str(dest)+' for simulation. Approximate panel widths and steel capacities. Hold for engineering review. '+json.dumps(metrics)
         await s.log('Checking membrane and facade load paths, priority '+mode)
         body='\n'.join(Path(__file__).with_name(f+'.py').read_text().split('if __name__==')[0] for f in ['inspect_archive','bundle','membrane','facade'])
         body+='\nroot=Path(sys.argv[1]);assert not any(p.is_symlink() for p in [root,*root.parents]);study(root,Path(sys.argv[2]),sys.argv[3])'
