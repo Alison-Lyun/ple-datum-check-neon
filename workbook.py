@@ -1,6 +1,6 @@
 # Copyright 2026 Datum Check contributors. Apache-2.0.
 """Short executable turns in the official workspace, with immediate file validation."""
-import asyncio,ast,os,re,shlex,json,urllib.request,hashlib
+import asyncio,ast,os,re,shlex,json,urllib.request,urllib.error,hashlib
 from pathlib import PurePosixPath
 from delivery import check_command
 
@@ -22,6 +22,19 @@ def ask(messages,limit):
     body=dict(model=os.environ['MODEL_NAME'],messages=messages,max_tokens=limit)
     req=urllib.request.Request(os.environ['MODEL_BASE_URL'].rstrip('/')+'/chat/completions',data=json.dumps(body).encode(),headers={'Authorization':'Bearer '+os.environ['MODEL_API_KEY'],'Content-Type':'application/json'})
     with urllib.request.urlopen(req,timeout=520) as f:return json.load(f)
+def ask_window(messages,limit):
+    """Retry only an explicit context rejection. Preserve the original brief."""
+    try:return ask(messages,limit)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (400,413) or len(messages)<=2:raise
+        reason=exc.read(4096).decode('utf8','replace').lower()
+        if not any(w in reason for w in ('context_length_exceeded','context length','context window','too many tokens')):raise
+    short=messages[:2]+messages[-2:]
+    if len(messages)==4 or sum(len(r['content']) for r in short)>30000:
+        short=messages[:2]+[dict(role='user',content='Prior steps omitted due to context limit. Files persist. Inspect the workspace before continuing. Last feedback (partial):\n'+messages[-1]['content'][-1800:])]
+    messages[:]=short
+    return ask(messages,limit)
+
 def unpack(text):
     if '```' in text:
         parts=re.findall(r'```(?:python3?|py)?[ \t]*\n(.*?)\n```',text,re.I|re.S)
@@ -44,7 +57,7 @@ async def solve(s,paths,evidence):
     for turn in range(4):
         if (s.time_left() or 0)<580:break
         try:
-            response=await asyncio.to_thread(ask,messages,700 if turn==0 else 2300)
+            response=await asyncio.to_thread(ask_window,messages,700 if turn==0 else 2300)
             u=response.get('usage') or {}
             await s.usage(os.environ['MODEL_NAME'],u.get('prompt_tokens',0),u.get('completion_tokens',0),(u.get('prompt_tokens_details') or {}).get('cached_tokens',0))
             result=response['choices'][0]

@@ -55,6 +55,9 @@ async def dispatch(session, run):
     if short:return short
     from roots import locate
     paths,location=await locate(session,paths)
+    from stage_flow import programme
+    staged=await programme(session,paths)
+    if staged:return staged
     from package_flow import measure
     measured=await measure(session,paths)
     if measured:return measured

@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved field_eng__constructability_4d__blind/output/submission.zip for simulation. Qualified review required. {"files": ["temporary_works.json", "method_note.md", "construction_sequence.csv", "stability_check.csv", "occupancy_report.csv", "constraint_register.csv"], "activities": 294, "finish": 206, "release": 228, "peaks": {"shoring_stock_sf": 3584.125, "crew_cap": 7, "crane_shift_hours": 9.95, "laydown_capacity_units": 13.0, "egress_cores_shored_max": 1, "scaffold_stock_ft": 115.83}}
