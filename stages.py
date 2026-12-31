@@ -78,8 +78,8 @@ def schedule(inputs,mode,rounds=100):
     times={k:{g:(i+start[k],j+start[k]) for g,(i,j) in offsets[k].items()} for k in work}
     return times,peaks.tolist(),score,last
 
-def plan(root,dest,mode):
-    brief=(root/'task.md').read_text()
+def plan(root,dest,mode,brief_path):
+    brief=brief_path.read_text()
     hand=(root/'handover/instruction_to_engineer.md').read_text()
     proc=next((root/'rules').glob('*temporary_works_procedure.md'))
     rules=proc.read_text()

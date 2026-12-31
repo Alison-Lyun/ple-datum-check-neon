@@ -57,21 +57,9 @@ async def dispatch(session, run):
     from roots import locate
     paths,location=await locate(session,paths)
     prior=await before(session,paths)
-    from footing_flow import footing_study
-    podium=await footing_study(session,paths)
-    if podium:return podium
-    from wind_flow import wind_study
-    lateral=await wind_study(session,paths)
-    if lateral:return lateral
-    from roof_flow import deck_study
-    roof=await deck_study(session,paths)
-    if roof:return roof
-    from stage_flow import programme
-    staged=await programme(session,paths)
-    if staged:return staged
-    from package_flow import measure
-    measured=await measure(session,paths)
-    if measured:return measured
+    from toolbox import calculate
+    study=await calculate(session,paths)
+    if study:return study
     task=GUIDE+location+'\n\nOriginal task:\n'+prompt
     from evidence import preview
     evidence=await preview(session,paths) if os.getenv('DATUM_PREVIEW','on')=='on' else ''

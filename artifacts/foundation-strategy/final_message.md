@@ -1,1 +1,1 @@
-Saved dc_structural__foundation_strategy__blind/output/submission.zip for simulation. Hold for qualified review. Preliminary sizing and approximate strength checks only. {"cost": 395626.95839410246, "pads": 6, "rigs": 2, "foundations": 36, "requirements": 88}
+Saved dc_structural__foundation_strategy__blind/output/submission.zip for simulation. Approximate calculations require qualified review before use. {"cost": 395626.95839410246, "pads": 6, "rigs": 2, "foundations": 36, "requirements": 88}

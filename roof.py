@@ -127,8 +127,8 @@ def drift_fields(W,H,eq,parapet,pg,gamma,pf):
             rows[name,side]=(gamma*min(hd,clear),pos,pos+sign*width)
     return rows
 
-def roof(root,dest,priority):
-    text=(root/'task.md').read_text()
+def roof(root,dest,priority,brief_path):
+    text=brief_path.read_text()
     def one(glob):
         p,=[p for p in root.rglob(glob) if 'archive' not in str(p).lower() and 'superseded' not in str(p).lower()]
         return p

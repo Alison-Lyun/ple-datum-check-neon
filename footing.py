@@ -5,7 +5,7 @@ from zipfile import ZipFile
 from xml.etree.ElementTree import fromstring
 from collections import defaultdict
 import tempfile
-def foundations(root,dest,policy):
+def foundations(root,dest,policy,brief_path):
     def one(pattern):
         p,=[p for p in (root/'project').rglob(pattern) if not re.search(r'cancelled|superseded|archive',str(p),re.I)]
         return p
@@ -205,7 +205,7 @@ Search widths on the owner grid, connect adjacent feasible settlements by minimu
     items={'foundation_geometry.json':dump(dict(project=info,pads=final)),'ground_improvement_plan.json':dump(plan),
         'foundation_schedule.xlsx':export(schedule),'foundation_feasibility_matrix.md':'\n'.join(matrix),
         'constraint_register.xlsx':export(register),'design_basis.md':chr(96)*3+'json\n'+dump(report)+'\n'+chr(96)*3+'\n'+narrative}
-    brief=(root/'task.md').read_text()
+    brief=brief_path.read_text()
     assert all(name in brief for name in items)
     assert tab.max_row==1+sum(map(len,structure.values()))
     write_package(dest,items,set(items))

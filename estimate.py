@@ -1,6 +1,6 @@
 # Copyright 2026 Datum Check contributors. Apache-2.0.
 """Derive export tables from material schedules and purchase rules."""
-def estimate(root,output):
+def estimate(root,output,brief_path):
     loc,marks,docs,sources,notes=capture(root)
     rules,manual=identify(docs,r'\|\s*id\s*\|[^\n]*requirement\s*\|\s*source')
     schedule,_=identify(docs,r'\|\s*type mark\s*\|')
@@ -52,8 +52,7 @@ def estimate(root,output):
         rows=data[header[-1]]
         assert rows and all(len(row)==len(header) for row in rows)
         items[file]=[header]+rows
-    needed=set(re.findall(r'`([\w.-]+\.(?:csv|md))`', (root/'task.md').read_text()))
-    needed.discard('task.md')
+    needed=set(re.findall(r'(?m)^\s*[-*+]\s+`([\w.-]+\.(?:csv|md))`', brief_path.read_text()))
     assert all(len(v)>1 for v in items.values()) and len(headers)==len(data)
     write_package(output,items,needed)
     print(json.dumps({'drawn':sum(totals.values()),'types':dict(totals),'registration':len(entries),'amount':str(total),'review':notes,'files':list(items)}))

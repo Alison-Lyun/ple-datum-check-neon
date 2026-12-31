@@ -6,7 +6,6 @@ from ifcopenshell.util.element import get_psets
 from xml.etree.ElementTree import fromstring
 from zipfile import ZipFile
 def study(root,dest,policy):
-    brief=(root/'task.md').read_text()
     def src(pattern):
         p,=[p for p in root.rglob(pattern) if not any(v in str(p).lower() for v in ('archive','superseded'))]
         return p
