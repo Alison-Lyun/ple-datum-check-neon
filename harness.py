@@ -39,6 +39,9 @@ async def dispatch(session, run):
     from retention_flow import review_retention
     retained=await review_retention(session)
     if retained:return retained
+    from interval_flow import screen
+    result=await screen(session)
+    if result:return result
     from record_flow import review
     record=await review(session)
     if record:return record
