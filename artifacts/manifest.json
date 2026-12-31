@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T10:35:09Z",
+  "created": "2026-12-31T10:54:42Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "784fa99bee743bfb65f152624f14b793faf6def42ef7afa9723d0662fec5f2b4",
+    "tree": "93d270036f3c8c6b4768d8cda2469b9ba1ae695dbf3ba03922313d67d4215a11",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -16,11 +16,13 @@
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
       "estimate.py": "100644 51da41f8f6541db2f4e1012ea64eb80b1567a4d0",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
+      "facade.py": "100644 e9107787d8b97342664071d6bb247cf98140a7d0",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
-      "harness.py": "100644 317689de6aa3ed804ebe6fba239fa150695b0780",
+      "harness.py": "100644 fa568eb454c13cd7dd55a82782bcd1bee286cdde",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
+      "membrane.py": "100644 132feb1a2891f205eee7ee3ccffa0ca8eed00be7",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
       "overlap.py": "100644 4a17d5f44c8de15be7f5d7c1d0d038fbe636f235",
       "package_flow.py": "100644 4d0724503c456c54a8adfe20e8dfd500eff4c964",
@@ -49,9 +51,10 @@
       "vendor/LICENSE.hermes": "100644 75410e73319c72cd3e991a501c5455eb78f38375",
       "vendor/NOTICE": "100644 41ec8257d29026f5ccb08d04d6c175135ef69e06",
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
+      "wind_flow.py": "100644 52491d123b5c47360ec5d1814671f5c264a83321",
       "workbook.py": "100644 34a96848a499f73cd7cb132b6f0372208e32704a"
     },
-    "commit": "febac190088a30b835825c3dc367e49e98278a49",
+    "commit": "5ce48fb70b7562fc870bbda598983a9d61128ae7",
     "dirty": false
   },
   "tasks": {
@@ -229,18 +232,6 @@
       "deleted": [],
       "skipped": []
     },
-    "wind-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "wind-diaphragm-shear",
-      "trial": "wind-diaphragm-shear__rLA99F9",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {},
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
-      "deleted": [],
-      "skipped": []
-    },
     "seismic-diaphragm-shear": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "seismic-diaphragm-shear",
@@ -366,16 +357,30 @@
       "skipped": []
     },
     "roof-deck-design": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "roof-deck-design",
       "trial": "roof-deck-design__iF6vhoe",
       "ended": "ok",
       "reward": 0.22619,
       "tree": "784fa99bee743bfb65f152624f14b793faf6def42ef7afa9723d0662fec5f2b4",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "203c39243518246ca54bb36325387e44dca9210a"
       },
       "final_message": "73feec8a1b75621c7cbf451877cc7715e36c8f51",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "run": "wind-diaphragm-shear",
+      "trial": "wind-diaphragm-shear__cJVdQZb",
+      "ended": "ok",
+      "reward": 0.147619,
+      "tree": "93d270036f3c8c6b4768d8cda2469b9ba1ae695dbf3ba03922313d67d4215a11",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "fc927fe979e458cc76b49ebb382992e3dbaa435a"
+      },
+      "final_message": "42217b0f53540256b4ceee3cce440350b5b2ff04",
       "deleted": [],
       "skipped": []
     }

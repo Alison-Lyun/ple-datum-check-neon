@@ -55,6 +55,9 @@ async def dispatch(session, run):
     if short:return short
     from roots import locate
     paths,location=await locate(session,paths)
+    from wind_flow import wind_study
+    lateral=await wind_study(session,paths)
+    if lateral:return lateral
     from roof_flow import deck_study
     roof=await deck_study(session,paths)
     if roof:return roof
