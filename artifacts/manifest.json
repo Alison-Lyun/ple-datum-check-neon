@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T22:35:04Z",
+  "created": "2026-12-31T23:36:22Z",
   "harness": {
     "name": "datum-neon",
-    "model_api": "openai-compatible/qwen25-7b",
-    "tree": "259cf727271f5ebc37e937c57179491ade0212666eaf718fa542f8a7158bf2de",
+    "model_api": "openai-compatible/qwen35-4b-4bit",
+    "tree": "8f612e1710a8b396831dff60e3d2ae1a87bbd5a8dc90f7c55cde7f167c9c0cf1",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -28,7 +28,15 @@
       "facade.py": "100644 e71c3892081b7469e8a3501caaeedefc9c26bd67",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "footing.py": "100644 0b7db6b1ff83ac64e6d81bdcbad7d0b6d260e28c",
-      "harness.py": "100644 81f798de89b85a9e7c3a1fd2677568cbcfb719c3",
+      "hallbuilder07.py": "100644 657be962b924f07ddcc87e327bbcc41768bdc52e",
+      "hallfire07.py": "100644 8bcf27fbece318b924a40c4d0b638981b8763c9a",
+      "hallfit07.py": "100644 b0ab43e3873c37ad5fb921024ea373b9c8fe900d",
+      "hallflow07.py": "100644 1bb9605efa21af59666ba0ee38ade34b1ff9f7b6",
+      "hallgeom07.py": "100644 1ea10b4ee01e89645bb99b7aeb7ba3e34c193158",
+      "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
+      "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
+      "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
+      "harness.py": "100644 3e6ba22e87fd4d2d0df00317404923fa334555f4",
       "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
@@ -56,6 +64,8 @@
       "reconciliation.py": "100644 0088ee14552031a2ac1d489e44a7e6137821e5f6",
       "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
       "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
+      "retention.py": "100644 b6137a6b63c5a4098c5c4360d1a5b10f6e093f91",
+      "retention_flow.py": "100644 e0569146bd3ff69054e885adcc6cc441b28fffc7",
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
       "roof.py": "100644 24074700d924ece8d18526c0d74413c6d2233cfa",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
@@ -67,7 +77,7 @@
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
       "spec_book.py": "100644 945f7de5af0f5e1bad51b643ff931a0fd1c158a7",
       "stages.py": "100644 e836d8c84a2dbeb7db70f47c075bc63de2c6aabe",
-      "submission.yaml": "100644 b7510e7520241e6a9df9f0270169df6ece51b70b",
+      "submission.yaml": "100644 09bf5028e3790dca580be3b4ae4928372e5fc479",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
@@ -82,7 +92,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "a1ca14879bfa204746b9554fd0441dab6e1573e7",
+    "commit": "74254c6b9013970b517534a629d3f62a30c5d474",
     "dirty": false
   },
   "tasks": {
@@ -153,30 +163,6 @@
         "filesystem/CFDME-2025-041_resolution_note_revA.docx": "fbf4b96f89f13ccaa87848a7bc3b74b6d157fb70"
       },
       "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
-      "deleted": [],
-      "skipped": []
-    },
-    "data-hall-mep-routing": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "data-hall-mep-routing",
-      "trial": "data-hall-mep-routing__ucmJVM9",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {},
-      "final_message": "7b06be593f34e9b95004882a398f56617f719ff1",
-      "deleted": [],
-      "skipped": []
-    },
-    "data-hall-mep-routing-offset": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "data-hall-mep-routing-offset",
-      "trial": "data-hall-mep-routing-offset__2xCwxTy",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {},
-      "final_message": "7b06be593f34e9b95004882a398f56617f719ff1",
       "deleted": [],
       "skipped": []
     },
@@ -419,16 +405,44 @@
       "skipped": []
     },
     "solar-supplemental-review": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "solar-supplemental-review",
       "trial": "solar-supplemental-review__tadxztX",
       "ended": "ok",
       "reward": 1.0,
       "tree": "259cf727271f5ebc37e937c57179491ade0212666eaf718fa542f8a7158bf2de",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/Bramwick_Commons_Screen_Memo.docx": "caac37b3a3cf06b9188ced90fc49e7bae4cb58b4"
       },
       "final_message": "adf66d8762a89096bab7a432415254abafb53cb6",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "data-hall-mep-routing-offset",
+      "trial": "data-hall-mep-routing-offset__gq32DsZ",
+      "ended": "ok",
+      "reward": 0.93275,
+      "tree": "8f612e1710a8b396831dff60e3d2ae1a87bbd5a8dc90f7c55cde7f167c9c0cf1",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "cdfe080fe000d926ec1b463ea0182404d22a6297"
+      },
+      "final_message": "ae6bd5d456ccaa3a1c32009dc957e79bc040d260",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing": {
+      "run": "data-hall-mep-routing",
+      "trial": "data-hall-mep-routing__R4SJPTM",
+      "ended": "ok",
+      "reward": 0.923664,
+      "tree": "8f612e1710a8b396831dff60e3d2ae1a87bbd5a8dc90f7c55cde7f167c9c0cf1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "253159c03cfa2fdbf5851b7ff096e5a300fdd5d6"
+      },
+      "final_message": "ddca48cc0da34c5e1a88f1689f9d12b148c00bfc",
       "deleted": [],
       "skipped": []
     }

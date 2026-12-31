@@ -33,6 +33,9 @@ async def dispatch(session, run):
     if os.getenv('DATUM_AUDIT')=='off':
         return (await run(session,prompt))[0]
     paths=targets(prompt)
+    from hallflow07 import coordinate
+    model=await coordinate(session)
+    if model:return model
     from cad import design
     drawing=await design(session)
     if drawing:return drawing
