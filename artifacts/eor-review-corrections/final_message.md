@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved dc_structural__eor_revision__blind/output/submission.zip for simulation. Approximate calculations require qualified review before use. {"sheet_index.csv": 56, "revision_log.csv": 31, "disposition_register.csv": 34, "issue_plan.csv": 31}
