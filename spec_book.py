@@ -160,6 +160,7 @@ def specification_package(base,dest,mode,source):
     for mask,ref,detail in [('GSB*pdf','3','Transient voltage dip'),('GSB*pdf','4','Voltage recovery'),('GSB*pdf','5','Step sequence'),('GEN*pdf','Alternator','Standby kVA'),('IES-*_Installation*.pdf','10.7','Maximum voltage dip and recovery'),('IES-*_Installation*.pdf','10.6','Delayed optional standby transfer')]:
         out.register(single(base,mask).stem.split('_')[0],ref,detail,{'3':'100 Xd2 S / (base + Xd2 (S + running))','4':'0.6 + 0.08 times dip','5':'Emergency first, all loads exactly once','Alternator':out.gen[1],'10.7':f'{out.gen[2]:g} percent, {out.gen[3]:g} seconds','10.6':f'{out.lag:g} seconds'}[ref])
     out.find(single(base,'GSB*pdf').stem,'5 b','Optional standby loads cannot transfer with life safety loads under IES-26 10.6',f'Delay optional standby transfer by {out.lag:g} seconds.')
+    source_ledger(out,base)
     items={}
     for number,scope in out.scope.items():
         tree=ET.parse(single(base,number+'.SEC')).getroot()

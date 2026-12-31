@@ -55,6 +55,14 @@ def master_doc(tree,number,out,policy):
         ground,=floats(r'(\d+) ohms',out.rule['6.1'])
         years,=floats(r'LED luminaires (\d+)',out.opr['6.2'])
         raw=fragment(node)
+        if 'STUDIES' in title:
+            if raw.startswith('The scope of the studies must begin'):
+                return out.spec['3.5'].split('. ',1)[1]+' '+out.service
+            if raw.startswith('Perform the arc flash hazard study'):
+                return ('Perform the arc flash hazard study per IEEE 1584, IEEE 1584.1 and NFPA 70E. Evaluate Line Side and Bus Side at main breakers for normal, generator and applicable maintenance settings. Use a working distance of 18 inches (1.5 ft). Report incident energy, arc flash boundary and governing mode for each location. Target 8 cal/cm2 or less. Recommend mitigation and explain any unmet target. Record adjustable software parameters, protective settings and coordination impacts.')
+            if raw.startswith('Document and'):return 'Identify and justify assumptions for unavailable protective device, equipment and system data.'
+        if re.search(r'(?i)^(?:Single rod electrode|Multiple rod electrodes|Ground mat) -',raw):
+            return out.rule['6.1'] if raw.startswith('Single') else ''
         if any(squash(fragment(c)) not in out.manual for c in node.iter('SRF')):return ''
         txt=tailor(raw,policy)
         if omit(txt) or re.search(r'(?i)G,\s*;|[\s(]G,\s*$|[ ]{1}(?:kVA|kW|ohms|hours|percent|feet|volts) (?:maximum|minimum) without',txt):return ''
@@ -72,15 +80,42 @@ def master_doc(tree,number,out,policy):
             years,=floats(r'(\d+) years of power system study experience',out.spec['3.5'])
             txt=re.sub(r'\d+ years of experience',f'{years:g} years of experience',txt)
         txt=re.sub(r'\bUFM 3-560-01NFPA','NFPA',txt)
-        return out.cross(txt)
+        txt=re.sub(r'AUTOMATIC TRANSFER SWITCH(?:ES)? AND BY-PASS/ISOLATION SWITCH','AUTOMATIC TRANSFER SWITCHES',txt)
+        if 'LIGHTING' in title:
+            if 'Minimum Color Rendering Index' in txt and 'no color-critical' in out.opr['5.6']:
+                cri,=floats(r'CRI (\d+)',out.rule['11.1'])
+                return f'Minimum Color Rendering Index (CRI) of {cri:g}.'
+            txt=txt.replace('CEC Title 20. ','')
+        if 'STUDIES' in title and 'new construction' in out.spec['1.1']:
+            if txt.startswith('The naming of existing'):return 'Coordinate unique identifiers for all components with the Government and the single line diagram.'
+            if txt.startswith('The System Verifier may'):txt=txt.split('The System Verifier may communicate')[0].strip()
+            if txt.startswith('Include descriptive and technical data for existing'):return 'Provide manufacturer data, nameplate ratings and adjustable features for all proposed protective devices.'
+            if txt.startswith('Document and.'):return 'Document and justify assumptions for unavailable protective device, equipment and system data.'
+            if 'Load Flow Study' in txt:return ''
+            txt=txt.replace('existing and new','installed').replace('existing equipment','installed equipment').replace('each existing','each installed')
+            txt=txt.replace('Use the results of the load flow study to perform','Use verified operating conditions to perform').replace('load flow study and fault current study','fault current study')
+        return re.sub(r'(AUTOMATIC TRANSFER SWITCHES)\s*\1',r'\1',out.cross(txt))
     def walk(node,idx,depth=0):
         counter=0;item=0;body=[]
         for c in node:
             if c.tag=='SPT':
                 ttl=resolve(c.find('TTL')) if c.find('TTL') is not None else ''
                 if not ttl:continue
+                if 'STUDIES' in title and ttl.lower()=='load flow study':continue
+                if re.search(r'(?i)\b(?:prime rated sets|capacity, prime|synchronizing panel|automatic paralleling|400 hertz|metal-clad cable|armored cable|liquid-tight flexible nonmetallic conduit|flat conductor cable|nonmetallic sheathed cable|lighting control panelboards|centralized control systems|led emergency drivers|meter base only|restrictions applicable to aluminum conduit)\b',ttl):continue
                 sub=idx+'.'+str(counter+1)
                 more=walk(c,sub,depth+1)
+                context={'PANELBOARDS':['5.1'],'CONDUIT AND FITTINGS':['4.5'],'WIRES AND CABLES':['4.1','4.3','4.4'],'SURGE PROTECTIVE DEVICES':['5.2'],'METERING':['8.1'],'LIGHTING CONTROLS':['11.3'],'LED LIGHT SOURCES':[]}
+                more=[(0,out.rule[key]) for key in context.get(ttl.upper(),[])]+more
+                if ttl.upper()=='LED LIGHT SOURCES':
+                    more.insert(0,(0,out.rule['11.2'].split(', exterior')[0]+' minimum.'))
+                if 'ENGINE-GENERATOR' in title:
+                    kw,kva,dip,seconds=out.gen
+                    hours=max(floats(r'(\d+) hours at full load',v)[0] for v in (out.rule['10.2'],out.opr['5.5']))
+                    if ttl.upper()=='POWER RATINGS':
+                        more.insert(0,(0,f'Provide standby rating {kw:g} kW at {kw/kva:g} power factor ({kva:g} kVA). Limit transient voltage dip to {dip:g} percent and recovery time to {seconds:g} seconds at each step.'))
+                    if ttl.upper()=='CAPACITY, STANDBY':
+                        more=[(0,f'Provide fuel capacity for {hours:g} hours at rated full load. Provide a UL 142 double-wall sub-base tank with leak detection.')]
                 if more:
                     counter+=1
                     body.append((min(4,2+depth),sub+' '+(ttl.upper() if not depth else ttl)))
@@ -118,6 +153,7 @@ def master_doc(tree,number,out,policy):
         if not blocks:doc.add_paragraph('Not used.')
         if i==1:
             cited=' '.join(fragment(n) for n in tree.iter('TXT'))+' '+policy
+            if 'STUDIES' in title:cited=' '.join(t for level,t in blocks if not re.match(r'^(IEEE|NFPA|NETA|UFM) .*?\(',t))+' '+policy
             candidates=[squash(fragment(n)) for n in tree.findall('.//REF/RID')]
             blocks=[(level,text) for level,text in blocks if not (re.search(r'\bUFC\s',text) or any(text.startswith(name+' ') and name not in cited for name in candidates))]
         for level,text in blocks:

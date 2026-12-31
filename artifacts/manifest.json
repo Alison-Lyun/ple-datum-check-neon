@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T16:19:23Z",
+  "created": "2026-12-31T16:34:39Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "d346225959a4e6e03f04a979f7d9c2a0e8b8d05e61e32ac233721522979871c6",
+    "tree": "327eb64bcfd5ae8a0950cb72e36800532e1d4a409a1c81c4ebcc8a1a1030070e",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -21,6 +21,7 @@
       "cooling_export.py": "100644 56f79b9e5205aed59f39261eac203291a07fd505",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
       "design_basis.py": "100644 954f579b004f7e387c66c07d433161db74ed15b3",
+      "design_sources.py": "100644 35eda66200700f4579bddd6b8a895154746b7d65",
       "electrical.py": "100644 9ea16494593763bff9e6a23d35e05aeff43c853d",
       "estimate.py": "100644 679981fe94025bc7100e793fec0c590dfe08600b",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
@@ -35,7 +36,7 @@
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "light_grid.py": "100644 4e4311925be5c5d6fb6995372b5e18f1f6f89be0",
-      "master_spec.py": "100644 2b69622b120fd50b9cc74d9193e2a0c38c6ea3c1",
+      "master_spec.py": "100644 bdac9fc49961cf97d6f8a12580d19d411db5bce8",
       "membrane.py": "100644 f2f184cc513e050650814530f5db29328dd27139",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
       "network.py": "100644 271bc198f3c420c58c0833f97aeb1e80296e99d3",
@@ -62,14 +63,14 @@
       "shortform.py": "100644 0bf0b42ffb3083a67fd1c18106f8e684dd1f7420",
       "siteplan.py": "100644 bb578e949f100af585fac2e7913e7e30eb8e582d",
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
-      "spec_book.py": "100644 98f4f141763d6221a9c8de11c2663e359366621b",
+      "spec_book.py": "100644 945f7de5af0f5e1bad51b643ff931a0fd1c158a7",
       "stages.py": "100644 e836d8c84a2dbeb7db70f47c075bc63de2c6aabe",
       "submission.yaml": "100644 b7510e7520241e6a9df9f0270169df6ece51b70b",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
-      "toolbox.py": "100644 df1e959c6c7137286a2526c2d1d72fa713a0a5c7",
+      "toolbox.py": "100644 2dc7c00d7555f5d6e24761bcab64601a852acd92",
       "transfer.py": "100644 edd292b06769dc066436cb02acee4c5714ab1ec4",
       "vendor/LICENSE.hermes": "100644 75410e73319c72cd3e991a501c5455eb78f38375",
       "vendor/NOTICE": "100644 41ec8257d29026f5ccb08d04d6c175135ef69e06",
@@ -79,7 +80,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "0a52a9943abcdf163c9eb7b407fe43ba853f17fe",
+    "commit": "f0e8d75ed7e3782dbc1284a4de029db0420cc643",
     "dirty": false
   },
   "tasks": {
@@ -403,15 +404,15 @@
     },
     "division-26-specifications": {
       "run": "division-26-specifications",
-      "trial": "division-26-specifications__rvifWwj",
+      "trial": "division-26-specifications__Jr9YmqM",
       "ended": "ok",
-      "reward": 0.234775,
-      "tree": "d346225959a4e6e03f04a979f7d9c2a0e8b8d05e61e32ac233721522979871c6",
+      "reward": 0.255802,
+      "tree": "327eb64bcfd5ae8a0950cb72e36800532e1d4a409a1c81c4ebcc8a1a1030070e",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "276ddb1aa5e792c14390c80281bd90f9b49d2325"
+        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "1d2898fa8fe9af585f093b2ea644df1c62d194f9"
       },
-      "final_message": "f441b4b4feaf8489ed1d763eb9e7169e3a4cccb0",
+      "final_message": "72aeef4c599b99050a722ac67a1d2a21708a771a",
       "deleted": [],
       "skipped": []
     }
