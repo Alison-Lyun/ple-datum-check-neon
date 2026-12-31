@@ -35,6 +35,9 @@ async def dispatch(session, run):
     from cad import design
     drawing=await design(session)
     if drawing:return drawing
+    from record_flow import review
+    record=await review(session)
+    if record:return record
     from report import draft
     memo=await draft(session,paths)
     if memo and not session.mcp_servers:return memo

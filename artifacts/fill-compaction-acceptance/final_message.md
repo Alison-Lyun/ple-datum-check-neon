@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved and reopened /filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx using the supplied form. REJECTED as submitted. Keep Item 054 open. SF-26-0708 uses ASTM D698 Method A instead of ASTM D1557 Method C. The alternative curve lacks a verified link to the placed material. The 4 point checks are conditional. Obtain source evidence, rework and retest as specified, and require corrected reports before covering. Unsigned draft.

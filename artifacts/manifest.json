@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-30T17:46:56Z",
+  "created": "2026-12-30T20:49:28Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "c6dbee9cd08a0a683055be9da13ac132dd03014dadab43045fd12013aaf2742b",
+    "tree": "7bfa7691acf58d0ca3b0c01246f9b79ab716156bd0f09229ecef82254ace61c5",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -17,7 +17,7 @@
       "estimate.py": "100644 51da41f8f6541db2f4e1012ea64eb80b1567a4d0",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
-      "harness.py": "100644 e3e7b33c9c85a296997f67ad47107a85b4bfe399",
+      "harness.py": "100644 52b95f13cac01b4dc59b1e424c4063d88ffa3486",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
@@ -28,12 +28,14 @@
       "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
       "reconciliation.py": "100644 0088ee14552031a2ac1d489e44a7e6137821e5f6",
+      "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
       "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
       "serve.py": "100644 f22ebf7b25b6ced6cb084ea7319fe2cefe79ad97",
       "shortform.py": "100644 0bf0b42ffb3083a67fd1c18106f8e684dd1f7420",
       "siteplan.py": "100644 bb578e949f100af585fac2e7913e7e30eb8e582d",
+      "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
       "submission.yaml": "100644 0d9e41816c6eae0595b6133743eddd84730092ab",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
@@ -45,7 +47,7 @@
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "workbook.py": "100644 257384d76dc0c1cd716e31ed498b92644f124172"
     },
-    "commit": "00fa723b97b733efd0f1c2d7146bfd245f006376",
+    "commit": "9bbf34d0eca3a1db4c118f4b84ddd9fa6f669adb",
     "dirty": false
   },
   "tasks": {
@@ -115,18 +117,6 @@
       "files": {
         "filesystem/CFDME-2025-041_resolution_note_revA.docx": "fbf4b96f89f13ccaa87848a7bc3b74b6d157fb70"
       },
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
-      "deleted": [],
-      "skipped": []
-    },
-    "fill-compaction-acceptance": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "fill-compaction-acceptance",
-      "trial": "fill-compaction-acceptance__mhEW9E9",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {},
       "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
       "deleted": [],
       "skipped": []
@@ -354,16 +344,30 @@
       "skipped": []
     },
     "data-hall-device-takeoff": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "data-hall-device-takeoff",
       "trial": "data-hall-device-takeoff__xAKcon8",
       "ended": "ok",
       "reward": 0.226087,
       "tree": "c6dbee9cd08a0a683055be9da13ac132dd03014dadab43045fd12013aaf2742b",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "bd090d2b1fde0dcaf65d4e21c5b7e4b7ddb6dc3c"
       },
       "final_message": "473c91e71bc50403fa5ed8e0765427135723aeff",
+      "deleted": [],
+      "skipped": []
+    },
+    "fill-compaction-acceptance": {
+      "run": "fill-compaction-acceptance",
+      "trial": "fill-compaction-acceptance__apkmjSr",
+      "ended": "ok; graded again from its deliverables",
+      "reward": 0.472222,
+      "tree": "7bfa7691acf58d0ca3b0c01246f9b79ab716156bd0f09229ecef82254ace61c5",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "53b6273bc57b7b50c6f1d90bd8f4945ab8ea41e8"
+      },
+      "final_message": "9d027a747965453fb371cea6cac8ec74bab4ea52",
       "deleted": [],
       "skipped": []
     }
