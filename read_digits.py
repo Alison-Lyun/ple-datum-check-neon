@@ -68,7 +68,10 @@ def certificates(root):
     limits=find(permits[0],'^ph ').split()
     hot=number(find(permits[0],'exceed').split()[-1])
     assert 0<ph<14 and 0<cond and cap>0 and rate>0
-    return dict(cond=cond,ph=ph,hardness=hardness,water=water,cap=cap,rate=rate,lo=number(limits[1]),hi=number(limits[3]),hot=hot)
+    # An amendment changing volume only carries the earlier point limits forward.
+    metals={name:number(find(permits[0],pattern).split()[-2]) for name,pattern in [('zinc','^z.nc'),('copper','^copper')]}
+    if min(metals.values())<=0:raise ValueError('Check scanned metal concentrations')
+    return dict(metals=metals,cond=cond,ph=ph,hardness=hardness,water=water,cap=cap,rate=rate,lo=number(limits[1]),hi=number(limits[3]),hot=hot)
 
 def text_pdf(f):
     with pdf.open(f) as d:return ' '.join(' '.join(p.get_text() for p in d).split())

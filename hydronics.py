@@ -17,6 +17,19 @@ def trace_circuits(root,fleet,mode):
     panels={r[0]:r[5] for r in rows(root,'site/*Power*.xlsx')}
     rough=office(next(root.glob('specs/*Hydronic*.docx')))
     eps={k:lookup(k+r'[^\n]*?\s+(0\.\d+)',rough) for k in ['Carbon steel','Galvanized steel','Copper','Temporary lay-flat']}
+    spec=office(next(root.glob('specs/*Passivation*.docx')))
+    velocity_band=re.findall(r'([\d.]+) ft/s',spec.split('velocity class')[1].splitlines()[0])
+    ratio=lookup(r'at ([\d.]+) times the system',rough)
+    working=lookup(r'operating pressure of ([\d.]+)',rough)
+    test=max(ratio*working,lookup(r'less than ([\d.]+) psig',rough))
+    hold=lookup(r'less than ([\d.]+) minutes',rough)/60
+    basket=text_pdf(next(root.glob('vendor_data/*Strainer*.pdf')))
+    mesh=int(lookup(r'Screen (\d+) mesh',basket))
+    micron=int(lookup(r'nominal (\d+) micron',basket))
+    loss=lookup(r'clean ([\d.]+) ft',basket)
+    rated=lookup(r'rated flow of ([\d.]+) gpm',basket)
+    length=lookup(r'plus return ([\d.]+) ft',basket)
+    pressure_limit=min(map(float,re.findall(r'Maximum working pressure ([\d.]+) psig',basket)))
     stat={}
     groups={}
     for f in sorted(root.glob('drawings/*.dxf')):
@@ -47,7 +60,7 @@ def trace_circuits(root,fleet,mode):
         volumes=[7.48051948*math.pi*(r[6]/24)**2*r[7]*r[8] for r in lines]
         vf=sum(volumes)+sum(r[3] for r in live)
         vs=sum(volumes)+sum(r[3] for r in tags)
-        limit=4 if ('heat exchanger' in desc or 'cold-plate' in desc) else 3.28
+        limit=max(3.28,float(velocity_band[0 if ('heat exchanger' in desc or 'cold-plate' in desc) else 1]))
         governing=max(lines,key=lambda r:r[6]**2*r[8])
         flow=math.ceil(limit*60*7.48051948*math.pi*(governing[6]/24)**2*governing[8]*100)/100
         def hydraulics(r):
@@ -62,9 +75,17 @@ def trace_circuits(root,fleet,mode):
                 if power>panels[v[5]]:continue
                 q=flow/n
                 if any(q>fleet[s]['curve'][-1,0] for s in skids):continue
-                req=head+max(friction(q,fleet[s]['hose'],300,eps['Temporary lay-flat'])[2] for s in skids)+11*(q/600)**2
+                req=head+max(friction(q,fleet[s]['hose'],length,eps['Temporary lay-flat'])[2] for s in skids)+loss*(q/rated)**2
                 avail=min(float(np.interp(q,*fleet[s]['curve'].T)) for s in skids)
                 rent=sum(fleet[s]['rental'] for s in skids)
                 candidates.append(((max(0,req-avail),rent if mode=='COST' else req-avail,-(avail-req)),skids,power,req,avail))
         _,skids,power,req,avail=min(candidates)
-        yield dict(key=key,location=v[5],tag=v[0],tested=key in certs,flow=flow,leg=str(governing[0]),diam=governing[6],velocity=velocity,reyn=reyn,head=req,available=avail,power=power,maxkw=panels[v[5]],skids=skids,vf=vf,vs=vs,copper='copper' in metal,neutral=any(t in metal for t in ('galvanized','aluminium','aluminum')),eta=.45 if 'manifold bank' in desc or 'coil bank' in desc else .62,bypass=bypass,lines=[str(r[0]) for r in lines])
+        rating=min([pressure_limit]+[row[10] for row in tags])
+        if test>rating or req>avail:raise ValueError('pressure envelope unavailable')
+        fine=min([micron]+[row[9] for row in tags])
+        record=[]
+        for row in live:
+            dp=row[5]*(flow/row[6])**2
+            if dp>row[7] or micron>row[9]:raise ValueError('component protection')
+            record.append(f"{row[0]}: {dp:.2f} / {row[7]} ft drop, {micron} / {row[9]} micron particle size, max {row[8]} F")
+        yield dict(key=key,pressure=test,test_h=hold,rating=rating,mesh=mesh,screen=micron,fine=fine,record=record,hose_run=length,loss=loss,rated=rated,location=v[5],tag=v[0],tested=key in certs,flow=flow,leg=str(governing[0]),diam=governing[6],velocity=velocity,reyn=reyn,head=req,available=avail,power=power,maxkw=panels[v[5]],skids=skids,vf=vf,vs=vs,pipe_metals={m for m,term in [('zinc','galvanized'),('copper','copper')] if any(term in row[5].lower() for row in lines)},copper='copper' in metal,neutral=any(t in metal for t in ('galvanized','aluminium','aluminum')),eta=.45 if 'manifold bank' in desc or 'coil bank' in desc else .62,bypass=bypass,lines=[str(r[0]) for r in lines])

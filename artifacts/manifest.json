@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T15:40:19Z",
+  "created": "2026-12-31T15:57:35Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "8bd060deb17871fc63213303a45c3ab3b6a5dd1613df8518cde6820659d971c1",
+    "tree": "e86f197adaa588ab389d690a529abd19255a825c9a9ba2d8b7907627b872fd09",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -15,7 +15,7 @@
       "brief.py": "100644 a84feb385813ac501d75d0eff453a9770d2e75e2",
       "bundle.py": "100644 c0e9c5819a6d61b93e25a1a4880ea6acde37c039",
       "cad.py": "100644 31f27de4b2dfea6677a02ac25a17d9d50082c723",
-      "commission.py": "100644 f3be4d4af949f0f10b356e96046c71a7d6f58112",
+      "commission.py": "100644 06a899bb7aa43aa6b33656025be1e3ad53244a9b",
       "cooling.py": "100644 cc0ae36bd74789aa9d170bd7c05e51de7f062de8",
       "cooling_export.py": "100644 56f79b9e5205aed59f39261eac203291a07fd505",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
@@ -26,7 +26,7 @@
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "footing.py": "100644 0b7db6b1ff83ac64e6d81bdcbad7d0b6d260e28c",
       "harness.py": "100644 8612fd46c7aa4ecbc5d042023b7d7d6c8e0b6bdb",
-      "hydronics.py": "100644 03469d872321256cf8f5a2677a91396113c54f0f",
+      "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "issue.py": "100644 c1c48179b56f614d42b9e510bd68ed785d8e7dc3",
       "issue_export.py": "100644 f86c4afa5634fceb093b335d335a33b9b3ed3b0e",
@@ -45,7 +45,7 @@
       "proof.py": "100644 2fd4d5c2435b126b588356fa2598637d3468f338",
       "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
-      "read_digits.py": "100644 9340c8724c6672d34236c7258982b3d6989866d1",
+      "read_digits.py": "100644 6940f9aa61298407ca7c8932cf0a06ae3ac93410",
       "reconciliation.py": "100644 0088ee14552031a2ac1d489e44a7e6137821e5f6",
       "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
       "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
@@ -70,11 +70,11 @@
       "vendor/NOTICE": "100644 41ec8257d29026f5ccb08d04d6c175135ef69e06",
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "verify_program.py": "100644 78203fb679123bc3afb24eb5aca0981eb94a2fbe",
-      "wash_export.py": "100644 5c1f3297e0166abc918b920bf684658705a2788a",
+      "wash_export.py": "100644 3b4834a41f6e002f833b064c1f8024dcf551ecf5",
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "97c9b058172e8763ae30791c5f0e6bdaf5da79c6",
+    "commit": "2eba713330902adf1d034d0769c0eaf33833d857",
     "dirty": false
   },
   "tasks": {
@@ -398,15 +398,15 @@
     },
     "cooling-water-flush-plan": {
       "run": "cooling-water-flush-plan",
-      "trial": "cooling-water-flush-plan__Hkh7A3F",
+      "trial": "cooling-water-flush-plan__WBDRX4u",
       "ended": "ok",
       "reward": 0.313889,
-      "tree": "8bd060deb17871fc63213303a45c3ab3b6a5dd1613df8518cde6820659d971c1",
+      "tree": "e86f197adaa588ab389d690a529abd19255a825c9a9ba2d8b7907627b872fd09",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "8746e3b4a6d77d0714ae1fd44f0450cb4d6c5a6d"
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "36309af1bdd0c2693bfba28bc3aa6784df36a66f"
       },
-      "final_message": "077dd51dbebab376e6c04db60c01e05c5789f669",
+      "final_message": "7fed039de8c7c2bd49ea266dbecd73f578ce57be",
       "deleted": [],
       "skipped": []
     }

@@ -13,6 +13,11 @@ def treatments(root,lab,circuits):
         data=spent.split(cleaner)[1].split(';')[0]
         c0=lookup(r'([\d,]+) microS',data)
         r['spent']=lookup(r'pH (?:of )?([\d.]+\d)',data)
+        r['screen']={}
+        for metal in sorted(r['pipe_metals']):
+            paragraph=spent.split('total '+metal,1)[1].split(';',1)[0]
+            value=lookup(r'([0-9.]+) mg/L for '+re.escape(cleaner),paragraph)
+            r['screen'][metal]=(value,lab['metals'][metal])
         r['passes']=math.ceil(math.log((c0-lab['cond'])/(lab['cond']*.10))/r['eta'])
         r['endpoint']=lab['cond']+(c0-lab['cond'])*math.exp(-r['eta']*r['passes'])
         def dose(stage,product,target,add,program,lo,hi,days,doc,clause):
@@ -26,6 +31,8 @@ def treatments(root,lab,circuits):
         silicate=next(k for k,v in products.items() if v[3]=='SiO2')
         azole=next(k for k,v in products.items() if v[2]=='azole')
         for stage,level,added,hi,days,clause in [('PASSIVATE',40,40,8.5,14,'Table 5-15'),('FINAL_FILL',80,40,8.5,0,'6-2.2.5')]:
+            # Apply the narrower of both film bands (Section 3.8, UFC Tables 5-14 and 5-15).
+            if days and r['copper']:hi=min(hi,7.9)
             dose(stage,silicate,level,added,'Polysilicate-Azole',7.5,hi,days,'UFC 3-230-13',clause)
             if r['copper']:dose(stage,azole,10,10 if days else 0,'Polysilicate-Azole',7.5,hi,days,'UFC 3-230-13','Table 5-14' if days else '6-2.2.5')
     return columns,products
@@ -34,17 +41,32 @@ def periods(a,b,unit):
     for day in range(math.floor(a/unit),math.ceil((b-1e-8)/unit)):
         yield day,(min((day+1)*unit,b)-max(a,day*unit))/(b-a)
 
-def allocate(order,fleet,lab,begin):
+def cascade(order):
+    # Eligibility follows the actual serial order. Reserve a large donor for a
+    # large receiver first. No time overlap and no reuse of any batch.
+    available=set(range(len(order)))
+    links={}
+    for j in sorted(available,key=lambda i:-order[i]['vf']):
+        receiver=order[j]
+        possible=[i for i in available if i<j and order[i]['vf']>=receiver['vf'] and order[i]['passes']>1]
+        if possible:
+            i=min(possible,key=lambda i:(order[i]['vf'],-i))
+            available.remove(i)
+            links[receiver['key']]=order[i]['key']
+    return links
+
+def allocate(order,fleet,lab,begin,links):
     water=Counter()
     shifts=set()
     hire=set()
     events=[]
     def limit(day):return lab['limits'].get(day,lab['meter'])
-    def book(r,stage,t,h,draw,split=False):
+    def book(r,stage,t,h,volume,split=False):
         skids=r['skids'] if stage not in ('HYDRO','HOLD') else ()
         if skids:t=max(t,max(fleet[s]['arrival'] for s in skids))
         count=r['passes'] if split else 1
         while count:
+            draw=0 if split and count==r['passes'] and r['key'] in links else volume
             for _ in range(60):
                 end=t+h
                 shares=list(periods(t,end,24))
@@ -62,7 +84,7 @@ def allocate(order,fleet,lab,begin):
         return t
     t=0
     for r in order:
-        if not r['tested']:t=book(r,'HYDRO',t,2,r['vf'])
+        if not r['tested']:t=book(r,'HYDRO',t,r['test_h'],r['vf'])
     t=max(t,begin)
     ready=[]
     for r in order:
@@ -83,27 +105,41 @@ def allocate(order,fleet,lab,begin):
 def plan_jobs(root,circuits,lab,fleet,chem,products,mode):
     milestones={a:24*d for a,b,d,*_ in rows(root,'commissioning/*Milestone*.xlsx')}
     def score(order,start):
-        costs,events,water=allocate(order,fleet,lab,start)
+        links=cascade(order)
+        costs,events,water=allocate(order,fleet,lab,start,links)
         limits={'HYDRO':'TM-1','CHEM_CLEAN':'TM-2','HOLD':'TM-3','FINAL_FILL':'TM-4'}
         late=max([0]+[b-milestones[limits[k]] for _,k,a,b,*_ in events if k in limits])
-        return (late,sum(costs.values()),events[-1][3]),costs,events,water
+        # Lower bound for disposal assuming freely divisible batches.
+        total=sum(water.values())-sum(r['vs'] for r in order)
+        sanitary=min(total,lab['cap']*.99)
+        disposal=(sanitary*lab['rate']+(total-sanitary)*lab['haul'])/1000
+        return (late,sum(costs.values())+disposal,events[-1][3]),costs,events,water,links
     baseline=score(circuits,0)
     rng=random.Random(0)
     best=baseline
     for _ in range(800):
         candidate=score(rng.sample(circuits,len(circuits)),rng.choice([0,12,24,36,48,60,72,96,168]))
         if candidate[0]<best[0]:best=candidate
-    (late,var,finish),costs,events,water=best
+    (late,estimate,finish),costs,events,water,links=best
+    var=sum(costs.values())
     if late>0:raise ValueError('milestone overrun')
     discharge={}
     for r in circuits:
         for stage,c in [('HYDRO',int(not r['tested'])),('INITIAL_FLUSH',1),('CHEM_CLEAN',1),('DRAIN_RINSE',r['passes']-1)]:
             if c:discharge[r['key'],stage]=r['vf']*c
+    for r in circuits:
+        if r['key'] in links:
+            discharge[links[r['key']],'DRAIN_RINSE']-=r['vf']
     # Continuous volumes with indivisible discharge decisions.
     from scipy.optimize import milp,Bounds,LinearConstraint
     volumes=np.array(list(discharge.values()))
-    x=milp(-volumes,integrality=1,bounds=Bounds(0,1),constraints=LinearConstraint(volumes,0,lab['cap']*.99),options={'time_limit':15})
+    excluded={(r['key'],'CHEM_CLEAN') for r in circuits
+              if any(actual>limit for actual,limit in r['screen'].values())
+              or not lab['lo']<=r['spent']<=lab['hi']}
+    eligible=np.array([float(k not in excluded) for k in discharge])
+    x=milp(-volumes,integrality=1,bounds=Bounds(0,eligible),constraints=LinearConstraint(volumes,0,lab['cap']*.99),options={'time_limit':15})
     sewer={k for k,on in zip(discharge,x.x) if on>.5}
+    assert not sewer.intersection(excluded)
     used=sum(v for k,v in discharge.items() if k in sewer)
     assert used<=lab['cap']+1e-6
     costs['sewer_usd']=used/1000*lab['rate']
@@ -121,5 +157,5 @@ def plan_jobs(root,circuits,lab,fleet,chem,products,mode):
         row=orders.setdefault(p,dict(product_id=p,packages=0,lead_days=lead,order_by_day=day))
         row['packages']+=tail[5]
         row['order_by_day']=min(day,row['order_by_day'])
-    res=dict(skid_assignment={r['key']:r['skids'] for r in circuits},water_profile={d:v for d,v in water.items() if v},discharge_profile=dict(sewer_gal=used,haul_gal=sum(discharge.values())-used),power_check={r['key']:dict(panel=r['location'],connected_kw=r['power'],available_kw=r['maxkw']) for r in circuits},chemical_orders=list(orders.values()),cost=costs,comparison=dict(serial_usd=baseline[0][1],selected_usd=var,serial_late_hours=baseline[0][0],finish_h=finish))
+    res=dict(cascade=links,skid_assignment={r['key']:r['skids'] for r in circuits},water_profile={d:v for d,v in water.items() if v},discharge_profile=dict(sewer_gal=used,haul_gal=sum(discharge.values())-used),power_check={r['key']:dict(panel=r['location'],connected_kw=r['power'],available_kw=r['maxkw']) for r in circuits},chemical_orders=list(orders.values()),cost=costs,comparison=dict(serial_usd=sum(baseline[1].values()),selected_usd=var,serial_late_hours=baseline[0][0],finish_h=finish))
     return res,events,discharge,sewer
