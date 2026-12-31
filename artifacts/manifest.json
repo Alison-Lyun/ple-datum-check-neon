@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T14:32:29Z",
+  "created": "2026-12-31T14:51:04Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "1b9e93b87466221bf6640dfaaa1999739f7650efc0bb45a42a16b157931d449f",
+    "tree": "e0dedd4a9d0406f5aadb61273e4c71e9af97a6424a6c531dffbe988330bfa6cc",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -17,6 +17,7 @@
       "cooling.py": "100644 cc0ae36bd74789aa9d170bd7c05e51de7f062de8",
       "cooling_export.py": "100644 56f79b9e5205aed59f39261eac203291a07fd505",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
+      "electrical.py": "100644 9ea16494593763bff9e6a23d35e05aeff43c853d",
       "estimate.py": "100644 679981fe94025bc7100e793fec0c590dfe08600b",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "facade.py": "100644 e71c3892081b7469e8a3501caaeedefc9c26bd67",
@@ -28,6 +29,7 @@
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "membrane.py": "100644 f2f184cc513e050650814530f5db29328dd27139",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
+      "network.py": "100644 271bc198f3c420c58c0833f97aeb1e80296e99d3",
       "overlap.py": "100644 4a17d5f44c8de15be7f5d7c1d0d038fbe636f235",
       "panels.py": "100644 0fc63bdb55fc25d9077d1c14dd432864882633aa",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
@@ -52,15 +54,16 @@
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
-      "toolbox.py": "100644 cdd797c47acdd579c9dd08659b9709bf3b3d65d8",
+      "toolbox.py": "100644 3b24dc64493cd6f5669d486f9836dfc3ebd2260d",
       "transfer.py": "100644 edd292b06769dc066436cb02acee4c5714ab1ec4",
       "vendor/LICENSE.hermes": "100644 75410e73319c72cd3e991a501c5455eb78f38375",
       "vendor/NOTICE": "100644 41ec8257d29026f5ccb08d04d6c175135ef69e06",
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "verify_program.py": "100644 78203fb679123bc3afb24eb5aca0981eb94a2fbe",
+      "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "955a8260c9b1c06e92d70fb46ae5adc78c076e02",
+    "commit": "96f778d6b404625dda41fa1702e702fd3f7e188f",
     "dirty": false
   },
   "tasks": {
@@ -202,18 +205,6 @@
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "cooling-water-flush-plan",
       "trial": "cooling-water-flush-plan__6xiPiAc",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {},
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
-      "deleted": [],
-      "skipped": []
-    },
-    "lv-cable-sizing": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "lv-cable-sizing",
-      "trial": "lv-cable-sizing__R3dt4LP",
       "ended": "ok",
       "reward": 0.0,
       "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
@@ -377,16 +368,30 @@
       "skipped": []
     },
     "heat-rejection-life-cycle-cost": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "heat-rejection-life-cycle-cost",
       "trial": "heat-rejection-life-cycle-cost__Gkn6h8H",
       "ended": "ok",
       "reward": 0.342857,
       "tree": "1b9e93b87466221bf6640dfaaa1999739f7650efc0bb45a42a16b157931d449f",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "3d08fe447396d19a4175d838edf50f4402c00f67"
       },
       "final_message": "4d2c6d1aae6bdc344549f9966cf308be5606482e",
+      "deleted": [],
+      "skipped": []
+    },
+    "lv-cable-sizing": {
+      "run": "lv-cable-sizing",
+      "trial": "lv-cable-sizing__f4HVfgu",
+      "ended": "ok",
+      "reward": 0.262857,
+      "tree": "e0dedd4a9d0406f5aadb61273e4c71e9af97a6424a6c531dffbe988330bfa6cc",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/electrical__lv_cable_sizing__blind/output/submission.zip": "0256a36b4c6d50bfc9db7db01fb5b412bb6e5df6"
+      },
+      "final_message": "8cd8117258d29027b5abf8c076af04615c89d039",
       "deleted": [],
       "skipped": []
     }
