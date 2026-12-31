@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved dc_structural__foundation_strategy__blind/output/submission.zip for simulation. Hold for qualified review. Preliminary sizing and approximate strength checks only. {"cost": 395626.95839410246, "pads": 6, "rigs": 2, "foundations": 36, "requirements": 88}

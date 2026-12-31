@@ -57,6 +57,9 @@ async def dispatch(session, run):
     from roots import locate
     paths,location=await locate(session,paths)
     prior=await before(session,paths)
+    from footing_flow import footing_study
+    podium=await footing_study(session,paths)
+    if podium:return podium
     from wind_flow import wind_study
     lateral=await wind_study(session,paths)
     if lateral:return lateral
