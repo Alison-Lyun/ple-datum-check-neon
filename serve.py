@@ -276,17 +276,24 @@ class Events:
 
 
 async def solve(session: taskbridge.Session) -> str:
+  attempts = 0
   async def supervised(s, prompt):
+    nonlocal attempts
+    cap = int(os.environ.get('DATUM_SESSION_SECONDS','20400'))
+    left = s.time_left()
+    reserve = min(1200, max(0, int((left or 0)*0.15))) if not attempts else 0
+    attempts += 1
+    seconds = cap if left is None else max(1,min(cap,int(left)-STOP_BEFORE_SEC-reserve))
     try:
-      async with asyncio.timeout(int(os.environ.get('DATUM_SESSION_SECONDS','20400'))):
-        return await run_once(s,prompt)
+      async with asyncio.timeout(seconds):
+        return await run_once(s,prompt,seconds)
     except TimeoutError:
       await s.log('Session budget reached, keeping any saved work for verification')
       return 'Review stopped at the configured time budget. File completion unconfirmed.',0
   return await dispatch(session, supervised)
 
 
-async def run_once(session: taskbridge.Session, prompt: str) -> tuple[str,int]:
+async def run_once(session: taskbridge.Session, prompt: str, seconds: int) -> tuple[str,int]:
   with tempfile.TemporaryDirectory(
       prefix="hermes-", ignore_cleanup_errors=True
   ) as scratch:
@@ -341,7 +348,7 @@ async def run_once(session: taskbridge.Session, prompt: str) -> tuple[str,int]:
       ]
       left = session.time_left()
       if left is not None:
-        argv += ["--run-budget", str(run_budget(left))]
+        argv += ["--run-budget", str(run_budget(min(left,seconds)))]
       events = Events(session)
       done = await taskbridge.run_process(
           argv,

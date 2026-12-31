@@ -9,11 +9,11 @@ async def programme(s,paths):
     if dest.is_absolute() or '..' in dest.parts or dest.parent.name!='output':return
     root=dest.parent.parent
     try:
-        names=['task.md','handover/instruction_to_engineer.md','programme/activity_list.csv',
-               'programme/zone_work_schedule.csv','catalogue/shoring_grid_options.csv']
-        check=await s.exec(' && '.join(['test ! -e '+shlex.quote(str(dest))]+['test -f '+shlex.quote(str(root/name)) for name in names]+
-              ['cat '+shlex.join([str(root/name) for name in names[:2]])]),timeout_sec=15)
+        brief=root/'task.md'
+        check=await s.exec('test ! -e '+shlex.quote(str(dest))+' && test ! -L '+shlex.quote(str(brief))+' && head -c 24000 '+shlex.quote(str(brief)),timeout_sec=15)
         if check.get('exit_code')!=0:return
+        request=(s.instruction+' '+check.get('output','')).lower()
+        if not all(term in request for term in ['crane', 'shor']):return
         from workbook import ask
         prompt=check.get('output') or s.instruction
         res=await asyncio.to_thread(ask,[dict(role='system',content='Choose a priority for a resource constrained search. Reply YARD to emphasize large-area stock constraints or CRANE for more diversified starts to spread lifts. One word.'),dict(role='user',content=prompt[:7000])],12)

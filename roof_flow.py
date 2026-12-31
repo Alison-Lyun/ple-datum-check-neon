@@ -9,10 +9,11 @@ async def deck_study(s,paths):
     if dest.is_absolute() or '..' in dest.parts or dest.parent.name!='output':return
     root=dest.parent.parent
     try:
-        names=['task.md','templates/deck_design_TEMPLATE.xlsx','templates/constraint_register_TEMPLATE.xlsx']
-        check=await s.exec(' && '.join(['test ! -e '+shlex.quote(str(dest))]+['test -f '+shlex.quote(str(root/name)) for name in names]+
-              ['cat '+shlex.join([str(root/name) for name in names[:1]])]),timeout_sec=15)
+        brief=root/'task.md'
+        check=await s.exec('test ! -e '+shlex.quote(str(dest))+' && test ! -L '+shlex.quote(str(brief))+' && head -c 24000 '+shlex.quote(str(brief)),timeout_sec=15)
         if check.get('exit_code')!=0:return
+        request=(s.instruction+' '+check.get('output','')).lower()
+        if not all(term in request for term in ['deck', 'roof']):return
         from workbook import ask
         prompt=check.get('output') or s.instruction
         res=await asyncio.to_thread(ask,[dict(role='system',content='Which objective does the owner request for designs meeting engineering checks? Reply COST for lowest installed cost, or RESERVE to maximize remaining capacity. One word.'),dict(role='user',content=prompt[:7000])],12)
