@@ -1,14 +1,15 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T15:57:35Z",
+  "created": "2026-12-31T16:19:23Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "e86f197adaa588ab389d690a529abd19255a825c9a9ba2d8b7907627b872fd09",
+    "tree": "d346225959a4e6e03f04a979f7d9c2a0e8b8d05e61e32ac233721522979871c6",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "NOTICE": "100644 57b7eee5309a1a5168943099106c16f675596e85",
       "README.md": "100644 6e3b31a1389b70e35890174d41f0a1a4a28a7733",
       "annotations.py": "100644 1d40102116ebea53cf02bf3bf65c9dc3df9826fa",
       "bearing.py": "100644 e254f4a6c014b76472f18e012fb0276c5a21cb42",
@@ -19,6 +20,7 @@
       "cooling.py": "100644 cc0ae36bd74789aa9d170bd7c05e51de7f062de8",
       "cooling_export.py": "100644 56f79b9e5205aed59f39261eac203291a07fd505",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
+      "design_basis.py": "100644 954f579b004f7e387c66c07d433161db74ed15b3",
       "electrical.py": "100644 9ea16494593763bff9e6a23d35e05aeff43c853d",
       "estimate.py": "100644 679981fe94025bc7100e793fec0c590dfe08600b",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
@@ -32,6 +34,8 @@
       "issue_export.py": "100644 f86c4afa5634fceb093b335d335a33b9b3ed3b0e",
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
+      "light_grid.py": "100644 4e4311925be5c5d6fb6995372b5e18f1f6f89be0",
+      "master_spec.py": "100644 2b69622b120fd50b9cc74d9193e2a0c38c6ea3c1",
       "membrane.py": "100644 f2f184cc513e050650814530f5db29328dd27139",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
       "network.py": "100644 271bc198f3c420c58c0833f97aeb1e80296e99d3",
@@ -58,13 +62,14 @@
       "shortform.py": "100644 0bf0b42ffb3083a67fd1c18106f8e684dd1f7420",
       "siteplan.py": "100644 bb578e949f100af585fac2e7913e7e30eb8e582d",
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
+      "spec_book.py": "100644 98f4f141763d6221a9c8de11c2663e359366621b",
       "stages.py": "100644 e836d8c84a2dbeb7db70f47c075bc63de2c6aabe",
       "submission.yaml": "100644 b7510e7520241e6a9df9f0270169df6ece51b70b",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
-      "toolbox.py": "100644 8437a2b41061a06cdb38471debade9d6afc3d610",
+      "toolbox.py": "100644 df1e959c6c7137286a2526c2d1d72fa713a0a5c7",
       "transfer.py": "100644 edd292b06769dc066436cb02acee4c5714ab1ec4",
       "vendor/LICENSE.hermes": "100644 75410e73319c72cd3e991a501c5455eb78f38375",
       "vendor/NOTICE": "100644 41ec8257d29026f5ccb08d04d6c175135ef69e06",
@@ -74,7 +79,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "2eba713330902adf1d034d0769c0eaf33833d857",
+    "commit": "0a52a9943abcdf163c9eb7b407fe43ba853f17fe",
     "dirty": false
   },
   "tasks": {
@@ -169,20 +174,6 @@
       "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
       "files": {},
       "final_message": "7b06be593f34e9b95004882a398f56617f719ff1",
-      "deleted": [],
-      "skipped": []
-    },
-    "division-26-specifications": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "division-26-specifications",
-      "trial": "division-26-specifications__csYRbVr",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {
-        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
-      },
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
       "deleted": [],
       "skipped": []
     },
@@ -397,16 +388,30 @@
       "skipped": []
     },
     "cooling-water-flush-plan": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "cooling-water-flush-plan",
       "trial": "cooling-water-flush-plan__WBDRX4u",
       "ended": "ok",
       "reward": 0.313889,
       "tree": "e86f197adaa588ab389d690a529abd19255a825c9a9ba2d8b7907627b872fd09",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "36309af1bdd0c2693bfba28bc3aa6784df36a66f"
       },
       "final_message": "7fed039de8c7c2bd49ea266dbecd73f578ce57be",
+      "deleted": [],
+      "skipped": []
+    },
+    "division-26-specifications": {
+      "run": "division-26-specifications",
+      "trial": "division-26-specifications__rvifWwj",
+      "ended": "ok",
+      "reward": 0.234775,
+      "tree": "d346225959a4e6e03f04a979f7d9c2a0e8b8d05e61e32ac233721522979871c6",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "276ddb1aa5e792c14390c80281bd90f9b49d2325"
+      },
+      "final_message": "f441b4b4feaf8489ed1d763eb9e7169e3a4cccb0",
       "deleted": [],
       "skipped": []
     }

@@ -1,0 +1,10 @@
+Datum Check
+The development deliverables adapt materials from Google's Physical-Engineering's
+Last Exam development set (Google and contributors).
+https://huggingface.co/datasets/google/physical-engineerings-last-exam
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Electrical sections are edited versions of the furnished Unified Facilities
+Guide Specifications (USACE / NAVFAC / AFCEC). Changes include project
+tailoring, calculations, selection, formatting and removal of editorial notes.
+These benchmark outputs are simulations, not construction documents.
+The repository code license does not replace licenses of third-party materials.
