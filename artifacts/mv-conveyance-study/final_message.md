@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip for simulation. Approximate calculations require qualified review before use. {"Items": 7, "Segments": 21, "Structures": 19, "Pulls": 20, "Alternatives": 34, "Takeoff": 674, "LaborRates": 9, "EquipmentRates": 9, "Markups": 9, "Register": 39, "Findings": 2}
