@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T16:34:39Z",
+  "created": "2026-12-31T18:38:40Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "327eb64bcfd5ae8a0950cb72e36800532e1d4a409a1c81c4ebcc8a1a1030070e",
+    "tree": "c0d1c34e75f8b0f9d145ac34e29382071fa4747b386cebebf505a690f69e5367",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -28,9 +28,11 @@
       "facade.py": "100644 e71c3892081b7469e8a3501caaeedefc9c26bd67",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "footing.py": "100644 0b7db6b1ff83ac64e6d81bdcbad7d0b6d260e28c",
-      "harness.py": "100644 8612fd46c7aa4ecbc5d042023b7d7d6c8e0b6bdb",
+      "harness.py": "100644 87c1261c84dc4d39588103d8e99cbc92497e99a3",
       "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
+      "interval_flow.py": "100644 78811ef6fde10ecf899747e81ec55a49432d5168",
+      "intervals.py": "100644 165680c618e375a7bea92778f468afc609ab15b7",
       "issue.py": "100644 c1c48179b56f614d42b9e510bd68ed785d8e7dc3",
       "issue_export.py": "100644 f86c4afa5634fceb093b335d335a33b9b3ed3b0e",
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
@@ -54,6 +56,8 @@
       "reconciliation.py": "100644 0088ee14552031a2ac1d489e44a7e6137821e5f6",
       "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
       "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
+      "retention.py": "100644 b6137a6b63c5a4098c5c4360d1a5b10f6e093f91",
+      "retention_flow.py": "100644 e0569146bd3ff69054e885adcc6cc441b28fffc7",
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
       "roof.py": "100644 24074700d924ece8d18526c0d74413c6d2233cfa",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
@@ -80,7 +84,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "f0e8d75ed7e3782dbc1284a4de029db0420cc643",
+    "commit": "6c0344c696923f3280eb7a8a6e8162a25853f673",
     "dirty": false
   },
   "tasks": {
@@ -403,16 +407,30 @@
       "skipped": []
     },
     "division-26-specifications": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "division-26-specifications",
       "trial": "division-26-specifications__Jr9YmqM",
       "ended": "ok",
       "reward": 0.255802,
       "tree": "327eb64bcfd5ae8a0950cb72e36800532e1d4a409a1c81c4ebcc8a1a1030070e",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "1d2898fa8fe9af585f093b2ea644df1c62d194f9"
       },
       "final_message": "72aeef4c599b99050a722ac67a1d2a21708a771a",
+      "deleted": [],
+      "skipped": []
+    },
+    "shoring-design-verification": {
+      "run": "shoring-design-verification",
+      "trial": "shoring-design-verification__6ZxZu8B",
+      "ended": "ok; graded again from its deliverables",
+      "reward": 0.893443,
+      "tree": "c0d1c34e75f8b0f9d145ac34e29382071fa4747b386cebebf505a690f69e5367",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx": "3f70647c5c33883c28faaa347a529443a82ef2ab"
+      },
+      "final_message": "e849f9e5274f2378d1924ec04288598de9758bf7",
       "deleted": [],
       "skipped": []
     }

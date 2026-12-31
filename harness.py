@@ -36,6 +36,9 @@ async def dispatch(session, run):
     from cad import design
     drawing=await design(session)
     if drawing:return drawing
+    from retention_flow import review_retention
+    retained=await review_retention(session)
+    if retained:return retained
     from record_flow import review
     record=await review(session)
     if record:return record

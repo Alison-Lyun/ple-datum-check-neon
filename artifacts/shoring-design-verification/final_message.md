@@ -1,0 +1,1 @@
+Reopened /filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx on the supplied form. Item 048 remains OPEN. Withhold the 08/10/2026 start. At the proposed trigger the calculated ratio is 1.484 against 1.5. Reconcile toe strength, anchor material, monitoring and permanent works. Unsigned simulation. No register change.
