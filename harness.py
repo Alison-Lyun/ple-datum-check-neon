@@ -55,6 +55,9 @@ async def dispatch(session, run):
     if short:return short
     from roots import locate
     paths,location=await locate(session,paths)
+    from roof_flow import deck_study
+    roof=await deck_study(session,paths)
+    if roof:return roof
     from stage_flow import programme
     staged=await programme(session,paths)
     if staged:return staged

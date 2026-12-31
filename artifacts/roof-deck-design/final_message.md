@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip for simulation. Hold for qualified review. A nonzero peak excess indicates unresolved limits. {"files": ["constraint_register.xlsx", "deck_design.xlsx", "design_basis.md", "roof_deck_plan.dxf"], "area": 42192.0, "rectangles": 9, "cases": 5, "governing": "S07", "peak_excess": 0.2817649597944747, "cost": 237886.24}

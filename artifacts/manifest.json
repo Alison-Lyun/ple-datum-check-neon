@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T10:22:06Z",
+  "created": "2026-12-31T10:35:09Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "385338df62971e2df4464cf1397544a33761bafae4af63ad8e6d052a228e8c28",
+    "tree": "784fa99bee743bfb65f152624f14b793faf6def42ef7afa9723d0662fec5f2b4",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -17,7 +17,7 @@
       "estimate.py": "100644 51da41f8f6541db2f4e1012ea64eb80b1567a4d0",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
-      "harness.py": "100644 70aab6ccf99f462363a498625a6ae6e31fd69ca5",
+      "harness.py": "100644 317689de6aa3ed804ebe6fba239fa150695b0780",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
@@ -31,6 +31,8 @@
       "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
       "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
+      "roof.py": "100644 0bc0fb9ab107a9cde7d18b9b7546476a8603fb31",
+      "roof_flow.py": "100644 c920355ff8e134008504c67b86d183ddf3efbd7c",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
       "serve.py": "100644 f22ebf7b25b6ced6cb084ea7319fe2cefe79ad97",
       "shortform.py": "100644 0bf0b42ffb3083a67fd1c18106f8e684dd1f7420",
@@ -49,7 +51,7 @@
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "workbook.py": "100644 34a96848a499f73cd7cb132b6f0372208e32704a"
     },
-    "commit": "6f0a4a6deb3c8a5632d1af6cf66e51289172f5dc",
+    "commit": "febac190088a30b835825c3dc367e49e98278a49",
     "dirty": false
   },
   "tasks": {
@@ -253,18 +255,6 @@
       "deleted": [],
       "skipped": []
     },
-    "roof-deck-design": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "roof-deck-design",
-      "trial": "roof-deck-design__aMvBXJY",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {},
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
-      "deleted": [],
-      "skipped": []
-    },
     "lv-cable-sizing": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "lv-cable-sizing",
@@ -362,16 +352,30 @@
       "skipped": []
     },
     "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "frame-extension-method",
       "trial": "frame-extension-method__P8ByPeA",
       "ended": "ok",
       "reward": 0.36,
       "tree": "385338df62971e2df4464cf1397544a33761bafae4af63ad8e6d052a228e8c28",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "02ecaa522287c217404cf44a2841e788a4af67a9"
       },
       "final_message": "0e35a732dc8acbe72847da8ccc32d5046b45b39a",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "run": "roof-deck-design",
+      "trial": "roof-deck-design__iF6vhoe",
+      "ended": "ok",
+      "reward": 0.22619,
+      "tree": "784fa99bee743bfb65f152624f14b793faf6def42ef7afa9723d0662fec5f2b4",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "203c39243518246ca54bb36325387e44dca9210a"
+      },
+      "final_message": "73feec8a1b75621c7cbf451877cc7715e36c8f51",
       "deleted": [],
       "skipped": []
     }
