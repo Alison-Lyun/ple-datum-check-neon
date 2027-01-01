@@ -48,6 +48,15 @@ class Project:
             lines+=[self.spec['3.5'].split('. ',1)[-1],s['9.2'],'Calculate bolted fault current, time-current coordination and arc flash incident energy with working distances and boundaries. Verify field settings and install permanent equipment labels.']
         else:
             lines+=['Delegate seismic restraint design to a registered professional engineer for Designer of Record review. '+s['7.2']]
+            letter=extract(self.base,'UP*Rev*.pdf')
+            mva,xr,kva,volt,z,txr=floats(r'([\d.]+) MVA, X/R = ([\d.]+).*?(\d+) kVA, (\d+)Y.*?Z = ([\d.]+) %, X/R = ([\d.]+)',letter)
+            lines.extend([
+                f'Use the current utility service letter. Primary available three-phase fault capacity is {mva:g} MVA at X/R = {xr:g}. Model the utility transformer at {kva:g} kVA, {volt:g} V secondary, {z:g} percent impedance and X/R = {txr:g}. Start the contract study at its secondary terminals. Confirm source data before final analysis.',
+                'The Contractor shall submit manufacturer time-current curves and transformer inrush and damage curves with equipment submittals. Show all upstream protective devices on composite log-log plots. Include cable damage, fuse minimum melt and total clearing, and maximum short-circuit current. Demonstrate selective coordination on both sources. Identify conflicts and show that feeder restoration will not cause nuisance trips.',
+                'Submit a protective device settings table identifying the device and load, breaker sensor rating, long-time, short-time and instantaneous pickup, time delays, ground-fault pickup and delay, and applicable relay ratios and fuse ratings. The Designer of Record shall review proposed changes. Adjust conductor sizes at the direction of the Designer of Record if trip settings change.',
+                'For each main breaker report separate line-side and bus-side incident energy at 18 inches, arc flash boundary and required PPE. Analyze normal utility, emergency generator and maintenance modes. Label for the worst case. Credit a new upstream breaker only after NETA ATS commissioning verifies trip-unit operation. Calculate with actual trip settings. Mark the conductor ampacity limit on adjustable devices and warn that changing settings can change arc flash energy.',
+                'Provide permanent arc flash labels with equipment identification, nominal voltage, incident energy, working distance, arc flash boundary and study date. Submit signed and sealed final reports and native editable SKM PowerTools files to the Designer of Record for review before energization.'
+            ])
         if 'DISTRIBUTION' in title:
             lines+=which('4.1','4.3','4.4','4.5','5.1','5.2','5.4','6.1')
             lines+=[o['5.3'],o['5.4'],'Provide fully rated equipment without series combinations. Follow the coordinated feeder schedule for conductor quantities and raceway trade sizes.']
@@ -60,7 +69,13 @@ class Project:
             kw,kva,dip,t=self.gen
             hours=max(floats(r'(\d+) hours at full load',text)[0] for text in [s['10.2'],o['5.5']])
             lines+=[f'Provide a single standby engine-generator rated {kw:g} kW, {kva:g} kVA. NFPA 110 Class {hours:g}, Type 10, Level 1. Provide {hours:g} hours at full load in a UL 142 double-wall sub-base tank with leak detection.']
-            lines+=[s['10.1'].split('NFPA')[0],o['5.5']]+which('10.3','10.4','10.5')
+            machine=extract(self.base,'GEN-1*pdf')
+            connection=re.search(r'(\d+Y/\d+ V, [^\n]+)',machine)
+            speed=re.search(r'([0-9]+ Hz, [0-9]+ rpm, [0-9]+ pole)',machine)
+            if connection and speed:
+                lines.append(f'Provide one standby diesel generator set rated {kw:g} kW at {kw/kva:g} power factor lagging, {kva:g} kVA. Output shall be {connection[1]}, {speed[1]}.')
+            lines.append(f'Use ultra-low-sulfur No. 2 diesel fuel. Provide one UL 142 listed double-wall sub-base tank sized for {hours:g} hours at full load with integral leak detection. Meet NFPA 110, Type 10, Level 1, Class {hours:g}.')
+            lines+=[s['10.1'].split(';')[0],o['5.5']]+which('10.3','10.4','10.5')
             lines+=[s['10.7'].split('These limits')[0], 'Demonstrate the following load sequence during acceptance testing.']
             for i,group,start,pct,delay,_ in self.data['StepLoad']:lines.append(f'Step {i} — {group}. Starting load {start:.1f} kVA. Calculated dip {pct:.2f} percent and recovery {delay:.2f} seconds.')
         if 'TRANSFER' in title:
@@ -91,6 +106,11 @@ class Project:
         if 'ENGINE-GENERATOR' in title:
             lines+=[f'Delay optional standby transfer by {self.lag:g} seconds after the emergency transfer. Allow recovery to steady state between steps.',s['6.1']]
         if 'LIGHTING' in title:
+            t,=floats(r'interior (\d+) K',o['5.6'])
+            cri,=floats(r'CRI (\d+)',s['11.1'])
+            lines.append(f'Provide interior LED luminaires with correlated color temperature {t:g} K and minimum color rendering index (CRI) {cri:g}.')
+            for style,value in re.findall(r'(troffers|linear ambient|downlights) (\d+) lm/W',s['11.2']):
+                lines.append(f'For {style}, provide minimum luminaire efficacy of {value} lumens per watt ({value} lm/W), including driver losses.')
             lines+=['Provide stand-alone room lighting controls. Provide occupancy sensing, automatic shutoff and continuous 0-10 V dimming to 10 percent. Supply egress lighting and exit signs from the emergency generator life safety branch.']
         return '\n'.join(self.cross(t) for t in lines)
     def cross(self,t):

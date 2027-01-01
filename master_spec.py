@@ -47,7 +47,11 @@ def master_doc(tree,number,out,policy):
     doc.core_properties.title=title
     doc.add_heading('SECTION '+number,0);doc.add_heading(title,1)
     doc.add_paragraph(squash(fragment(tree.find('DTE'))))
+    generator_lighting='LIGHTING' in title and 'generator life-safety branch' in out.opr['5.6']
+    base_tank='ENGINE-GENERATOR' in title and 'sub-base tank' in out.opr['5.5']
     def omit(t):
+        if generator_lighting and re.search(r'(?i)\b(?:mini inverters?|self-powered|emergency drivers?|batter(?:y|ies)|central emergency lighting|emergency lighting units?|emergency ballasts?|ELUs?|unit equipment)\b',t):return True
+        if base_tank and re.search(r'(?i)\b(?:day tanks?|auxiliary fuel pump|fuel transfer pumps?|bulk fuel storage|remote fuel tank|paralleling|synchroniz(?:ation|ing|er)|load sharing)\b',t):return True
         return re.search(r'(?i)\b(?:medical facilities|healthcare facilities|naval|navy|air force|motor control centers?|busway|cable trays?|hazardous locations|residential|photovoltaic|400 hz|270 v dc|load centers?|paralleling switchgear|natural gas|biodiesel|lighting control panels?|medium voltage|wireless lighting|networked lighting|photometric plans?|photometric calculations|sample luminaires|marine corps|design-build|salt spray)\b',t)
     def resolve(node):
         # Resolve technical clauses against the active owner and bus records.
@@ -87,6 +91,9 @@ def master_doc(tree,number,out,policy):
                 return f'Minimum Color Rendering Index (CRI) of {cri:g}.'
             txt=txt.replace('CEC Title 20. ','')
         if 'STUDIES' in title and 'new construction' in out.spec['1.1']:
+            if txt.startswith('The "source bus"'):return 'Model the transformer secondary and the standby generator as distinct sources in the respective transfer-switch positions.'
+            if txt.startswith('Where the available fault current'):return 'Confirm maximum and minimum utility contributions with the utility and document the source of each value.'
+            txt=txt.replace('new or modified equipment','new equipment').replace('installation/modification','installation')
             if txt.startswith('The naming of existing'):return 'Coordinate unique identifiers for all components with the Government and the single line diagram.'
             if txt.startswith('The System Verifier may'):txt=txt.split('The System Verifier may communicate')[0].strip()
             if txt.startswith('Include descriptive and technical data for existing'):return 'Provide manufacturer data, nameplate ratings and adjustable features for all proposed protective devices.'
@@ -100,13 +107,26 @@ def master_doc(tree,number,out,policy):
         for c in node:
             if c.tag=='SPT':
                 ttl=resolve(c.find('TTL')) if c.find('TTL') is not None else ''
-                if not ttl:continue
+                if not ttl or omit(ttl):continue
+                if generator_lighting and ttl=='Self-Diagnostic Circuitry for LED Drivers':continue
                 if 'STUDIES' in title and ttl.lower()=='load flow study':continue
                 if re.search(r'(?i)\b(?:prime rated sets|capacity, prime|synchronizing panel|automatic paralleling|400 hertz|metal-clad cable|armored cable|liquid-tight flexible nonmetallic conduit|flat conductor cable|nonmetallic sheathed cable|lighting control panelboards|centralized control systems|led emergency drivers|meter base only|restrictions applicable to aluminum conduit)\b',ttl):continue
                 sub=idx+'.'+str(counter+1)
                 more=walk(c,sub,depth+1)
                 context={'PANELBOARDS':['5.1'],'CONDUIT AND FITTINGS':['4.5'],'WIRES AND CABLES':['4.1','4.3','4.4'],'SURGE PROTECTIVE DEVICES':['5.2'],'METERING':['8.1'],'LIGHTING CONTROLS':['11.3'],'LED LIGHT SOURCES':[]}
                 more=[(0,out.rule[key]) for key in context.get(ttl.upper(),[])]+more
+                if 'DISTRIBUTION' in title:
+                    if ttl.upper()=='GROUNDING AND BONDING':
+                        ring=squash(re.search(r'(?is)12\.2\s+.*?ground ring(.*?grounding electrode system\.)',out.std)[1])
+                        more[:0]=[(0,'Provide a copper ground ring '+ring),(0,out.rule['6.1'])]
+                    if ttl.upper()=='PANELBOARDS':
+                        for row in policy.splitlines():
+                            rating=re.match(r'(\d+) V panelboards: minimum short-circuit current rating ([0-9.]+) kA',row)
+                            if rating:
+                                amps=round(float(rating[2])*1000)
+                                more.insert(0,(0,f'Provide {rating[1]} V panelboards with a minimum short-circuit current rating (SCCR) of {amps} amperes rms symmetrical. Provide fully rated breakers. Series ratings are prohibited.'))
+                if 'ENGINE-GENERATOR' in title and ttl.upper()=='SITE CONDITIONS':
+                    more=[(0,out.rule['1.4']),(0,'Verify site elevation, wet-bulb temperature and wind exposure before selecting equipment. Document site derating in the capacity calculations.')]
                 if ttl.upper()=='LED LIGHT SOURCES':
                     more.insert(0,(0,out.rule['11.2'].split(', exterior')[0]+' minimum.'))
                 if 'ENGINE-GENERATOR' in title:
@@ -116,6 +136,12 @@ def master_doc(tree,number,out,policy):
                         more.insert(0,(0,f'Provide standby rating {kw:g} kW at {kw/kva:g} power factor ({kva:g} kVA). Limit transient voltage dip to {dip:g} percent and recovery time to {seconds:g} seconds at each step.'))
                     if ttl.upper()=='CAPACITY, STANDBY':
                         more=[(0,f'Provide fuel capacity for {hours:g} hours at rated full load. Provide a UL 142 double-wall sub-base tank with leak detection.')]
+                if base_tank and ttl.lower()=='integral main fuel storage tank':
+                    duration=max(floats(r'(\d+) hours at full load',text)[0] for text in [out.rule['10.2'],out.opr['5.5']])
+                    more.insert(0,(0,f'Furnish one integral UL 142 double-wall sub-base fuel tank. Provide usable capacity for {duration:g} hours at full load. Provide leak detection in the interstitial space with remote alarm. Submit capacity calculations using full-load fuel consumption, excluding unusable volume.'))
+                if generator_lighting and 'EXIT AND EMERGENCY' in ttl.upper():
+                    minutes,=floats(r'(\d+) minutes',out.rule['11.5'])
+                    more.insert(0,(0,f'Supply exit signs and emergency egress luminaires from the generator life-safety branch through the Article 700 transfer switch. Provide UL 924 listed equipment. Restore lighting within 10 seconds and maintain emergency illumination for at least {minutes:g} minutes. Test transfer, duration and automatic return under loss of normal power.'))
                 if more:
                     counter+=1
                     body.append((min(4,2+depth),sub+' '+(ttl.upper() if not depth else ttl)))
@@ -147,14 +173,17 @@ def master_doc(tree,number,out,policy):
                     item+=1;line=str(item)+'. '+line
                 body.append((0,line))
         return body
+    parts=[walk(part,str(i)) for i,part in enumerate(tree.findall('PRT'),1)]
     for i,part in enumerate(tree.findall('PRT'),1):
         doc.add_heading(['','PART 1   GENERAL','PART 2   PRODUCTS','PART 3   EXECUTION'][i],1)
-        blocks=walk(part,str(i))
+        blocks=parts[i-1]
         if not blocks:doc.add_paragraph('Not used.')
         if i==1:
             cited=' '.join(fragment(n) for n in tree.iter('TXT'))+' '+policy
             if 'STUDIES' in title:cited=' '.join(t for level,t in blocks if not re.match(r'^(IEEE|NFPA|NETA|UFM) .*?\(',t))+' '+policy
             candidates=[squash(fragment(n)) for n in tree.findall('.//REF/RID')]
+            if 'STUDIES' not in title:
+                cited=' '.join(t for rows in parts for level,t in rows if not any(t.startswith(c+' ') for c in candidates))+' '+policy
             blocks=[(level,text) for level,text in blocks if not (re.search(r'\bUFC\s',text) or any(text.startswith(name+' ') and name not in cited for name in candidates))]
         for level,text in blocks:
             if level:doc.add_heading(text,level)
