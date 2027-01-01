@@ -233,7 +233,7 @@ def study(root,dest,policy):
         ('2','risk category',risk,'class'),('3.1','strength input','wind','basis'),('3.2','lateral action','wind only','basis'),
         ('3.3','ASD reporting',f'{wind_factor:g}W','combination'),('4.1','exposure',exposure,'class'),('4.1','internal pressure cancels','enclosed','class'),
         ('4.2','minimum height',zmin,'ft'),('4.2','directionality',Kd,'factor'),('4.2','pressure coefficient',scale,'factor'),
-        ('4.3','site study','governs','basis'),('4.4','elevation exponent',-decay,'per ft'),('4.5','azimuths and torsion','all','cases'),
+        ('4.3','site study','governs','basis'),('4.4','decay magnitude',decay,'per ft'),('4.5','azimuths and torsion','all','cases'),
         ('5.1','independent panels','no joint transfer','basis'),('5.2','elastic modulus',Ec,'ksi'),('5.2','shear modulus ratio',G/Ec,'ratio'),('5.2','density',density,'pcf'),
         ('5.3','as built model','current','geometry'),('5.4','minimum pier width',minleg,'ft'),('5.5','cantilever shear compliance',shear_factor,'factor'),
         ('5.6','panel shear','sum of legs','basis'),('5.7','base shear','vendor','capacity'),('5.8','stability',f'{dead_factor:g}D + {wind_factor:g}W','ASD'),
@@ -242,7 +242,7 @@ def study(root,dest,policy):
         ('6.6','pressure reduction',reduction,'factor'),('6.6','eccentricity',eccentricity,'fraction'),
         ('7.1','one system per zone','uniform','type'),('7.2','ASD capacity','nominal divided by safety factor','basis'),
         ('7.3','adjust stiffness','span only','basis'),('8.1','allowable stress','ASD','basis'),('8.2','relative displacement',drift_limit,'in'),
-        ('8.3','pier movement','h/400','limit'),('9','analysis','DIAPH-MT','procedure'),('9.2','steel modulus',steel,'ksi'),
+        ('8.3','pier movement','h/400','limit'),('9.1','analysis','grid origin at building grid origin','procedure'),('9.2','steel modulus',steel,'ksi'),
         ('9.2','Gauss quadrature','2 x 2','points'),('9.3','axial bars','every interval','mesh'),('9.4','springs','nearest node','support'),
         ('9.5','line loads','consistent hat functions','distribution'),('9.6','recovery','element centre','shear'),
         ('9.7','reaction convergence',5,'percent'),('9.7','report level','L2','mesh'),
@@ -266,7 +266,7 @@ def study(root,dest,policy):
         ('*Chord*Schedule*xlsx','Note 4','installed steel',costlb,'USD/lb'),('*Joist*Schedule*xlsx','Note 2','mechanical span',4,'ft')]:
         cite(code(pattern),clause,req,value,unit)
     for i,title in enumerate(['coordinates','one archive','workbook','calculation and basis','plan views','register'],3):
-        cite('Spec 01 33 00','1.'+str(i),title)
+        cite('Section 01 33 00','1.'+str(i),title)
     for pattern,clause,req,value,unit in [
         ('*Chord*Schedule*xlsx','Note 1','full strength splice','continuous','detail'),
         ('*Chord*Schedule*xlsx','Note 2','chord and collector capacities','ASD','direct'),
@@ -279,21 +279,21 @@ def study(root,dest,policy):
         ('*Topographic*pdf','5','preliminary factor','superseded','revision'),
         ('*Boundary*Wind*pdf','7','patch coefficients','per azimuth','table')]:
         cite(code(pattern),clause,req,value,unit)
-    cite(design,'1','wind scope','roof and perimeter','lateral')
-    cite(design,'2','load standard',standard,'code')
+    cite(design,'1','governing lateral case','wind governs both directions','lateral')
+    cite(design,'2','governing code and load standard','2021 IBC and '+standard,'code')
     cite(design,'9.8','verification','VE-1','example')
-    cite('Spec 01 33 00','1.2','reporting units','plf, kips, inches','US')
+    cite('Section 01 33 00','1.2','reporting units','plf, kips, inches','US')
     # Distinguish authoritative geometry and schedules from old fabrication data.
     issue=code('*Transmittal*.pdf')
     for ix,topic in enumerate(['governing structural criteria','wind study','pressure coefficients','topographic study',
         'current federated geometry and openings','surveyed parapets','roof plan','exterior elevations','deck and steel layout'],1):
         cite(issue,'Note '+str(ix),topic,'issued','status')
     cite(issue,'10','fabrication opening schedule','information only','status')
-    cite(design,'12','reference hierarchy','current issue','basis')
+    cite(design,'12','geometry and panel openings','NDDC-A2 Federated Model 2026','IFC')
     cite(code('*AHJ*pdf'),'3','diaphragm analysis','semi-rigid','model')
     cite(code('*AHJ*pdf'),'2','exposure category',exposure,'class')
-    cite(code('*Site_Survey*pdf'),'1','vertical control','BM-2','benchmark')
-    cite(code('*Topographic*pdf'),'2','governing feature','escarpment','terrain')
+    cite(code('*Site_Survey*pdf'),'1','ground elevation for Ke',f'BM-2 at {zg:.2f}','ft NAVD 88')
+    cite(code('*Topographic*pdf'),'4','Kzt for every height and azimuth',Kzt,'dimensionless')
     cite(code('*Boundary*Wind*pdf'),'3','coefficient reference','velocity pressure','basis')
     cite(code('*Boundary*Wind*pdf'),'6.2','re-entrant corner','patch pressures','wall')
     for k,topic,value in [(1,'typical joist spacing',5),(3,'girder spacing',40)]:
@@ -305,7 +305,7 @@ def study(root,dest,policy):
         (chord,'*Chord*Schedule*xlsx',B,[(3,'allowable tension','kip'),(4,'allowable compression','kip')])]:
         for row in sorted(set(chosen.values())):
             for col,topic,unit in topics:
-                cite(code(pattern),tab.worksheets[0].title,topic,row[col],unit,row[0])
+                cite(code(pattern),' '.join(tab.worksheets[0].title.split()[:2]),topic,row[col],unit,row[0])
     # Use drawing notes alongside the written criteria. In particular the shop
     # elevations describe fabrication openings, not the subsequent field work.
     for pattern,noteset in [

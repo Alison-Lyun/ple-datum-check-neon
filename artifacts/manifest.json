@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T16:31:30Z",
+  "created": "2027-01-01T16:46:02Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "e374f0c17b92c1d61601b7e1ddeea0b206ccd7e59f62b3c4b16636df88692455",
+    "tree": "b9014d3d59c668e2a190c21f293048d3656b1d177dc7d365130bba323e3c4cfc",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -33,7 +33,7 @@
       "estimate.py": "100644 9ee2e0e2d1a312e67e619599fdf5296f6028172d",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "experiment_drawing.py": "100644 46df807af7e67b57b12080cc0bf05a680083b756",
-      "facade.py": "100644 1aa4ce2781b2622100a5be33d0974d9ad6174dfd",
+      "facade.py": "100644 2e96ef2972559539ce11c7b59a0fe699f29072eb",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "footing.py": "100644 d4d137036bb489d336902aef8c4c8eca74dcc12a",
       "hallbuilder07.py": "100644 657be962b924f07ddcc87e327bbcc41768bdc52e",
@@ -125,7 +125,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "1eeb9e44c8975a58ad496d8c79b99492de46a20e",
+    "commit": "c2d58a4b4ef1b0a927365a4e28391d43e4a08bc4",
     "dirty": false
   },
   "tasks": {
@@ -409,20 +409,6 @@
       "deleted": [],
       "skipped": []
     },
-    "wind-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "wind-diaphragm-shear",
-      "trial": "wind-diaphragm-shear__MLLWGYE",
-      "ended": "ok",
-      "reward": 0.214286,
-      "tree": "3820010de43a16edc16ebe6504f374df0a5489f9fed4f28fea17c18eae98ed1e",
-      "files": {
-        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "e60eb2f009be0f9373a1659dd5a469605f1c0260"
-      },
-      "final_message": "4b965c7e65e239a57e0d1cb7e586112571240578",
-      "deleted": [],
-      "skipped": []
-    },
     "seismic-diaphragm-shear": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "seismic-diaphragm-shear",
@@ -466,16 +452,30 @@
       "skipped": []
     },
     "mv-conveyance-study": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "mv-conveyance-study",
       "trial": "mv-conveyance-study__P9ucUJQ",
       "ended": "ok",
       "reward": 0.352922,
       "tree": "e374f0c17b92c1d61601b7e1ddeea0b206ccd7e59f62b3c4b16636df88692455",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "2a472e7ce4316b4ac6714088a148130b9cc09092"
       },
       "final_message": "db1e95e3383bae7ea7d68b1351d131de471dc438",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "run": "wind-diaphragm-shear",
+      "trial": "wind-diaphragm-shear__4S2CPLM",
+      "ended": "ok",
+      "reward": 0.225397,
+      "tree": "b9014d3d59c668e2a190c21f293048d3656b1d177dc7d365130bba323e3c4cfc",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "48d4b252d8395dc29671667e9fba662abd209b2f"
+      },
+      "final_message": "4b965c7e65e239a57e0d1cb7e586112571240578",
       "deleted": [],
       "skipped": []
     }
