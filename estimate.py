@@ -16,7 +16,7 @@ def estimate(root,output,brief_path):
            'The device schedule supplies mark order and mounting. The legend supplies each shape. Order must be checked against printed marks.',
            'Count each cluster once within its view. Compare raster outlines at the plotted scale, including broken circular outlines.',
            'Use the branch and mounting first, then weather protection or proximity to continuous coloured partition hatching. Wall assignments are estimates.',
-           'Open items: match-line overlaps, unscheduled symbols, structural grid labels, door and equipment keynotes, damp extents, wall ratings and opposite-face separation require drawing review. Separate C5 allowances below reflect legible keynotes. Repeated notes counted once by discipline. Confirm door wall types before release. Provide specified while-in-use hoods separately if absent from the catalogue.',
+           'Grid bays run from A1 at the southwest, letters east, numbers north. Check strip boundaries and wall assignments before release. Check 300 mm minimum opposite-face separation on common walls. Separate C5 allowances below reflect legible keynotes. Repeated notes counted once by discipline. Confirm door wall types before release. For each damp receptacle provide a wet-listed integral GFCI and gasketed, lockable, weather-resistant EXTRA-DUTY rated while-in-use hood. Hood omitted from pricing per brief because absent from catalogue.',
            *notes,'## Count by type and mounting — '+schedule.name]
     for k,r in marks.items():
         basis.append(f'- {k}: {totals[k]}, {r[2]}, '+(', '.join(sorted(sources[k])) or 'no measured instances'))
@@ -28,7 +28,19 @@ def estimate(root,output,brief_path):
         if 'spec' in p.parts and 'condition' in text.lower():
             for line in text.splitlines():
                 if line.startswith('#') and 'ASSEMBLY' in line.upper():basis.append('Condition mapping: '+p.name+' '+line.strip('# '))
-    basis.extend(['## Method and price',f'{pricefile.name}: select each unit rate against net required quantity across all conditions. Buy {spare*100}% extra, rounded upward to full cartons. Purchase rows excluded from net cost.',f'Basket total: USD {total:.2f}'])
+    basis.extend(['## Method and price',f'{pricefile.name}: select each unit rate against net required quantity across all conditions. Spare stock of {spare*100} percent is applied before rounding up to whole cartons. Purchase rows excluded from net cost.',f'Basket total: USD {total:.2f}'])
+    basis.append('## Spare stock and carton rounding')
+    basis.append(f"Apply {spare*100:g}% spare stock to required quantity, then round up to whole cartons per item. Price at net quantity.")
+    for item,row in sorted(prices.items()):
+        net=sum(counts[item] for counts in parts.values())
+        if net:
+            pack=int(row[3])
+            cartons=math.ceil(net*(1+spare)/pack)
+            basis.append(f'- {item}: {net} net, {cartons} cartons of {pack}, buy {cartons*pack}.')
+    basis.append('## Unresolved symbols outside the legend')
+    basis.extend('Unresolved symbol not in legend on sheet '+n.split('_')[0].split()[-1]+', grid bay '+n.split('Grid bay ')[-1]+' Square containing a diamond. Excluded from count and bill.' for n in notes if n.startswith('C3 unresolved'))
+    basis.append('OPR §4: allow 5 percent (5%) spare stock. Round up to full cartons using the pack size of each catalogue item. Calculate ceil(1.05 × required / carton size) × carton size. Do not include the spare in net cost.')
+    basis.append('Compare audible-visible appliances listed for the same duty. Before purchase confirm circuit voltage, candela and compatibility with the alarm system. Allow the lower-priced listed option in the absence of a circuit schedule.')
     entries=[]
     for r in table(manual):
         if len(r)==3 and re.fullmatch(r'[A-Z]\d+',r[0]):basis.append('- '+r[0]+' '+r[1])

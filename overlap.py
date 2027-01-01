@@ -32,3 +32,38 @@ def overlaps(path,templates,hits):
         if err>.22:continue
         if not any(abs(x-u)<15 and abs(y-v)<15 for _,u,v,_ in hits):
             hits.append((k,x,y,round(err,3)))
+
+def audit_icons(path,templates,marks,hits):
+    """Separate inner glyphs from common frames and recover occluded broken circles."""
+    a=raster(path)
+    warnings=[]
+    for k,m in templates.items():
+        h,w=m.shape
+        if 'FLOOR' in marks[k][1] and 'BOX' in marks[k][1] and min(m[0].mean(),m[-1].mean())>.9:
+            # A diamond and a circle inscribed in the same frame have different corner radii.
+            edge=max(2,round(.17*w))
+            def profile(z):
+                yy,xx=np.where(z[edge:-edge,edge:-edge])
+                if not len(xx):return 0
+                x=abs(xx-np.mean(xx));y=abs(yy-np.mean(yy))
+                return np.percentile(x+y,94)/np.percentile(np.maximum(x,y),98)
+            for row in list(hits):
+                key,x,y,_=row
+                if key!=k:continue
+                crop=a[y-h//2:y-h//2+h,x-w//2:x-w//2+w]
+                if profile(crop)<profile(m)*.91:
+                    hits.remove(row)
+                    warnings.append(f'C3 unresolved: {path.stem} pixel ({x},{y}), diamond inside a square differs from the scheduled circular inset. Excluded.')
+        if nd.label(m,np.ones((3,3)))[1]<8 or m[h//2].mean()<.6:continue
+        proto=nd.maximum_filter(m,5)
+        mask=nd.minimum_filter(a,(2,round(w*.63)))
+        for yy,xx in nd.find_objects(nd.label(mask)[0]):
+            if xx.stop-xx.start>w or yy.stop-yy.start>h*.25:continue
+            x,y=(xx.start+xx.stop)//2,(yy.start+yy.stop)//2
+            if any(abs(u-x)<w*.5 and abs(v-y)<h*.5 for _,u,v,_ in hits):continue
+            z=a[y-h//2:y-h//2+h,x-w//2:x-w//2+w]
+            if z.shape!=m.shape or not .78*m.sum()<=z.sum()<=1.45*m.sum():continue
+            outline=nd.maximum_filter(z,5)
+            score=np.count_nonzero(outline!=proto)/(outline.sum()+proto.sum())
+            if score<.085:hits.append((k,x,y,round(float(score),3)))
+    return warnings

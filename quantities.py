@@ -39,6 +39,7 @@ def components(desc,condition,prices):
         return counts
     if 'PULL' in desc and 'BOX' in desc:
         add('box.*pull')
+        if rated:add('pad.*firestop')
         return counts
     if 'FLOOR' in desc and 'BOX' in desc:
         add('box.*floor')
@@ -51,11 +52,11 @@ def components(desc,condition,prices):
         elif 'WEATHER' in desc or 'GROUND-FAULT' in desc or condition=='DAMP':add('receptacle.*GFCI.*weather')
         else:add('receptacle.*duplex.*spec',2 if 'QUADRAPLEX' in desc else 1)
     elif 'STATION' in desc:add('station.*manual')
-    elif 'NOTIFICATION' in desc:add('horn-strobe' if 'AUDIBLE' in desc else 'notification, strobe')
+    elif 'NOTIFICATION' in desc:add(r'notification, (?:horn|buzzer)-strobe' if 'AUDIBLE' in desc else 'notification, strobe')
     elif 'JUNCTION' in desc:add('cover.*blank')
     else:raise ValueError('unresolved type')
     add('box.*masonry' if masonry else 'box.*outlet.*square')
-    if not masonry and not any(w in desc for w in ['JUNCTION','DETECTOR']):add('ring.*plaster')
+    if not masonry and condition!='DAMP' and not any(w in desc for w in ['JUNCTION','DETECTOR','NOTIFICATION','STATION']):add('ring.*plaster')
     if rated:add('pad.*firestop|firestop.*pad')
     return counts
 
@@ -65,7 +66,6 @@ def assignment(row):
     if 'ISOLATED GROUND' in desc:return 'IG'
     if 'CEILING' in row or 'DUCT' in desc:return 'CEILING'
     if 'ACCESS FLOOR' in ' '.join(row):return 'ACCESS-FLOOR'
-    if 'WEATHER-RESISTANT' in desc:return 'DAMP'
     return None
 
 def wall_lines(path):
@@ -149,28 +149,48 @@ def capture(root):
         n=len(obs)
         overlaps(p,shapes,obs)
         added+=len(obs)-n
-    notes=revisions(docs,marks,observations)
+    arch=next(root.rglob('*partition*plan*.png'),None)
+    readers=bay_readers(arch,observations) if arch else {}
+    notes=[note for p,obs in observations.items() for note in audit_icons(p,shapes,marks,obs)]
+    for i,note in enumerate(notes):
+        point=re.search(r'pixel [(]([0-9]+),([0-9]+)[)]',note)
+        for p in observations:
+            if point and p.stem in note and p in readers:notes[i]+=' Grid bay '+readers[p](*map(int,point.groups()))+'.'
+    notes+=revisions(docs,marks,observations)
     notes.append(f'C1/C2: {added} additional symbol matches before revisions using interior ink and counterspaces where outlines contact other marks.')
     loc=Counter();sources=defaultdict(set);uncertain=[]
+    wet=close_note_gaps(aprons(arch)) if arch else []
+    base_lines=wall_lines(arch) if arch else []
+    perimeter=[v for v in base_lines if v[0]==1]
+    if len(perimeter)==2:
+        t,b=sorted(r[1] for r in perimeter)
+        for u in [min(r[2] for r in perimeter),max(r[3] for r in perimeter)]:base_lines.append((0,u,t,b,'DRY-STUD'))
+    notes.append('C5/C8: weather resistance specifies the device, not the wall. An undrawn outlet serving mechanical equipment has no named partition, so the brief defaults it to DRY-STUD. Retain weather-resistant GFCI and extra-duty cover requirements. Drawn outlets follow the stippled area.')
+    notes.append('C8: nearest partition centreline on the registered partition plan after branch, scheduled mount and damp stipple checks. Detail projections use 1:20 against 1:75. Review devices at apron boundaries.')
     for p,obs in observations.items():
         sheet=p.stem.split('_')[0]
         lines=wall_lines(p)
         for k,x,y,error in obs:
             row=marks[k]
+            project=getattr(readers.get(p),'to_plan',None)
+            pt=project(x,y) if project else None
+            xx,yy=pt or (x,y)
+            candidates=base_lines if pt else lines
+            damp=pt and any(l<=xx<=r and t<=yy<=b for l,t,r,b in wet)
             def distance(line):
                 axis,t,lo,hi,_=line
-                a,b=(x,y) if axis==0 else (y,x)
+                a,b=(xx,yy) if axis==0 else (yy,xx)
                 return math.hypot(t-a,max(0,b-hi,lo-b))
-            cond=assignment(row) or (min(lines,key=distance)[-1] if lines else 'DRY-STUD')
+            cond=assignment(row) or ('DAMP' if damp else min(candidates,key=distance)[-1] if candidates else 'DRY-STUD')
             sources[k].add(sheet)
             if error>.105:uncertain.append(f'{sheet} {k} ({x},{y})')
-            # Mark unresolved structural grids explicitly. Pixel coordinates are
-            # retained in the review notes instead of inventing grid dimensions.
-            loc[sheet,k,'UNRESOLVED',cond]+=1
-    for p,k,n,c in implied(root,marks,observations):
+            bay=readers[p](x,y) if p in readers else 'UNRESOLVED'
+            loc[sheet,k,bay,cond]+=1
+    for p,k,n,c,bays in implied(root,marks,observations,readers):
         sheet=p.stem.split('_')[0]
         sources[k].add(sheet)
-        loc[sheet,k,'UNRESOLVED',c]+=n
+        assert len(bays)==n
+        for bay in bays:loc[sheet,k,bay,c]+=1
         notes.append(f'C5: {sheet}, {k} +{n} ({c}) from sheet notes and partition plan. Check allocation at match lines. Bay totals assume perimeter-to-first and last-to-perimeter spans.')
     if not loc:raise ValueError('no measurements')
     notes+=['Low confidence matches for review: '+', '.join(uncertain)] if uncertain else []

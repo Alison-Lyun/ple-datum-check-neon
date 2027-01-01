@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T14:40:23Z",
+  "created": "2027-01-01T15:07:27Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "68bda2ec79514da1162d9da26ba539464605fcec26cea2d9f0aef0ca77bd1261",
+    "tree": "d151fc123ecd7a6ae715b270af7493467eb8dbf20ff2c50812bd2dcc758347f1",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -29,7 +29,7 @@
       "design_basis.py": "100644 954f579b004f7e387c66c07d433161db74ed15b3",
       "design_sources.py": "100644 35eda66200700f4579bddd6b8a895154746b7d65",
       "electrical.py": "100644 9ea16494593763bff9e6a23d35e05aeff43c853d",
-      "estimate.py": "100644 679981fe94025bc7100e793fec0c590dfe08600b",
+      "estimate.py": "100644 9ee2e0e2d1a312e67e619599fdf5296f6028172d",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "facade.py": "100644 1aa4ce2781b2622100a5be33d0974d9ad6174dfd",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
@@ -49,7 +49,7 @@
       "intervals.py": "100644 6183f623105d00b30b024d009caa512c1d756952",
       "issue.py": "100644 2efe7f266859a7736c9acc1ce0967da102891d7c",
       "issue_export.py": "100644 914cf0a6c950b3ccd2c75afb9dd234dac7f7dad5",
-      "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
+      "keynotes.py": "100644 10fa5e683dd4c334d2608726034105c2d989854b",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "light_grid.py": "100644 4e4311925be5c5d6fb6995372b5e18f1f6f89be0",
       "local_commands.py": "100644 ced8a5b062ec85ec70e97056fc850f4e13b24685",
@@ -59,7 +59,7 @@
       "network.py": "100644 89427eabbbadf834577b2176b1fc1e5f34b5fd56",
       "overflow.py": "100644 a318553936da6840aaab06dd8273f0e6f3c5ff30",
       "overflow_flow.py": "100644 2aa03cae23a74ad607b797a0a8e9f39ffd90f6cc",
-      "overlap.py": "100644 4a17d5f44c8de15be7f5d7c1d0d038fbe636f235",
+      "overlap.py": "100644 b9eb94e670a779e312c0654d9886387a61e82bc1",
       "panels.py": "100644 bb12cc4d4d2254657c260eb15d924c21e753b34d",
       "path_export.py": "100644 5930af6fae725052edd123fff957b400cb45c44d",
       "path_plan.py": "100644 221382cca8e8e75267b939c5e870a10e93bab5a6",
@@ -69,7 +69,7 @@
       "plume_flow.py": "100644 0e076980fd8af26016941895e5617ab2bdaadd8b",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
       "proof.py": "100644 270a964e439f3adf33eda59fa48f2a025888194b",
-      "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
+      "quantities.py": "100644 9c83cb54da7b5d01f6d72a72a0a514a7f940d1a4",
       "queue_evidence.py": "100644 21a4d3bc1ce99e49122642023ddf71c9dfc0d07c",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
       "read_digits.py": "100644 6940f9aa61298407ca7c8932cf0a06ae3ac93410",
@@ -106,6 +106,7 @@
       "test_repair.py": "100644 4e74bebd7c71ab3c4f124c9f7160d919cbf7fa6f",
       "test_series.py": "100644 12a4b84f9c809849333494b91512a63b0413eb52",
       "test_transport.py": "100644 cf925a7a49aca88b4461ba0d8b92716a9801fab4",
+      "test_wall_segment.py": "100644 d0927070eb90d34da3bea8bf81ccfbec9d6f81b1",
       "test_wind_example.py": "100644 b93941524df0ff2cca5e3df1c3b66a14bc61b050",
       "test_workspace.py": "100644 8becb60626c4810d9ef63cfeac7f09c63418c8a4",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
@@ -119,7 +120,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 4fe6ebf87a3dc07d6414793a7e36f156a1155c71"
     },
-    "commit": "efcba1117d09541052cd78a4f626a1dc75c7ae49",
+    "commit": "26596d3a32b6a3f946c59af877458cec9dea8a55",
     "dirty": false
   },
   "tasks": {
@@ -190,20 +191,6 @@
         "filesystem/Correspondence/Client/Memo_to_Callaway_2026-10-31.docx": "53bb59604557c6c567b4e879850fd91ea50991b5"
       },
       "final_message": "2b1ca591e5ba157ec3d0c0aa9fb25d96aa1efa92",
-      "deleted": [],
-      "skipped": []
-    },
-    "data-hall-device-takeoff": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "data-hall-device-takeoff",
-      "trial": "data-hall-device-takeoff__xAKcon8",
-      "ended": "ok",
-      "reward": 0.226087,
-      "tree": "c6dbee9cd08a0a683055be9da13ac132dd03014dadab43045fd12013aaf2742b",
-      "files": {
-        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "bd090d2b1fde0dcaf65d4e21c5b7e4b7ddb6dc3c"
-      },
-      "final_message": "473c91e71bc50403fa5ed8e0765427135723aeff",
       "deleted": [],
       "skipped": []
     },
@@ -460,16 +447,30 @@
       "skipped": []
     },
     "seismic-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "seismic-diaphragm-shear",
       "trial": "seismic-diaphragm-shear__AYK5jAY",
       "ended": "ok",
       "reward": 0.351261,
       "tree": "68bda2ec79514da1162d9da26ba539464605fcec26cea2d9f0aef0ca77bd1261",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "d8bd4b6fcffe56e117a64b4406205ec0e0a8e54b"
       },
       "final_message": "adec20aa49e703a7ade49c1cd5a15370be0e7dc3",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-device-takeoff": {
+      "run": "data-hall-device-takeoff",
+      "trial": "data-hall-device-takeoff__YwdNuEc",
+      "ended": "ok",
+      "reward": 0.949763,
+      "tree": "d151fc123ecd7a6ae715b270af7493467eb8dbf20ff2c50812bd2dcc758347f1",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "904a93b989f4585c7f946c8e91aea390601f4dfd"
+      },
+      "final_message": "b44d2468c81aaabf7daceaa9cc54054ce92d3e32",
       "deleted": [],
       "skipped": []
     }
