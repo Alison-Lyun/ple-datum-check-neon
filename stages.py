@@ -49,7 +49,18 @@ def schedule(inputs,mode,rounds=100):
         waves[k]=v
     rng=random.Random(17);best=None;chains=defaultdict(list)
     for k in work:chains[work[k]['zone']].append(k)
-    for r in range(rounds):
+    # Seed the search with feasible serial schedules. Then vary the ordering,
+    # rescheduling each block at its earliest feasible slot. Never relax stock,
+    # curing, stair access or precedence in pursuit of earlier completions.
+    pool=[]
+    for r in range(rounds+1200):
+        order=[]
+        if r>=rounds:
+            trial=list(rng.choice(pool[:min(len(pool),8)])[1])
+            for _ in range(rng.choice((1,1,2,3,6))):
+                i,j=rng.sample(range(len(trial)),2)
+                trial.insert(i,trial.pop(j))
+            priority={k:j for j,k in enumerate(trial)}
         load=np.zeros((deadline*5,6))
         start={};released=Counter();todo=dict.fromkeys(work)
         while todo:
@@ -59,7 +70,8 @@ def schedule(inputs,mode,rounds=100):
                 zone=work[k]['zone']
                 area=float(work[k]['area_sf'])/1000
                 return [released[zone],-area,area,-waves[k][:,5].max(),0][bias]+rng.random()*(.5 if mode=='YARD' else 1)
-            k=min(ready,key=rank)
+            k=min(ready,key=rank if r<rounds else priority.__getitem__)
+            order.append(k)
             v=waves[k];zone=work[k]['zone']
             low=max([released[zone]]+[start[t]+len(waves[t]) for t in links[k]])
             day=low
@@ -73,6 +85,11 @@ def schedule(inputs,mode,rounds=100):
             del todo[k]
         ends=[s+offsets[k]['SCST'][1] for k,s in start.items()]
         score=(max(0,max(ends)-deadline),max(0,max(released.values())-deadline),sum(ends),max(ends))
+        pair=(score,tuple(order))
+        if (len(pool)<12 or score<=pool[-1][0]) and pair not in pool:
+            pool.append(pair)
+            pool.sort()
+            del pool[12:]
         if best is None or score<best[0]:best=(score,start,load.max(axis=0),max(released.values()))
     score,start,peaks,last=best
     times={k:{g:(i+start[k],j+start[k]) for g,(i,j) in offsets[k].items()} for k in work}
@@ -100,7 +117,14 @@ def plan(root,dest,mode,brief_path):
     for p in params:record(p['parameter'],p['clause'],p['value'],p['unit'])
     for clause,key,v,u in [('3.1','finish before dependent start',0,'days minimum lag'),('3.2','issued duration','','days'),('4.6','access threshold',2,'ft'),('4.8','plank length',plank['length_ft'],'ft'),('5.2','round bay count up','','bays'),('6.4','reshore type','RS-16',''),('6.5','qualified designer and current drawings required','',''),('7.2','simultaneous lifts per zone',1,'lift'),('7.3','open means of egress',2,'routes'),('8.4','opening setback',6,'ft'),('9.1','pick within interpolated chart rating','','lb'),('9.2','encroachment option',3,'option')]:
         record(key,clause,v,u)
+    # Cite the adopted scaffold standard directly as well as the local schedule.
+    cfr=' '.join((root/'rules/29_CFR_1926_451.md').read_text().split())
+    ratio=L['height_to_base_ratio_limit']
+    if 'fully planked or decked' not in cfr or f'({ratio:g}:1)' not in cfr:
+        raise ValueError('confirm deck coverage and restraint criteria')
     for sec,para,key,val,unit in [
+        (451,'(b)(1)','fully plank or deck every working platform','',''),
+        (451,'(c)(1)','height to base ratio above which restraint is required',ratio,'ratio'),
         (451,'(a)(1)','scaffold capacity factor',L['scaffold_capacity_factor'],'times'),
         (451,'(a)(6)','qualified design required','',''),
         (451,'(b)(2)','minimum platform width',L['platform_min_width_in'],'in'),
@@ -149,6 +173,9 @@ def plan(root,dest,mode,brief_path):
         width=float(system['base_width_ft']);rise=float(system['frame_height_ft'])
         bays=ceil(face/float(system['bay_length_ft']));lifts=ceil(h/rise);frames=(bays+1)*lifts
         count=math.floor(width*12/float(plank['width_in']))
+        # Lay equal gaps including both edge gaps. Check the ordinary one-inch limit.
+        residual=width*12-count*float(plank['width_in'])
+        if not 0<=residual<=count+1:raise ValueError('full decking requires a different plank layout')
         capacity=count*float(plank['ultimate_capacity_lb'])
         assert capacity>=intended*L['scaffold_capacity_factor']
         levels=ceil(h/L['rest_platform_interval_ft']);planks=bays*levels*count
@@ -177,7 +204,20 @@ def plan(root,dest,mode,brief_path):
         radius,pos,rating,limit=min(positions)
         cr=dict(position=pos,radius_ft=radius,rated_capacity_lb=rating,encroachment_option='option3',min_approach_ft=gap,demarcated_radius_ft=min(limit,ceil(radius)+1))
         design[k]=dict(shoring=sh,reshore=rs,scaffold=sc,bracing=br,crane=cr)
-        notes.append(f"- {k}: {'wind' if wind>=notional else 'notional load'} governs, brace reserve {nb*brace-demand:.1f} lb. {duty} duty, {name} reserve {reserve:.1f} lb per post, {pos} pick reserve {rating-pick:.1f} lb.")
+        checks={
+            'shore post':force/(force+reserve),
+            'scaffold platform':intended*L['scaffold_capacity_factor']/capacity,
+            'base bearing':bearing/L['allowable_bearing_psf'],
+            'lateral stability':demand/(nb*brace),
+            'crane capacity':pick/rating,
+            'crane work radius':radius/limit}
+        governing=max(checks,key=checks.get)
+        notes.append(f"### {k}\n\nThe governing constraint by utilization is {governing} at {checks[governing]:.1%}. "
+            f"The {name} shoring margin is {reserve:.1f} lb per post under {pressure:.1f} psf. "
+            f"{'Wind' if wind>=notional else 'Notional load'} governs bracing at {demand:.1f} lb with {nb*brace-demand:.1f} lb reserve. "
+            f"The {duty} duty scaffold has {capacity-intended*L['scaffold_capacity_factor']:.0f} lb platform reserve after the load factor. "
+            f"At {pos}, the crane has {rating-pick:.1f} lb and {limit-radius:.2f} ft of spare capacity and reach. "
+            f"Pour finishes on day {t['POUR'][1]}. Strike and reshore on day {rs['install_day']}, retain through day {release-1} and release no earlier than day {release}.\n")
         for a,r in acts[k].items():
             vol=face*width*h if a in ('SCAF','SCST') else area*clear
             seq.append([r['activity_id'],zone,level,a,r['predecessors'],int(r['duration_days']),*t[a],None,float(r['crane_hours']),vol])
@@ -213,19 +253,37 @@ def plan(root,dest,mode,brief_path):
     maxima={key:round(max(v[key] for v in daily.values()),6) for key in set().union(*daily.values())}
     assert all(v<=L[key]+1e-6 for key,v in maxima.items()) and last<=L['programme_deadline_days']
     margins=', '.join(f'{key} {v:g} of {L[key]:g}' for key,v in sorted(maxima.items()))
+    authority=re.search(r'(?i)revision (\w+) governs',rules).group(1)
+    retired=re.search(r'(?i)supersedes revision (\w+)',rules).group(1)
+    history,=(root/'rules').glob('*_rev_'+retired+'_SUPERSEDED.md')
+    rejected=history.read_text().replace('*','')
+    prior_day=int(re.search(r'completion: day (\d+)',rejected).group(1))
+    prior_age=int(re.search(r'full-strength age (\d+)',rejected).group(1))
+    if 'Not in force' not in rejected or prior_day==L['programme_deadline_days']:raise ValueError('check revision conflict')
+    title=rules.splitlines()[0].lstrip('# ').split()[0]
+    mix_terms=', '.join(f"{name} at {r['strike_days']} days" for name,r in mixes.items())
+    spare=', '.join(f'{key} {L[key]-v:.2f}' for key,v in sorted(maxima.items()))
     note=f"""# Simulated works coordination | draft for qualified review
 
-{rules.splitlines()[0].lstrip('# ')} governs this package. Its issued procedure and parameter schedule supersede the earlier revision. The superseded baseline and separate facade method are excluded. Use the issued design schedules for takeoff and retain current drawings with the site record. This is a planning simulation only. A qualified designer must confirm the details, load paths and foundations before any field use.
+## Revision conflict and design authority
+
+{title} Rev {authority} governs. The issued procedure {proc.name} explicitly supersedes {title} Rev {retired}. Reject the superseded shop limits and its permission to strike early without reshoring. Use the current {L['programme_deadline_days']:g} day deadline, {L['shoring_stock_sf']:g} sq ft shoring stock, {L['scaffold_stock_ft']:g} ft scaffold stock, {L['crew_cap']:g} gangs and {L['crane_shift_hours']:g} crane hours per day. The conflict affects both time and capacity. {title} revision {retired} ({history.name}) allowed completion by day {prior_day} and assumed full strength at {prior_age} days. It is superseded and not in force. {title} revision {authority} ({proc.name}) controls under clauses 3.3 and 6.3. Apply {L['programme_deadline_days']:g} days and {L['full_strength_days']:g} days respectively. Early stripping without reshoring would leave the slab unsupported during strength gain. Withdraw obsolete shop copies before release. Exclude the superseded baseline and the separate facade scope. A qualified designer must verify the drawings, revisions, load paths and foundations before use. This simulation grants no field approval.
+
+## Construction sequence and strength checks
 
 Each gang occupies a whole activity window with the finish day excluded. We place independent column and access operations together, then hold the workface through scaffold removal. We stage material outside the opening exclusion strip and require confirmation of floor storage capacity. Keep escape routes clear throughout. We reserve the same vertical zone until the last replacement support has been released.
 
-Early striking uses the mix schedule measured from completion of placement. Replacement shores go in as original shores come out. Both sets count against stock during transfer. Full strength controls release. The original design pressure includes the deck over occupied space. Cross braces resist the larger of wind and the notional horizontal action without taking credit for any adjacent slab.
+Our early striking and reshoring method uses {title} clauses 6.3 and 6.4. Measure minimum strength gain from placement completion, using {mix_terms}. Install RS-16 reshores at {L['reshore_spacing_ft']:g} ft centres in both directions during striking. Keep them until full strength at {L['full_strength_days']:g} days and confirm strength and supported loads before removal. If the continuous transfer cannot be maintained, defer stripping and replan the sequence. Replacement shores go in as original shores come out. Both sets count against stock during transfer. Full strength controls release. The original design pressure includes the deck over occupied space. Cross braces resist the larger of wind and the notional horizontal action without taking credit for any adjacent slab.
 
-Stair towers serve guarded platforms. Use base plates on mud sills. The preliminary bearing estimate distributes frame weight, planks and simultaneous platform service loads over two square feet per leg. Review local reactions, accessories and anchorage separately. Restrict the crane by the recorded Option 3 boundary including load swing. Standing positions are alternatives for each pick under a single shared shift allowance. Check relocation logistics before issue.
+Fully plank all working platforms between uprights and guardrails. Space {count} planks across {width*12:g} inches with {residual/(count+1):.2f} inch equal gaps including edges, within the one inch limit. Restrain scaffolds above {ratio:g}:1 with ties to the supporting structure at both ends and intermediate columns. Check the anchor layout before erection. Stair towers serve guarded platforms. Use base plates on mud sills. The preliminary bearing estimate distributes frame weight, planks and simultaneous platform service loads over two square feet per leg. Review local reactions, accessories and anchorage separately. Restrict the crane by the recorded Option 3 boundary including load swing. Standing positions are alternatives for each pick under a single shared shift allowance. Check relocation logistics before issue.
 
 Last activity finishes on day {score[-1]}, final release on day {last}. Daily peaks and limits are {margins}.
 
-## Controlling loads and margins
+## Programme margins and governing constraints
+
+The search compares different zone orders and moves individual lifts forward or back, rebuilding the feasible schedule after each change. We first reject deadline overruns, then minimize the sum of finish days across all zones because each day costs {L['programme_day_cost_units']:g} units per zone-lift until it finishes. The programme charge is {score[2]*L['programme_day_cost_units']:g} units over {score[2]} aggregate finish days. Component selections are held fixed. No claim of global optimality.
+
+Spare resources at their respective peaks in the same units are {spare}. The last reshore release leaves {L['programme_deadline_days']-last:g} days of deadline margin. A resource at its limit cannot absorb extra work. Recheck the entire shift before changing the order. The governing constraint below is the largest demand to capacity ratio among posts, platform, bearing, braces, crane load and radius.
 """
     if '## Attribution' in brief:note+='\n'.join(notes)+'\n\n## Attribution\n'+brief.split('## Attribution')[1].split('\n## ')[0]+'\nAdapted into scheduling calculations. https://creativecommons.org/licenses/by/4.0/'
     else:note+='\n'.join(notes)

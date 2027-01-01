@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T09:04:48Z",
+  "created": "2027-01-01T09:39:54Z",
   "harness": {
     "name": "datum-neon",
-    "model_api": "openai-compatible/qwen35-4b-4bit",
-    "tree": "4e67a73cbb44e3141e8501b8c911b6bd8a73f9d80484d00b6f7e88db46d45590",
+    "model_api": "openai-compatible/qwen25-7b",
+    "tree": "acbd4bd3fd3b5d88cae7e9df92060276949b10636e23f8e1976698797a662d65",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -16,11 +16,14 @@
       "brief.py": "100644 a84feb385813ac501d75d0eff453a9770d2e75e2",
       "bundle.py": "100644 c0e9c5819a6d61b93e25a1a4880ea6acde37c039",
       "cad.py": "100644 31f27de4b2dfea6677a02ac25a17d9d50082c723",
+      "casework.py": "100644 b8dc1709b92d29fcb6f8b752d38377cb50877bc6",
       "commission.py": "100644 06a899bb7aa43aa6b33656025be1e3ad53244a9b",
+      "commission_evidence.py": "100644 9e936e2a21ea08e7159e9befa711df68ef92eecb",
+      "commission_flow.py": "100644 aa2a045b5ccb4d5edc013e6673d34e522483bb75",
       "consolidation.py": "100644 5128d117eff57900566c35068877b5383ce5251e",
       "consolidation_flow.py": "100644 2d4dfa7325fd87194f532a00751ef3b5c617433b",
-      "cooling.py": "100644 cc0ae36bd74789aa9d170bd7c05e51de7f062de8",
-      "cooling_export.py": "100644 56f79b9e5205aed59f39261eac203291a07fd505",
+      "cooling.py": "100644 e821ffb73d9d6ca5a4f92981c9b4a1a2a24c5005",
+      "cooling_export.py": "100644 43176e2da0aa304f087a0771df25bf80ad2aa873",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
       "design_basis.py": "100644 954f579b004f7e387c66c07d433161db74ed15b3",
       "design_sources.py": "100644 35eda66200700f4579bddd6b8a895154746b7d65",
@@ -38,7 +41,7 @@
       "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
       "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
-      "harness.py": "100644 36ef9da3d92c527756fcf6017a93ce8d3b77dc9e",
+      "harness.py": "100644 2244c438db489e0c84dfd90e84de81e60d2ee645",
       "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
@@ -63,10 +66,12 @@
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
       "proof.py": "100644 2fd4d5c2435b126b588356fa2598637d3468f338",
       "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
+      "queue_evidence.py": "100644 21a4d3bc1ce99e49122642023ddf71c9dfc0d07c",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
       "read_digits.py": "100644 6940f9aa61298407ca7c8932cf0a06ae3ac93410",
       "reconciliation.py": "100644 0088ee14552031a2ac1d489e44a7e6137821e5f6",
       "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
+      "registry.py": "100644 a8b79fadbfdf24c3bb8ee478110f041cfd2f1274",
       "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
       "retention.py": "100644 b6137a6b63c5a4098c5c4360d1a5b10f6e093f91",
       "retention_flow.py": "100644 e0569146bd3ff69054e885adcc6cc441b28fffc7",
@@ -81,10 +86,11 @@
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
       "spec_book.py": "100644 945f7de5af0f5e1bad51b643ff931a0fd1c158a7",
       "stages.py": "100644 e836d8c84a2dbeb7db70f47c075bc63de2c6aabe",
-      "submission.yaml": "100644 09bf5028e3790dca580be3b4ae4928372e5fc479",
+      "submission.yaml": "100644 b7510e7520241e6a9df9f0270169df6ece51b70b",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
+      "test_handoff.py": "100644 b0d6857523519a459f64fc29cd49393c30a696a1",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
       "toolbox.py": "100644 2dc7c00d7555f5d6e24761bcab64601a852acd92",
       "transfer.py": "100644 edd292b06769dc066436cb02acee4c5714ab1ec4",
@@ -96,7 +102,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "da4245def8d3765eeb1b97de333d6ed309f736e0",
+    "commit": "e47c14c79bbb399908201ec309fdffaa0de101bd",
     "dirty": false
   },
   "tasks": {
@@ -212,20 +218,6 @@
       "deleted": [],
       "skipped": []
     },
-    "frame-extension-method": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "frame-extension-method",
-      "trial": "frame-extension-method__P8ByPeA",
-      "ended": "ok",
-      "reward": 0.36,
-      "tree": "385338df62971e2df4464cf1397544a33761bafae4af63ad8e6d052a228e8c28",
-      "files": {
-        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "02ecaa522287c217404cf44a2841e788a4af67a9"
-      },
-      "final_message": "0e35a732dc8acbe72847da8ccc32d5046b45b39a",
-      "deleted": [],
-      "skipped": []
-    },
     "roof-deck-design": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "roof-deck-design",
@@ -279,20 +271,6 @@
         "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "de67f5c6ca26ab876d63e350a5d09fde1a0951d4"
       },
       "final_message": "c3c74b425befc0cac39a875716cd50a5ab6ec404",
-      "deleted": [],
-      "skipped": []
-    },
-    "heat-rejection-life-cycle-cost": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "heat-rejection-life-cycle-cost",
-      "trial": "heat-rejection-life-cycle-cost__Gkn6h8H",
-      "ended": "ok",
-      "reward": 0.342857,
-      "tree": "1b9e93b87466221bf6640dfaaa1999739f7650efc0bb45a42a16b157931d449f",
-      "files": {
-        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "3d08fe447396d19a4175d838edf50f4402c00f67"
-      },
-      "final_message": "4d2c6d1aae6bdc344549f9966cf308be5606482e",
       "deleted": [],
       "skipped": []
     },
@@ -437,16 +415,44 @@
       "skipped": []
     },
     "footing-settlement-verification": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "footing-settlement-verification",
       "trial": "footing-settlement-verification__Bu9tYWq",
       "ended": "ok",
       "reward": 0.467742,
       "tree": "4e67a73cbb44e3141e8501b8c911b6bd8a73f9d80484d00b6f7e88db46d45590",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/Thelbridge_Verification_Memo_Item051_BlockC.docx": "03bfdbccb5d4626ecad23cbe88517ef68fe2df3c"
       },
       "final_message": "8d7a7329e4d638499f495fb2e3d7887770c9ecb8",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "frame-extension-method",
+      "trial": "frame-extension-method__kok9Z4i",
+      "ended": "ok",
+      "reward": 0.7356,
+      "tree": "dce924d22d21d870e69e1a4a60a9625fe12af2aa6946b4f2aef293174021f3ec",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "4be1e112ef2a84ae34658653fc5327da1994a370"
+      },
+      "final_message": "ff3114ccc65c257483842b993782b5cb42d9c337",
+      "deleted": [],
+      "skipped": []
+    },
+    "heat-rejection-life-cycle-cost": {
+      "run": "heat-rejection-life-cycle-cost",
+      "trial": "heat-rejection-life-cycle-cost__jMBLxEV",
+      "ended": "ok",
+      "reward": 0.689926,
+      "tree": "acbd4bd3fd3b5d88cae7e9df92060276949b10636e23f8e1976698797a662d65",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "ca0f520b36c5268daf8e7dbf305316812d41b3b8"
+      },
+      "final_message": "cafea5bd7cfb6f429b384b1898668a2dde672378",
       "deleted": [],
       "skipped": []
     }

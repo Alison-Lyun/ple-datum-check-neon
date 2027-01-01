@@ -21,15 +21,26 @@ def cooling_package(root,dest,policy,brief_path):
     control=next(x for x in memo if 'Air Conditioning Systems' in x and 'Adopted' in memo[memo.index(x)+1]).split(',')[0]
     response=next(x for lines in docs.values() for x in lines if 'Revision' in x and 'roof' in x and 'superseded' in x and 'governs' in x)
     rev,sheet,discard=re.search(r'Revision (\w+) of (\S+) governs the roof.*?Revision (\w+)',response).groups()
+    ts,bs,slope,intercept,silica_limit,min_distance=tables['_engineering']
     basis=['# Heat rejection comparison | simulation only',
            'Hold for engineering review. The search compares discrete flow, reset and equipment options. No global optimality or construction approval is implied.',
            f'CONFLICT 1: ADOPTED {control} 2-4.2.4 | SET ASIDE GSA PBS-P100 5.3.1',
            f'CONFLICT 2: ADOPTED {use.split(",")[0]} {re.findall("[0-9]{4}",use)[-1]} | SET ASIDE {old.split(",")[0]} {re.findall("[0-9]{4}",old)[-1]}',
            f'CONFLICT 3: ADOPTED {sheet} Rev {rev} | SET ASIDE {sheet} Rev {discard}',
-           f'{dc} 5.1–5.4. Use the longest airport record. FM-15/16 observations yield {len(h)} bins. Design wet bulb {summer:.2f} F under {control} 2-4.2.4, outage {outage:.2f} F under PBS-P100 5.1.3. Winter {winter:.2f} F compared with 32 F. Mean station pressure {pressure:.0f} Pa.',
-           f'LOSS-FACTOR for the water ledger, one percent per ten degrees F. Economic costs use approximate saturated-exit air at interpolated enthalpy. WQP sample {water[0]}, dissolved Ca {water[1]}, silica {water[2]}, TDS {water[3]} mg/L. Index uses continuous temperature approximation. Confirm treatment limits before release.',
-           'Assumptions requiring review include fan cycling, bypass mixing, psychrometrics, reset at the design peak, outage capacity and maintenance access. Validate intake separation, day-specific discharge and replacement pricing independently.']
+           f'{dc} 5.1–5.4. Use the longest airport record. FM-15/16 observations yield {len(h)} bins. Design wet bulb {summer:.2f} F under {control} 2-4.2.4, outage {outage:.2f} F under PBS-P100 5.1.3. 99.6% annual dry-bulb temperature = {winter:.2f} F. Basin heater and heat-traced makeup piping {"required" if winter<=32 else "not required"} under the 32 F threshold. Mean station pressure {pressure:.0f} Pa.',
+           f'LOSS-FACTOR for the water ledger, one percent per ten degrees F. Economic costs use approximate saturated-exit air at interpolated enthalpy. WQP sample {water[0]}, dissolved Ca {water[1]}, silica {water[2]}, TDS {water[3]} mg/L. Use WT-01 §4.1 with Table A-2 interpolated at actual design return and pHeq = {slope:g} log10(alkalinity) + {intercept:g}. Confirm treatment limits before release.',
+           'Assumptions requiring review include fan cycling, bypass mixing, psychrometrics, reset at the design peak, outage capacity and maintenance access. Validate intake elevations, day-specific discharge and replacement pricing independently.']
     for doc,sec,rule,value in [
+        ('GSA PBS-P100','5.3.3.2','Check outdoor intake locations against the roof layout','horizontal screen'),
+        ('GSA PBS-P100','Table 5.2','Minimum cooling tower to air intake separation',f'{min_distance:g} ft'),
+        (use.split(',')[0],'5-3.2.5','Maximum dissolved silica',f'{silica_limit:g} ppm as SiO2'),
+        (use.split(',')[0],'5-3.3','Lowest controlling cycles of concentration','minimum of silica and scaling limits'),
+        (use.split(',')[0],'Appendix A','Practical scaling calculation from circulating concentrations','2 pHs minus pHeq'),
+        (use.split(',')[0],'A-2.1','Saturation pH','9.30 + A + B - C - D'),
+        (use.split(',')[0],'Table A-2','Temperature factor B','interpolated in F'),
+        (use.split(',')[0],'A-2.2','Equilibrium pH',f'{slope:g} log10 TA + {intercept:g}'),
+        ('WT-01','3','Acid treatment holds circulating alkalinity','constant, independent of cycles'),
+        ('WT-01','4.1','Temperature interpolation and closed forms','A, B, C and D'),
         (control,'2-4.2.4','Open tower weather allowance',summer),
         ('GSA PBS-P100','5.1.3','Evaluate loss of one machine',outage),
         ('GSA PBS-P100','5.3.2.3','Variable drives, isolation and basin access','4 ft'),
@@ -72,6 +83,8 @@ def cooling_package(root,dest,policy,brief_path):
                 if any('as amended' in x for x in lines) and any(x.startswith(name+' - ') for x in lines):add(tag,'1','Amended allowance',allocation,name)
                 if any('reduce the spare' in x and memo[memo.index(name)+5] in x for x in lines):
                     add(tag,'Response 1','Retained drives',spare,name)
+            if q['cycles']>q['balance'][7] or q['intake']<min_distance:raise ValueError('design margin')
+            basis.append(f"{name} | Closest tower edge to an intake perimeter on {sheet} Rev {rev} is {q['intake']:.3f} ft vs {min_distance:g} ft. The design return is {pt[7]:.3f} F, B = {np.interp(pt[7],ts,bs):.5f}. Silica alone permits {silica_limit/water[2]:.3f} cycles. The combined limit is {q['balance'][7]:.4f}. Operate at {q['cycles']:.2f} with PSI {q['balance'][8]:.4f}.")
             book=openpyxl.Workbook()
             book.remove(book.active)
             for tab,key in [('DesignPoint','point'),('OffDesign','off'),('WaterBalance','balance'),('Energy','energy'),('LifeCycleCost','lcc')]:

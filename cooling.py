@@ -61,6 +61,35 @@ def performance(objs,machine,chilled):
         return cap*on/cop*bi(1)*mult*np.minimum(1,plr/float(r[9])),on,cap*on/3.51685
     return power
 
+def treatment_limits(files,criteria):
+    # Read only the edition identified as adopted in the issued project memo.
+    adopted,=[line for i,line in enumerate(criteria[:-1]) if 'Industrial Water Treatment' in line and 'Adopted' in criteria[i+1]]
+    year=re.findall(r'\b\d{4}\b',adopted)[-1]
+    prefix=adopted.split(',')[0].replace(' ','_')
+    manual,=[p for p in files if p.name.startswith(prefix) and year in p.stem and p.suffix=='.pdf']
+    agency,=[p for p in files if p.name.startswith('GSA_PBS-P100') and p.suffix=='.pdf' and p.stem.split('_')[-1] in ' '.join(criteria)]
+    def text(p):
+        with pymupdf.open(p) as doc:return ' '.join(' '.join(pg.get_text() for pg in doc).split())
+    guide=text(agency)
+    tab=guide.split('Table 5.2 Air Intake Minimum Separation Distances')[-1]
+    separation=float(re.search(r'Cooling tower or evaporative condensers [\d.]+ ([\d.]+)',tab).group(1))
+    doc=text(manual)
+    limit=float(re.search(r'solubility limit is ([\d.]+) ppm \(as SiO2\)',doc).group(1))
+    slope,intercept=map(float,re.search(r'pHeq = ([\d.]+) log TA \+ ([\d.]+)',doc).groups())
+    raw=doc.split('Table A-2 Factor "B" for Temperature')[-1].split('Find value')[0]
+    ts=[];bs=[]
+    for m in re.finditer(r'\b(\d{2,3}0|[3-9]0)((?: (?:\d\.\d\d|--)){5})',raw):
+        for i,b in enumerate(m[2].split()):
+            if b!='--':
+                ts.append(int(m[1])+2*i);bs.append(float(b))
+    if len(ts)<30 or set(np.diff(ts))!={2} or any(v>0 for v in np.diff(bs)) or min(slope,intercept,separation,limit)<=0:
+        raise ValueError('review temperature and intake tables')
+    return ts,bs,slope,intercept,limit,separation
+
+def air_distance(rectangles,intakes):
+    return min(math.hypot(max(x-u,0,u-x-w),max(y-v,0,v-y-h))-r
+               for x,y,w,h in rectangles for u,v,r in intakes)
+
 def thermal_data(root):
     files=[p for p in root.glob('*/*') if p.is_file() and not p.is_symlink() and not p.parent.is_symlink() and p.parent.name!='output']
     docs={p.stem.split('_')[0]:doclines(p) for p in files if p.suffix=='.docx'}
@@ -73,6 +102,8 @@ def thermal_data(root):
         with pymupdf.open(next(p for p in files if p.name.startswith(prefix) and p.suffix=='.pdf')) as d:
             return ' '.join(' '.join(pg.get_text() for pg in d).split())
     brief=next(lines for lines in docs.values() if 'H_static (ft)' in lines)
+    tables['_engineering']=treatment_limits(files,brief)
+    inlets=[]
     groups=defaultdict(list)
     for row in tables['ChillerSchedule'][1:]:
         if row[0]:groups[row[1]].append(row)
@@ -88,7 +119,11 @@ def thermal_data(root):
     for p in files:
         if p.suffix=='.dxf' and 'SUPERSEDED' not in p.name.upper():
             for e in ezdxf.readfile(p).modelspace():
+                if e.dxftype()=='CIRCLE' and e.dxf.layer=='M-EQPM-INTK':
+                    inlets.append((e.dxf.center.x,e.dxf.center.y,e.dxf.radius))
                 if e.dxftype()=='TEXT':mech[e.dxf.layer].append(e.dxf.text)
+    if not inlets:raise ValueError('no roof intake symbols')
+    tables['_inlets']=inlets
     zones=' '.join(mech['M-EQPM-ZONE'])
     framing=' '.join(mech['S-ROOF-ZONE'])
     boards=' '.join(' '.join(mech['E-POWR-ONEL']).split())
@@ -168,6 +203,7 @@ def screen(data,water,policy,data_cost):
     alkalinity=num(r'alkalinity at ([\d.]+) ppm')
     minimum=num(r'Scaling Index of not less than ([\d.]+)')
     date,ca,si,tds=water
+    ts,bs,slope,intercept,silica_limit,min_distance=tables['_engineering']
     money,years,ue,uw,un=data_cost
     def sat(t):
         p=611.21*np.exp((18.678-t/234.5)*t/(257.14+t))
@@ -225,20 +261,22 @@ def screen(data,water,policy,data_cost):
         peak=total[:-2].max()
         def annual(v):return float(h@v[:-2])
         ret=temp[-2]+span[-2]
+        if not ts[0]<=ret<=ts[-1]:raise ValueError('temperature outside adopted table')
+        B=float(np.interp(ret,ts,bs))
         def psi(cycles):
             A=(math.log10(tds*cycles)-1)/10
-            B=-13.12*math.log10((ret-32)/1.8+273.15)+34.55
             C=math.log10(ca*2.497*cycles)-.4
             D=math.log10(alkalinity)
-            return 2*(9.3+A+B-C-D)-(1.465*D+4.54)
-        bounds=[1.01,150/si]
-        for _ in range(18):
+            return 2*(9.3+A+B-C-D)-(slope*D+intercept)
+        bounds=[1.01,silica_limit/si]
+        if bounds[1]<bounds[0] or psi(bounds[0])<minimum:raise ValueError('infeasible chemistry')
+        for _ in range(24):
             v=sum(bounds)/2
             bounds[int(psi(v)<minimum)]=v
         maxc=bounds[0]
-        cycles=float(econ[base+5]) if basic else max(1.1,math.floor((maxc-.08)*20)/20)
+        cycles=float(econ[base+5]) if basic else max(1.1,math.floor(maxc*100)/100)
         evap=gpm*span*.001
-        drift=cells*nominal*.002/100*right
+        drift=cells*(flow/count)*.002/100*right
         blow=np.maximum(0,evap/(cycles-1)-drift)
         makeup=evap+drift+blow
         wateruse=annual(makeup)*.06
@@ -280,6 +318,8 @@ def screen(data,water,policy,data_cost):
                 rows=int((zone[1]-gap)//(v+gap))
                 for count in range(n,1+cols*rows,n):
                     layout=[(zone[2]+gap+j%cols*(u+gap),zone[3]+gap+j//cols*(v+gap),u,v) for j in range(count)]
+                    separation=air_distance(layout,tables['_inlets'])
+                    if separation<min_distance:continue
                     covered=[rating for x,y,w0,d0 in layout for rating,x0,x1,y0,y1 in psf if x<x1 and x+w0>x0 and y<y1 and y+d0>y0]
                     if len(covered)<count or lbs/a/b>min(covered):continue
                     high=min(lim[3]*n,(count-1)*min(hi,coeff[7]*nom))
@@ -289,6 +329,8 @@ def screen(data,water,policy,data_cost):
                         for offset in range(3,17):
                             q=plant(name,p,model,count,flow,lim[4],offset)
                             q['layout']=layout
+                            q['intake']=separation
+                            q['margins']['air intake']=1-min_distance/separation
                             q['margins']['structural capacity']=1-lbs/a/b/min(covered)
                             q['margins']['roof area']=1-((u+gap)*min(cols,count)+gap)*((v+gap)*math.ceil(count/cols)+gap)/(zone[0]*zone[1])
                             choices.append(q)
