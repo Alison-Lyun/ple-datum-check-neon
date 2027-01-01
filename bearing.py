@@ -32,7 +32,7 @@ def capacities(B,L,d,water,soil,fs,layers,contacts):
     meyerhof=c*nc*(1+.2*kp*ratio)*(1+.2*math.sqrt(kp)*embed)+(nq+.5*g*B*(n-1)*math.tan(1.4*phi))*(1+.1*kp*ratio)*(1+.1*math.sqrt(kp)*embed)
     return (np.minimum(np.minimum(vesic,hansen),meyerhof)-q)/fs
 
-def design_grid(load,d,contacts,soil,moduli,water,fs,fc,wcm,prices,concrete,improve,kg,params,margin):
+def design_grid(load,d,contacts,soil,moduli,water,fs,fc,wcm,prices,concrete,improve,kg,params,margin,treatment=None):
     wall='wall' in load['element'].lower()
     width0=float(re.search(r'([0-9.]+) (?:ft|in)',load['element'])[1])
     b=np.arange(2.,max(44,width0+3),.25)
@@ -63,8 +63,10 @@ def design_grid(load,d,contacts,soil,moduli,water,fs,fc,wcm,prices,concrete,impr
         best[use]=qty[use];bar[use]=mark;spacing[use]=sp[use]
     rho=best/(12*t)
     vol=b*l*t/12
-    slope=params['slope']*max(0,d-params['cut'])
-    exc=(b+2)*(l+2)*d+(b+l+4)*slope*max(0,d-params['cut'])+4/3*slope**2*max(0,d-params['cut'])
+    # The depth threshold triggers sloping of the entire cut. Integrate
+    # the expanding rectangle from the base (working room on both sides).
+    slope=params['slope']*d if d>params['cut'] else 0.
+    exc=(b+2)*(l+2)*d+(b+l+4)*slope*d+4/3*slope**2*d
     cost=(vol*concrete+exc*prices['excavation']+(exc-vol)*prices['backfill'])/27+vol*2*rho*490*prices['steel']
     valid=(q<=qa/margin)&np.isfinite(cost)&(t<=d*12)
     if wall:
@@ -77,15 +79,29 @@ def design_grid(load,d,contacts,soil,moduli,water,fs,fc,wcm,prices,concrete,impr
         valid&=(slide>=1.5)&(uplift>=1.5)&(eccentric<=2*b)
     diameter=params['diameter']/12
     area=math.pi*diameter**2/4
+    if improve and treatment is None:
+        # Compare shorter treatments with the original penetration rule.
+        answers=[]
+        for length in sorted({params['minimum'],max(params['minimum'],min(params['maximum'],math.ceil(contacts[0]-d+2)))}):
+            answers.extend(design_grid(load,d,contacts,soil,moduli,water,fs,fc,wcm,prices,concrete,improve,kg,params,margin,length))
+        return answers
     if improve:
-        treatment=max(params['minimum'],math.ceil(contacts[0]-d+2))
         stress=params['stress'];ns=params['ns']
         lower=elastic(b,l,d,contacts,moduli,treatment)*P
-        need=np.maximum.reduce([np.full_like(b,.15), (ns*q*1000/stress-1)/(ns-1),
+        need=np.maximum.reduce([np.full_like(b,params['area_floor']), (ns*q*1000/stress-1)/(ns-1),
             (ns*q*1000/np.maximum(.01,(1/margin-lower)*144*kg)-1)/(ns-1)])
         count=np.ceil(need*b*l/area)
         ar=count*area/(b*l)
-        maxratio=min(.4,area/((diameter+params['space'])**2*math.sqrt(3)/2))
+        pitch=diameter+params['space']
+        maxratio=area/(pitch**2*math.sqrt(3)/2)
+        # Test the finite rectangle in both grid directions. Outer disks
+        # must fit inside the footprint, not just their centre points.
+        def packing(span,across):
+            rows=np.floor((across-diameter)/(pitch*math.sqrt(3)/2))+1
+            full=np.floor((span-diameter)/pitch)+1
+            stagger=np.floor((span-diameter-pitch/2)/pitch)+1
+            return np.ceil(rows/2)*full+np.floor(rows/2)*stagger
+        valid&=count<=np.maximum(packing(b,l),packing(l,b))
         valid&=(ar<=maxratio)&(treatment<=params['maximum'])
         top=ns*q*1000/(1+(ns-1)*ar)
         settlement=top/144/kg+lower

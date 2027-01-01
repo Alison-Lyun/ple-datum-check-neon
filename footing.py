@@ -37,6 +37,8 @@ def foundations(root,dest,policy,brief_path):
     ufc=pdf('UFC_3-220-01_*.pdf')
     spec=pdf('UFGS_03_30*.pdf')
     params=dict(diameter=int(num(kgs,r'by our rig\)')),space=num(kgs,'between adjacent piers'),minimum=int(num(kgs,'Minimum treatment depth below footing soffit')),maximum=int(num(kgs,'Maximum treatment depth below footing soffit')),stress=num(kgs,'Maximum design top-of-pier stress'),ns=num(references,r'rigid footings a somewhat higher stress ratio \('),slope=num(civil,r'Maximum open-cut side slope [ .]+'),cut=num(civil,r'Open-cut side slope required below [ .]+'),foot=num(kgs,r'per vertical foot \$'),platform=num(kgs,r'geosynthetic \$'))
+    params['area_floor']=num(references,'minimum replacement ratio of')
+    if not 0<params['area_floor']<1:raise ValueError('check replacement ratio units')
     test=num(kgs,r'modulus test each \$')
     rig=num(kgs,r'per rig \$');capacity=int(num(kgs,'AT MOST'))
     days=num(civil,'duration allowance [ .]+')
@@ -149,25 +151,32 @@ def foundations(root,dest,policy,brief_path):
     cite(local,'Amendment 3','Minimum frost embedment',frost,'in')
     cite(local,'Amendment 4','Site-specific analysis','required')
     cite(one('*afzndx*.txt').stem,station,'100-year return period',afi,'F-days')
-    for section,rule,value in [('2','Drained unit weight, friction and cohesion',soil),('3','Boring limits','pad logs'),('4','Station interpolation','linear to 0.1 ft'),('5','Sulfate','laboratory results'),('6','Water','stabilised depth'),('7','Reject preliminary pressure','site analysis'),('8','Pier stiffness','field tests')]:
+    for section,rule,value in [('2','Drained unit weight, friction and cohesion',soil),('4','Station interpolation','linear to 0.1 ft'),('7','Reject preliminary pressure','site analysis')]:
         cite(geo_doc,section,rule,value)
     for clause,req,val in [('Eq. 5-15','General bearing','drained'),('Table 5-2','Bearing factors','friction angle'),('Figure 5-6','Water correction','effective weight'),('5-3.3','Geometry corrections','shape and depth')]:
         cite('UFC 3-220-20',clause,req,val)
     for clause,req,val in [('4.2.1','Rigid footing stress concentration',params['ns']),('Eq. 5-11','Total movement','upper plus lower'),('Eq. 5-12','Top stress','ns*q/(1+(ns-1)*Ra)'),('Eq. 5-13','Upper zone','qg/kg'),('Eq. 5-14','Lower zone','sum of stress times H over Es')]:
         cite('FHWA GEC 13 Vol 1 Chapter 5',clause,req,val)
-    for key,v in params.items():
-        if key not in ['ns','cut','slope']:cite(proposal,'5' if key in ['foot','platform'] else '2',key,v)
+    for key,rule,unit in [('diameter','Installed aggregate pier diameter','in'),('minimum','Minimum treatment depth','ft'),('maximum','Maximum treatment depth','ft'),('stress','Maximum top-of-pier stress','psf')]:
+        cite(proposal,'2',rule,params[key],unit,'improved')
     cite(proposal,'4','Mobilisation per rig',rig,'USD')
     cite(proposal,'4','Pads per rig',capacity,'pads')
     cite(proposal,'5','One production test per improved pad',test,'USD')
     for key,val in [('Side slope',params['slope']),('Slope threshold ft',params['cut']),('Dewatering days per foot',days),('Working room ft',1)]:
         cite(one('*groundwater*.pdf').stem,'3',key,val)
-    cite('EM 1110-2-2000','Table 2-2','Water-soluble sulfate','moderate 0.10 to 0.20, severe above 0.20','percent')
-    for exposure,section in [('F','2.5.2.2'),('S','2.5.2.4'),('W','2.5.2.5'),('C','2.5.2.3')]:
-        cite('UFGS 03 30 00',section,'Durability '+exposure,sorted(set(x for v in final.values() for x in v['exposure_classes'] if x.startswith(exposure))))
+    cite('EM 1110-2-2000','Table 2-2','Moderate water-soluble sulfate threshold',0.10,'percent',note='Assign S1 from 0.10 through 0.20 percent.')
+    cite('EM 1110-2-2000','Table 2-2','Severe water-soluble sulfate above',0.20,'percent',note='Assign S2 above this concentration.')
+    for exposure,section in [('F','2.5.2.2'),('S','2.5.2.4'),('W','2.5.2.6'),('C','2.5.2.3')]:
+        for cls in sorted({x for v in final.values() for x in v['exposure_classes'] if x.startswith(exposure)}):
+            match=re.search(r'\b'+cls+r' (N/A|0\.\d+) \d+ (\d{4})\b',spec)
+            affected=', '.join(k for k,v in final.items() if cls in v['exposure_classes'])
+            cite('UFGS 03 30 00',section,'Durability '+cls+' minimum compressive strength',int(match[2]),'psi',affected,'Take the largest required strength and round up to a priced mix.')
+            if match[1]!='N/A':cite('UFGS 03 30 00',section,'Durability '+cls+' maximum w/cm',float(match[1]),'ratio',affected,'Use the most restrictive applicable limit.')
     for section,name,v in [('2','Occupancy and exposure','per pad'),('3','Restrictive exposure governs','min w/cm, max strength'),('3','Steel yield psi',60000),('3','Reinforcement ratio floor',.0018),('3','Effective depth in','t-4'),('3','Concrete and steel pcf','150, 490'),('4','Grid in',3),('4','Minimum thickness in',12),('4','Shared depth limit ft',stop),('5','Prices','issued budget')]:
         cite(basis,section,name,v)
-    for k,v in rfi.items():cite(one('*RFI*log*.xlsx').stem,k,'Closed clarification',v[:160])
+    for k,v in rfi.items():
+        if re.search(r'(?i)settlement|layered|isolated|bearing capacity|foundation support|preliminary',v):
+            cite(one('*RFI*log*.xlsx').stem,k,'Closed clarification',v[:160])
     for c,row in [('2','Service bearing and movement: D + L'),('2','Shear and flexure: 1.2D + 1.6L'),('2','Sliding: 0.6D + W'),('2','Eccentricity: D + L + W'),('2','Uplift: wind'),('3','Middle third: B/6'),('3','Base friction: 2/3 phi, no passive credit'),('3','Uplift: 0.6 times permanent resistance')]:
         cite(one('*load_combination*.docx').stem,c,'Load and stability',row)
     cite('UFC 3-301-01','2-4.3','Load combinations','structural load memo')
@@ -176,7 +185,22 @@ def foundations(root,dest,policy,brief_path):
     cite(one('*groundwater*.pdf').stem,'2','Stabilised piezometers',{p:t[0] for p,t in descriptions.items()},'ft')
     cite(proposal,'3','Tested modulus',{p:t[1] for p,t in descriptions.items()},'pci')
     cite(geo_doc,'2','Elastic moduli',{p:t[2] for p,t in descriptions.items()},'ksf')
-    for p,v in final.items():cite(ground,'Table 2-3',v['occupancy_class'],v['fs_bearing'],'ratio',p)
+    for occ in sorted({v['occupancy_class'] for v in final.values()}):
+        affected=[p for p,v in final.items() if v['occupancy_class']==occ]
+        cite(ground,'Table 2-3',occ,final[affected[0]]['fs_bearing'],'ratio',', '.join(affected))
+    cite(ground,'2-4.6.4','Presumptive bearing pressures','preliminary only',note='Reject for design. Calculate net bearing from the site strata.')
+    cite(ground,'2-4.7.7','Reinforcement in footings over 3 feet',.0015,'ratio',note='Owner minimum 0.0018 is higher. Check allocation to faces before release.')
+    cite(ground,'2-4.7.7','Maximum reinforcement spacing',12,'in')
+    cite(ground,'2-4.7.7','Minimum reinforcement bar number',4,'US bar')
+    cite('FHWA GEC 13 Vol 1 Chapter 5','4.2.1','Minimum area replacement ratio',params['area_floor'],'fraction','improved','Adopt recommended minimum and round pier count upward.')
+    cite('FHWA GEC 13 Vol 1 Chapter 5','4.2.3.1','Upper zone compression','pier stress / stiffness','in','improved')
+    cite('FHWA GEC 13 Vol 1 Chapter 5','4.2.3.2','Lower zone compression','layered elastic','in','improved')
+    cite(proposal,'2','Clear spacing between adjacent piers',params['space'],'ft','improved','Stagger rows within each footing')
+    cite(one('*RFI*log*.xlsx').stem,'RFI-019','Midpoint layer thickness',.25,'ft')
+    cite(one('*RFI*log*.xlsx').stem,'RFI-019','Minimum compression integral depth',40,'ft',note='Use at least four widths.')
+    cite(basis,'4','Common bearing elevation',1,'depth per pad')
+    cite(one('*load_combination*.docx').stem,'2','One-way shear, two-way shear and flexure','1.2D + 1.6L',note='Use factored strength reactions, not service loads.')
+    if reg.max_row>97:raise ValueError('requirements exceed register limit')
     matrix=['# Campus feasibility | simulated alternatives','Direct footing costs exclude rig mobilisation, pad-wide dewatering and testing. Pad totals include dewatering and testing.']
     for pad,v in final.items():
         opts=strategies[pad]
@@ -192,8 +216,14 @@ Use {basis}, the issued site investigation and {ground}. Use the local permit am
 ## Calculation
 Each pad uses one common depth. Interpolate boring contacts at drawing stations. Net service pressure = service reaction / area. Use the minimum of Hansen, Vesic and Meyerhof estimates with effective overburden, buoyant unit weight over one footing width and occupancy safety factors from Table 2-3. Check 1 in and 1/500 using 2:1 dispersion and 0.25 ft midpoint layers over max(40 ft,4B), not a mat spring estimate. Treat each footing separately under the closed spacing clarification. Check wall sliding by base friction alone, eccentricity against B/6 and uplift under 0.6 permanent resistance. Screen punching and strip shear at effective depth t minus 4 in. Flexural screening assumes a 0.88d lever arm. Check combined footing detailing separately.
 ## Procurement
-{proposal} sets diameter {params['diameter']} in, treatment {params['minimum']} to {params['maximum']} ft, clear spacing {params['space']} ft, and head stress limit {params['stress']} psf. Use FHWA GEC 13 rigid footing stress ratio {params['ns']}, top stress divided by tested modulus plus lower-layer compression. The search uses a preliminary replacement range of 15 to 40 percent limited by triangular packing. Verify edge clearances and individual pier positions before detailed design.
+{proposal} sets diameter {params['diameter']} in, treatment {params['minimum']} to {params['maximum']} ft, clear spacing {params['space']} ft, and head stress limit {params['stress']} psf. Use FHWA GEC 13 rigid footing stress ratio {params['ns']}, top stress divided by tested modulus plus lower-layer compression. Use the FHWA GEC 13 section 4.2.1 recommended minimum area fraction {params['area_floor']}. Screen whole piers on a staggered grid in both orientations with the full diameter inside the footing. Confirm field tolerances before detailing. Once the excavation depth exceeds {params['cut']} ft, price full-height side slopes from a base with one foot working space per side, and deduct concrete volume from backfill.
 Search widths on the owner grid, connect adjacent feasible settlements by minimum cumulative direct cost, then compare all binary pad portfolios. Treat {', '.join(improved) or 'none'}. {mobilised} rigs at {capacity} pads per rig, including one modulus test per improved pad. Total USD {total:,.2f}. This is a restricted search over preliminary options, not construction approval.
+"""
+    narrative+=f"""
+## Reconciliation
+The AHJ Amendment 4 prohibition rules out presumptive values even where the data report gives a preliminary pressure. Use station {station} with {afi} F-days for a {frost} in minimum. The earlier series ({previous} F-days) is superseded under Amendment 3. The binding movement limits are 1 inch total and 1/500 angular distortion under UFC 3-220-01 Change 3 paragraph 2-4.7.1. The data room does not establish approval for a relaxation.
+For each improved foundation compare the minimum permitted depth with penetration two feet into the next layer, bounded by the proposal. RFI-011 directs the rigid-footing stress ratio to FHWA GEC 13, section 4.2.1. KGS section 3 supplies pad-specific test stiffness. Check each occupied footing against the clear spacing, integer count and top stress criteria. Keep the lower zone in the settlement calculation.
+The alternative of leaving all pads untreated costs USD {price([0]*len(structure)):,.2f}. Improvement prices include platform, production test and installed footage. Mobilisation is charged by whole rigs at USD {rig:,.2f} each. Verify tolerances, bar distribution and the construction sequence before release.
 """
     for p,v in final.items():narrative+=f"\n{p}: {v['occupancy_class']}, FS {v['fs_bearing']}, SO4 {v['sulfate_pct']}%, {v['exposure_classes']}, f'c {v['fc_psi']} psi, w/cm {v['max_wcm']}, kg {descriptions[p][1]} pci.\n"
     def dump(data):return json.dumps(data,allow_nan=False,indent=2)
@@ -209,4 +239,4 @@ Search widths on the owner grid, connect adjacent feasible settlements by minimu
     assert all(name in brief for name in items)
     assert tab.max_row==1+sum(map(len,structure.values()))
     write_package(dest,items,set(items))
-    print(dump(dict(cost=total,pads=len(final),rigs=mobilised,foundations=tab.max_row-1,requirements=reg.max_row-1)))
+    print(json.dumps(dict(cost=total,pads=len(final),rigs=mobilised,foundations=tab.max_row-1,requirements=reg.max_row-1),allow_nan=False))
