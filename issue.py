@@ -37,6 +37,7 @@ def optimize(index,rows,terms,memo,rates,mode,cap,layers,fees,windows):
         reject={o for j,o in enumerate(opts) if n>>j&1}
         accepted=[r for r in rows if not r['reason'] and r['id'] not in reject]
         issued=set().union(*(r['changed']|r['impacted'] for r in accepted))
+        if issued: issued.update(s for s,d in index.items() if d['SHEET_NAME'].strip().upper()=='DRAWING INDEX')
         added=sum(bool(index[x].get('added')) for x in issued)
         bundles=pack(index,issued,cap)
         days=math.ceil(len(issued)/rates['Production throughput'])+len(bundles)*rates['Bundle processing']+len(reject)*rates['Non-concurrence processing']
@@ -48,7 +49,7 @@ def optimize(index,rows,terms,memo,rates,mode,cap,layers,fees,windows):
             full=[s for s in issued if amend and index[s]['history']>=8]
             costs=[len(full)*rates['Revision block overflow - replace oldest'],sum(len(index[s]['views'])>=3 for s in full)*rates['Revision block overflow - spill']]
             ledger=dict(bundles_usd=len(bundles)*rates['Re-issue bundle setup'],
-                sheets_usd=round(len(issued)*rates['Sheet re-issue']+sum(r['area'] for r in accepted)*rates['Markup incorporation'],2),
+                sheets_usd=round((len(issued)-added)*rates['Sheet re-issue']+sum(r['area'] for r in accepted)*rates['Markup incorporation'],2),
                 added_sheets_usd=added*rates['Added sheet'],revision_marks_usd=amend*len(issued)*rates['Revision delta and cloud'],
                 overflow_option_usd=min(costs),non_concurrence_usd=len(reject)*rates['Non-concurrence documentation'],
                 delay_usd=fees[0]*delay+fees[1]*delay**2)

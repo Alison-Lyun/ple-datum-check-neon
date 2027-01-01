@@ -1,17 +1,17 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T16:46:02Z",
+  "created": "2027-01-01T22:53:53Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "b9014d3d59c668e2a190c21f293048d3656b1d177dc7d365130bba323e3c4cfc",
+    "tree": "e95dc58f23223fff23bc105faa8464e5cb6874c37521ae4057ea35978e9f79f8",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
       "NOTICE": "100644 57b7eee5309a1a5168943099106c16f675596e85",
       "README.md": "100644 6e3b31a1389b70e35890174d41f0a1a4a28a7733",
-      "annotations.py": "100644 d99d93a98657d189c1fd3f7abfcad33dae777dd1",
+      "annotations.py": "100644 eaeaf8e66dfed127cb212dde4fb429edf7128839",
       "bearing.py": "100644 5aa55c499c549dbfbded99c3a76439cf1fac7448",
       "brief.py": "100644 a84feb385813ac501d75d0eff453a9770d2e75e2",
       "bundle.py": "100644 c0e9c5819a6d61b93e25a1a4880ea6acde37c039",
@@ -33,6 +33,7 @@
       "estimate.py": "100644 9ee2e0e2d1a312e67e619599fdf5296f6028172d",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "experiment_drawing.py": "100644 46df807af7e67b57b12080cc0bf05a680083b756",
+      "experiment_formula.py": "100644 1981703c5a6f25d6713929d4f3159adb8f680353",
       "facade.py": "100644 2e96ef2972559539ce11c7b59a0fe699f29072eb",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "footing.py": "100644 d4d137036bb489d336902aef8c4c8eca74dcc12a",
@@ -46,11 +47,11 @@
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
       "harness.py": "100644 83845655b925ac135abf6689ed1eb75cdeaf07a0",
       "hydronics.py": "100644 86514fc8cf77307edacf90e8e1700683e9044263",
-      "inspect_archive.py": "100644 3b56268b9e949f56f914a268970a450bc7cd0229",
+      "inspect_archive.py": "100644 9f3deca549bcdcad81df2c3ac1c28e3f99372af7",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
       "intervals.py": "100644 6183f623105d00b30b024d009caa512c1d756952",
-      "issue.py": "100644 2efe7f266859a7736c9acc1ce0967da102891d7c",
-      "issue_export.py": "100644 914cf0a6c950b3ccd2c75afb9dd234dac7f7dad5",
+      "issue.py": "100644 771c300489b5ff7e759249dcbf6649e4b37bc461",
+      "issue_export.py": "100644 0e9033e10ab53d90998cdb20a63604e2267b6290",
       "keynotes.py": "100644 10fa5e683dd4c334d2608726034105c2d989854b",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "light_grid.py": "100644 4e4311925be5c5d6fb6995372b5e18f1f6f89be0",
@@ -79,7 +80,7 @@
       "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
       "registry.py": "100644 a8b79fadbfdf24c3bb8ee478110f041cfd2f1274",
       "report.py": "100644 909c46ba69edeb1a45efaa4a8f8e8fefc9c929eb",
-      "requirements_zip.py": "100644 7a3197e672e0df63d82bad827d53110817be2afe",
+      "requirements_zip.py": "100644 b68a5e23866b4871126cef49eb9aacc67cf2d9ca",
       "retention.py": "100644 b6137a6b63c5a4098c5c4360d1a5b10f6e093f91",
       "retention_flow.py": "100644 e0569146bd3ff69054e885adcc6cc441b28fffc7",
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
@@ -99,9 +100,11 @@
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "test_arithmetic.py": "100644 3f9f26bc621720f2c13a336fb7efe1d3bd8246b0",
       "test_drawing_view.py": "100644 c93cae986bdff87643d5956f16bb86c5e676f791",
+      "test_formula.py": "100644 80262d83befcc83762b80599c5b5a12ba96548a9",
       "test_handoff.py": "100644 b0d6857523519a459f64fc29cd49393c30a696a1",
       "test_labels.py": "100644 52ca38419176090d8591fa39f224747f4aa3a236",
       "test_locator.py": "100644 53b9cca079f07a3e5cc60599dac218682aad51c1",
+      "test_manifest_styles.py": "100644 af20f90cfa786484f5f99156b1a9624bd1810e90",
       "test_multimodal.py": "100644 3ea1cb6a876f0bf01909e30a9d990add3b79bb14",
       "test_outputs.py": "100644 5c2aabc6beb89d1db7f1da79afcba80edee4f156",
       "test_overflow.py": "100644 399b4521fd4c4854408978dc707efbf5955860cf",
@@ -125,7 +128,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "c2d58a4b4ef1b0a927365a4e28391d43e4a08bc4",
+    "commit": "f3c3691051cecc4df2c0a2631606df8ac1b280a9",
     "dirty": false
   },
   "tasks": {
@@ -280,20 +283,6 @@
         "filesystem/CFDME-2025-041_resolution_note_revA.docx": "f753c0f94cc67f5b518d5d2103cd78e0767a710b"
       },
       "final_message": "5e141ea267c8b2d97ceb6001bac7d3742743cbc7",
-      "deleted": [],
-      "skipped": []
-    },
-    "eor-review-corrections": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "eor-review-corrections",
-      "trial": "eor-review-corrections__mPhZRLY",
-      "ended": "ok",
-      "reward": 0.24549,
-      "tree": "76d95bdb98e6aa9658ca1d9d47fbbbd18943a730accb04411964c8858809cc20",
-      "files": {
-        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "07d66aa921d2fd22a77e583fa08e2455b4200d1c"
-      },
-      "final_message": "6d5c3764f01301b338191ee9eda3cabe306ca378",
       "deleted": [],
       "skipped": []
     },
@@ -466,16 +455,30 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "wind-diaphragm-shear",
       "trial": "wind-diaphragm-shear__4S2CPLM",
       "ended": "ok",
       "reward": 0.225397,
       "tree": "b9014d3d59c668e2a190c21f293048d3656b1d177dc7d365130bba323e3c4cfc",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "48d4b252d8395dc29671667e9fba662abd209b2f"
       },
       "final_message": "4b965c7e65e239a57e0d1cb7e586112571240578",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "eor-review-corrections",
+      "trial": "eor-review-corrections__h5EZwUH",
+      "ended": "ok",
+      "reward": 0.899476,
+      "tree": "e95dc58f23223fff23bc105faa8464e5cb6874c37521ae4057ea35978e9f79f8",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "418f0192649e74415af4f74be957b91c32388083"
+      },
+      "final_message": "6fb8e45b9818fab709a9f9f2b7f76e94d8629280",
       "deleted": [],
       "skipped": []
     }

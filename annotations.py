@@ -63,19 +63,29 @@ def read_plan(path,index):
                 annotations[a.info['id']]=(sn,locate(box),a.info,kind,box.get_area()/(72**2))
     return annotations,refs
 
-def evaluate_log(folder,log,index,marks,refs):
-    roster={a['NAME'] for a in records(folder/'reviewer_roster.csv')}
+def evaluate_log(folder,log,index,marks,refs,advertised=False):
+    roster={a['NAME']:a for a in records(folder/'reviewer_roster.csv')}
+    obsolete=set()
+    for old in (folder.parent/'drawings'/'superseded').glob('*.pdf'):
+        with pdf.open(old) as doc:
+            for pg in doc:
+                obsolete.update(a.info['id'] for a in pg.annots())
     closed=' '.join(r['CHECKLIST_ITEM'] for r in records(folder/('review_checklist_'+log.get('package')+'.csv')) if r['RESULT']=='CLOSED')
     for row in log.findall('comment'):
         sn,view,info,kind,area=marks.get(row.get('markup_ref'),('','',{},'NONE',0))
         who=row.findtext('author')
         action=row.findtext('probable_action') or ''
         reason=''
-        if not sn:reason='Missing corresponding markup on current issue drawings'
+        if not sn and row.get('markup_ref') in obsolete:reason='Superseded sheet from a prior issue, not the current drawing'
+        elif not sn:reason='Missing corresponding markup on current issue drawings'
         elif who not in roster:reason='Unknown author absent from the reviewer roster'
         elif not info['creationDate']:reason='Missing date and timestamp on the PDF annotation'
         elif row.get('id') in closed:reason='Already closed and elevated in previous review without reopening'
         elif who!=info['title']:reason='Annotation author conflicts with the submitted record'
+        elif not roster[who]['REGISTRATION_NO'] or not roster[who]['REGISTRATION_FIELD']:
+            reason='No professional registration on record for this author'
+        elif roster[who]['REGISTRATION_FIELD'][0]!=index[sn]['DISCIPLINE_DESIGNATOR'][0]:
+            reason='Registration field outside the discipline of this sheet: '+roster[who]['REGISTRATION_FIELD']+' vs '+index[sn]['DISCIPLINE_DESIGNATOR']
         elif not all(row.findtext(k) for k in ('basis_for_concern','review_concern','significance','probable_action')):reason='Incomplete four part review comment'
         queue=[(sn,view)]
         seen=set(queue)
@@ -88,6 +98,9 @@ def evaluate_log(folder,log,index,marks,refs):
             typ=next(t for word,t in [('large-scale','4'),('detail','5'),('elevation','2'),('section','3'),('plan','1')] if word in action.lower())
             prefix=index[sn]['DISCIPLINE_DESIGNATOR']+typ
             new=next(prefix+str(i).zfill(2) for i in range(1,100) if prefix+str(i).zfill(2) not in index)
+            existing=sorted(k for k in index if re.fullmatch(re.escape(prefix)+r'\d{2}',k))
+            if advertised and existing:
+                new=next(existing[-1]+letter for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' if existing[-1]+letter not in index)
             index[new]=dict(SHEET_NAME=info['content'].removeprefix('ADD '),DISCIPLINE_DESIGNATOR=prefix[:-1],CURRENT_REVISION='',history=0,views={},defects=[],added=True)
             changed.add(new)
         yield dict(id=row.get('id'),who=who,level=row.findtext('significance'),reason=reason,optional=not reason and action.lower().startswith('consider'),sn=sn,view=view,kind=kind,area=area,changed=changed,impacted={x for x,_ in seen}-changed,action=action)
