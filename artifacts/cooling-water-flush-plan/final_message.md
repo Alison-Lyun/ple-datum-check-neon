@@ -1,1 +1,1 @@
-Saved final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip for simulation. Approximate calculations require qualified review before use. {"circuits": 8, "activities": 100, "expense": 50481.559767668405, "margin": 0.012194104468746025}
+Saved final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip for simulation. Approximate calculations require qualified review before use. {"circuits": 8, "activities": 100, "expense": 75408.00730831912, "margin": 0.30299118183578155}

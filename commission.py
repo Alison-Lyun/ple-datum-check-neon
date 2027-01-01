@@ -57,6 +57,7 @@ def cascade(order):
 
 def allocate(order,fleet,lab,begin,links):
     water=Counter()
+    softened=Counter()
     shifts=set()
     hire=set()
     events=[]
@@ -70,10 +71,14 @@ def allocate(order,fleet,lab,begin,links):
             for _ in range(60):
                 end=t+h
                 shares=list(periods(t,end,24))
+                if stage=='FINAL_FILL' and any(softened[d]+draw*f>lab['soft'] for d,f in shares):
+                    t=24*(math.floor(t/24)+1)
+                    continue
                 if all(water[d]+draw*f<=limit(d)+lab['truck']+1e-6 for d,f in shares):break
                 t=24*(math.floor(t/24)+1)
             else:raise ValueError('single activity exceeds supply')
             for day,fraction in shares:
+                if stage=='FINAL_FILL':softened[day]+=draw*fraction
                 water[day]+=draw*fraction
                 for s in skids:hire.add((day,s))
             if stage!='HOLD':
@@ -95,10 +100,24 @@ def allocate(order,fleet,lab,begin,links):
         t=book(r,'DRAIN_RINSE',t,hour,vol,True)
         t=book(r,'PASSIVATE',t,hour+.5,0)
         ready.append((book(r,'HOLD',t,14*24,0),r))
-    t=max(a for a,r in ready)
+    # Group the restored fills into the fewest practicable regeneration
+    # periods, sharing a crew shift. All holds must finish before this batch.
+    t=24*math.ceil(max(a for a,r in ready)/24)
+    bins=[]
+    for start,r in sorted(ready,key=lambda pair:pair[1]['vf']-pair[1]['vs']):
+        draw=r['vs']-r['vf']
+        available=[b for b in bins if b[0]+draw<=lab['soft']]
+        if available:
+            batch=max(available,key=lambda b:b[0])
+        else:
+            batch=[0,[]]
+            bins.append(batch)
+        batch[0]+=draw
+        batch[1].append((start,r))
+    ready=[pair for used,group in bins for pair in group]
     for start,r in ready:
         draw=r['vs']-r['vf']
-        t=book(r,'FINAL_FILL',t,draw/(60*r['flow'])+.5,draw)
+        t=book(r,'FINAL_FILL',max(t,start),draw/(60*r['turn'][0])+.5,draw)
     costs=dict(crew_usd=len(shifts)*lab['shift'],skids_usd=sum(fleet[s]['rental'] for day,s in sorted(hire)),water_usd=sum((min(limit(d),v)*lab['prices'][0]+max(0,v-limit(d))*lab['prices'][1])/1000 for d,v in water.items()))
     return costs,events,water
 
@@ -136,6 +155,9 @@ def plan_jobs(root,circuits,lab,fleet,chem,products,mode):
     excluded={(r['key'],'CHEM_CLEAN') for r in circuits
               if any(actual>limit for actual,limit in r['screen'].values())
               or not lab['lo']<=r['spent']<=lab['hi']}
+    # The early rinse displaces spent cleaner. Route the entire stream to
+    # licensed collection where the contaminant limit cannot be met.
+    excluded.update((key,'DRAIN_RINSE') for key,_ in list(excluded))
     eligible=np.array([float(k not in excluded) for k in discharge])
     x=milp(-volumes,integrality=1,bounds=Bounds(0,eligible),constraints=LinearConstraint(volumes,0,lab['cap']*.99),options={'time_limit':15})
     sewer={k for k,on in zip(discharge,x.x) if on>.5}

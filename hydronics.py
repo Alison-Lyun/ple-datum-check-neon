@@ -80,6 +80,20 @@ def trace_circuits(root,fleet,mode):
                 rent=sum(fleet[s]['rental'] for s in skids)
                 candidates.append(((max(0,req-avail),rent if mode=='COST' else req-avail,-(avail-req)),skids,power,req,avail))
         _,skids,power,req,avail=min(candidates)
+        # Turnover restores the isolated equipment. Rebuild the hydraulic path.
+        # Keep the same skids and select a separate circulation point.
+        restored=sum(row[5]*(flow/row[6])**2 for row in tags)
+        linear=[row for row in lines if row[8]==1]
+        for step in range(100,9,-1):
+            final=math.floor(flow*step)/100
+            scale=final/flow
+            share=final/len(skids)
+            if any(row[5]*(final/row[6])**2>row[7]*.95 for row in tags):continue
+            line_loss=sum(friction(final,row[6],row[7],next(value for metal,value in eps.items() if metal.lower() in row[5].lower()),row[9])[2] for row in linear)
+            fh=stat[key]+line_loss+restored*scale**2+loss*(share/rated)**2+max(friction(share,fleet[s]['hose'],length,eps['Temporary lay-flat'])[2] for s in skids)
+            fa=min(float(np.interp(share,*fleet[s]['curve'].T)) for s in skids)
+            if fh<=.93*fa:break
+        else:raise ValueError('no restored circulation point')
         rating=min([pressure_limit]+[row[10] for row in tags])
         if test>rating or req>avail:raise ValueError('pressure envelope unavailable')
         fine=min([micron]+[row[9] for row in tags])
@@ -88,4 +102,4 @@ def trace_circuits(root,fleet,mode):
             dp=row[5]*(flow/row[6])**2
             if dp>row[7] or micron>row[9]:raise ValueError('component protection')
             record.append(f"{row[0]}: {dp:.2f} / {row[7]} ft drop, {micron} / {row[9]} micron particle size, max {row[8]} F")
-        yield dict(key=key,pressure=test,test_h=hold,rating=rating,mesh=mesh,screen=micron,fine=fine,record=record,hose_run=length,loss=loss,rated=rated,location=v[5],tag=v[0],tested=key in certs,flow=flow,leg=str(governing[0]),diam=governing[6],velocity=velocity,reyn=reyn,head=req,available=avail,power=power,maxkw=panels[v[5]],skids=skids,vf=vf,vs=vs,pipe_metals={m for m,term in [('zinc','galvanized'),('copper','copper')] if any(term in row[5].lower() for row in lines)},copper='copper' in metal,neutral=any(t in metal for t in ('galvanized','aluminium','aluminum')),eta=.45 if 'manifold bank' in desc or 'coil bank' in desc else .62,bypass=bypass,lines=[str(r[0]) for r in lines])
+        yield dict(key=key,pressure=test,test_h=hold,rating=rating,mesh=mesh,opening=micron,turn=(final,velocity*scale,reyn*scale,fh,fa),fine=fine,record=record,hose_run=length,loss=loss,rated=rated,location=v[5],tag=v[0],tested=key in certs,flow=flow,leg=str(governing[0]),diam=governing[6],velocity=velocity,reyn=reyn,head=req,available=avail,power=power,maxkw=panels[v[5]],skids=skids,vf=vf,vs=vs,pipe_metals={m for m,term in [('zinc','galvanized'),('copper','copper')] if any(term in row[5].lower() for row in lines)},copper='copper' in metal,neutral=any(t in metal for t in ('galvanized','aluminium','aluminum')),eta=.45 if 'manifold bank' in desc or 'coil bank' in desc else .62,bypass=bypass,lines=[str(r[0]) for r in lines])

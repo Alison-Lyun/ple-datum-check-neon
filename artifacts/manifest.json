@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T11:32:47Z",
+  "created": "2027-01-01T12:25:34Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "1254e4526c0448a7017bcb82e5ddd66d0671ee43dd3556fb4e888dfdf77f4f6a",
+    "tree": "20002509eba629d64e1014b07cb3778c81728a0a521b607025ec2f59191509e6",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -17,9 +17,10 @@
       "bundle.py": "100644 c0e9c5819a6d61b93e25a1a4880ea6acde37c039",
       "cad.py": "100644 31f27de4b2dfea6677a02ac25a17d9d50082c723",
       "casework.py": "100644 b8dc1709b92d29fcb6f8b752d38377cb50877bc6",
-      "commission.py": "100644 06a899bb7aa43aa6b33656025be1e3ad53244a9b",
+      "commission.py": "100644 02127f8e84730fc49f46459340296208870d2490",
       "commission_evidence.py": "100644 9e936e2a21ea08e7159e9befa711df68ef92eecb",
       "commission_flow.py": "100644 aa2a045b5ccb4d5edc013e6673d34e522483bb75",
+      "completion_transport.py": "100644 8ad05859e4cd0915281429611280c941cb68be28",
       "consolidation.py": "100644 5128d117eff57900566c35068877b5383ce5251e",
       "consolidation_flow.py": "100644 2d4dfa7325fd87194f532a00751ef3b5c617433b",
       "cooling.py": "100644 e821ffb73d9d6ca5a4f92981c9b4a1a2a24c5005",
@@ -41,8 +42,8 @@
       "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
       "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
-      "harness.py": "100644 3d2b7b3150037bcd0dd22b9f1f7b98b85b069e78",
-      "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
+      "harness.py": "100644 b93be48c182017e6f60cf6d2eda63de337563844",
+      "hydronics.py": "100644 86514fc8cf77307edacf90e8e1700683e9044263",
       "inspect_archive.py": "100644 1e90a6a4f1f650650b5bb192b8a5c32542167045",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
       "intervals.py": "100644 6183f623105d00b30b024d009caa512c1d756952",
@@ -51,6 +52,7 @@
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "light_grid.py": "100644 4e4311925be5c5d6fb6995372b5e18f1f6f89be0",
+      "local_commands.py": "100644 ced8a5b062ec85ec70e97056fc850f4e13b24685",
       "master_spec.py": "100644 bdac9fc49961cf97d6f8a12580d19d411db5bce8",
       "membrane.py": "100644 f2f184cc513e050650814530f5db29328dd27139",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
@@ -66,7 +68,7 @@
       "plume_audit.py": "100644 6d536784d7a58aa383c24d754c4e90d2120f5c74",
       "plume_flow.py": "100644 0e076980fd8af26016941895e5617ab2bdaadd8b",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
-      "proof.py": "100644 9b49b310141ba0766eccd3eca48ddcda80c4118e",
+      "proof.py": "100644 0e30aa97ade3b5535563e79b98493ae4a41109cc",
       "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
       "queue_evidence.py": "100644 21a4d3bc1ce99e49122642023ddf71c9dfc0d07c",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
@@ -74,7 +76,7 @@
       "reconciliation.py": "100644 0088ee14552031a2ac1d489e44a7e6137821e5f6",
       "record_flow.py": "100644 48bc574c0d8412a1d41bb2bb2df0159616f1c558",
       "registry.py": "100644 a8b79fadbfdf24c3bb8ee478110f041cfd2f1274",
-      "report.py": "100644 85424a99de994a843732c165a50ac4694f2976cc",
+      "report.py": "100644 909c46ba69edeb1a45efaa4a8f8e8fefc9c929eb",
       "requirements_zip.py": "100644 7a3197e672e0df63d82bad827d53110817be2afe",
       "retention.py": "100644 b6137a6b63c5a4098c5c4360d1a5b10f6e093f91",
       "retention_flow.py": "100644 e0569146bd3ff69054e885adcc6cc441b28fffc7",
@@ -84,7 +86,7 @@
       "seismic.py": "100644 078b772aedacd51b76cdb68a2d0423d5ac7e3d5f",
       "serve.py": "100644 41978d80b44690dd828c028b26e7431d4c124476",
       "sheets.py": "100644 ce95d65e1c8cb53f004435e91192df7b592bdb27",
-      "shortform.py": "100644 0bf0b42ffb3083a67fd1c18106f8e684dd1f7420",
+      "shortform.py": "100644 1c7e0a2efb4df17ee7cd0844b2307806b94c9f61",
       "siteplan.py": "100644 bb578e949f100af585fac2e7913e7e30eb8e582d",
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
       "spec_book.py": "100644 945f7de5af0f5e1bad51b643ff931a0fd1c158a7",
@@ -95,10 +97,13 @@
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "test_arithmetic.py": "100644 3f9f26bc621720f2c13a336fb7efe1d3bd8246b0",
       "test_handoff.py": "100644 b0d6857523519a459f64fc29cd49393c30a696a1",
+      "test_multimodal.py": "100644 3ea1cb6a876f0bf01909e30a9d990add3b79bb14",
       "test_outputs.py": "100644 5c2aabc6beb89d1db7f1da79afcba80edee4f156",
       "test_overflow.py": "100644 399b4521fd4c4854408978dc707efbf5955860cf",
       "test_packages.py": "100644 391aa6fb85048af193c436a45c51405539e974c4",
       "test_repair.py": "100644 4e74bebd7c71ab3c4f124c9f7160d919cbf7fa6f",
+      "test_transport.py": "100644 cf925a7a49aca88b4461ba0d8b92716a9801fab4",
+      "test_workspace.py": "100644 8becb60626c4810d9ef63cfeac7f09c63418c8a4",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
       "toolbox.py": "100644 df8581cf5c5837e7c046b948a30753514f0dafa1",
       "transfer.py": "100644 edd292b06769dc066436cb02acee4c5714ab1ec4",
@@ -106,11 +111,11 @@
       "vendor/NOTICE": "100644 41ec8257d29026f5ccb08d04d6c175135ef69e06",
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "verify_program.py": "100644 78203fb679123bc3afb24eb5aca0981eb94a2fbe",
-      "wash_export.py": "100644 3b4834a41f6e002f833b064c1f8024dcf551ecf5",
+      "wash_export.py": "100644 39ab651b967495f339febf2df73f9b1b0a7f47e3",
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
-      "workbook.py": "100644 6ef55e9586b8612a3b968d8b308fc0076523bc7c"
+      "workbook.py": "100644 87e39783d96b1982d3be730bec7ada7bdee0b47f"
     },
-    "commit": "88150f005c48d8522936554f3541aaf47bddc117",
+    "commit": "e066b634b3e983006e4756c4babea91142c4974e",
     "dirty": false
   },
   "tasks": {
@@ -265,20 +270,6 @@
         "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "5bed260a3d5b001ad982d1e7e62fa16030e950cd"
       },
       "final_message": "33e5bd017d2021b1caf5524ae2829b889518824f",
-      "deleted": [],
-      "skipped": []
-    },
-    "cooling-water-flush-plan": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "cooling-water-flush-plan",
-      "trial": "cooling-water-flush-plan__WBDRX4u",
-      "ended": "ok",
-      "reward": 0.313889,
-      "tree": "e86f197adaa588ab389d690a529abd19255a825c9a9ba2d8b7907627b872fd09",
-      "files": {
-        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "36309af1bdd0c2693bfba28bc3aa6784df36a66f"
-      },
-      "final_message": "7fed039de8c7c2bd49ea266dbecd73f578ce57be",
       "deleted": [],
       "skipped": []
     },
@@ -451,16 +442,30 @@
       "skipped": []
     },
     "emergency-spillway-check": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "emergency-spillway-check",
       "trial": "emergency-spillway-check__YT7ifGa",
       "ended": "ok",
       "reward": 0.540541,
       "tree": "1254e4526c0448a7017bcb82e5ddd66d0671ee43dd3556fb4e888dfdf77f4f6a",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx": "13b3fed39c69516b627d9b1810304cf641f7fc99"
       },
       "final_message": "fe668622671b54fa3a36b47c3d7878b9e351819b",
+      "deleted": [],
+      "skipped": []
+    },
+    "cooling-water-flush-plan": {
+      "run": "cooling-water-flush-plan",
+      "trial": "cooling-water-flush-plan__Br32TmK",
+      "ended": "ok",
+      "reward": 0.899249,
+      "tree": "20002509eba629d64e1014b07cb3778c81728a0a521b607025ec2f59191509e6",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "875778f916e3e770015d891e2993bbedd8859249"
+      },
+      "final_message": "809905659745fe922e8e4ddf106398f09e53493f",
       "deleted": [],
       "skipped": []
     }

@@ -37,6 +37,7 @@ def constraints(root,lab,fleet,circuits):
         bind(doc,clause,topic,value)
     for name,ceiling in lab['metals'].items():
         bind('SW-03 Rev B','3','Point limit mg/L for '+name,ceiling,'cleaning discharge')
+    bind('C-101','SF-1','Daily softened turnover makeup after regeneration, gal',lab['soft'])
     for s,d in fleet.items():
         doc=next(f.name[:5] for f in root.glob('vendor_data/*Skid*.pdf') if s[:-2] in f.name)
         bind(doc,'Performance',s+' duty points',str(d['curve'].tolist()))
@@ -66,6 +67,10 @@ def constraints(root,lab,fleet,circuits):
 
 def wash_package(root,dest,mode,source):
     fleet,lab=operating_data(root)
+    site=ezdxf.readfile(next(root.rglob('C-101*.dxf'))).modelspace()
+    notes=' '.join(e.dxf.text for e in site if e.dxftype() in ('TEXT','MTEXT'))
+    grains=lookup(r'CAPACITY ([\d,]+) GRAINS',notes)
+    lab['soft']=math.floor(grains*17.1/lab['hardness'])
     circuits=list(trace_circuits(root,fleet,mode))
     chem,products=treatments(root,lab,circuits)
     res,events,effluent,sewer=plan_jobs(root,circuits,lab,fleet,chem,products,mode)
@@ -93,19 +98,30 @@ def wash_package(root,dest,mode,source):
     memo=['# Closed circuit commissioning study','Simulation only. Hold field release for review and permit confirmation.',
         '## Document decisions',
         'Use current IFC piping and current UFC 3-230-13. Exclude cancelled UFC 3-240-13FN, earlier isometrics and withdrawn P&IDs. Follow the closed loop paragraphs over the system selection table. Cooling tower operating targets do not govern. RFI-022 confirms the galvanized riser.',
-        f"SW-02 shows hardness {lab['hardness']} mg/L as CaCO3. Soften before use and check conductivity on delivery. Avoid nitrite given elevated combined chloride and sulfate. Use polysilicate for mixed metals including aluminium, add TTA for wetted copper. A dry fin is excluded. Apply 23 25 16 system volume for doses and only connected volume for displacements.",
+        f"SW-02 shows hardness {lab['hardness']} mg/L as CaCO3. Check conductivity on delivery and soften turnover makeup. Avoid nitrite given elevated combined chloride and sulfate. Use polysilicate for mixed metals including aluminium, add TTA for wetted copper. A dry fin is excluded. Apply 23 25 16 system volume for doses and only connected volume for displacements.",
         '## Sequence and controls',
         'Accept a prior test only with filed chart. Retest missing evidence under 23 21 16 and record witness, pressure stability and leakage. Isolate vulnerable components and fit full-size bypass spools. Verify temporary pressure ratings before enabling pumps. Confirm individual valve positions and flow balance. Log minimum leg velocity, Reynolds number and skid head at equal parallel flow. Use Colebrook friction with fitting lengths on single-leg lines. Do not extrapolate curves.',
-        'Drain after the first displacement. Circulate cleaner for 24 occupied hours. Clean the temporary basket at every drain. Rinse with fresh softened supply until conductivity, clarity, suspended solids and pH pass while circulating. Transfer only after completed rinse and positive acceptance checks. Segregate a single final effluent batch in a portable holding tank. Log donor and receiver and use the transferred volume for the first receiver displacement. Stop and replan for failed samples. Retain the last displacement, add the film charge and recirculate for 30 minutes. Where copper requires azole, apply the overlapping film range 7.5 to 7.9 under Section 3.8 (UFC Tables 5-14 and 5-15). Hold for 14 days. Restore isolated equipment, top up, recirculate and sample. Verify residual, water quality and monthly controls. Remove temporary strainers before handover and close the prefunctional checklist.',
+        'Drain after the first displacement. Circulate cleaner for 24 occupied hours. Clean the temporary basket at every drain. Rinse with fresh makeup until conductivity, clarity, suspended solids and pH pass while circulating. Transfer only after completed rinse and positive acceptance checks. Segregate a single final effluent batch in a portable holding tank. Log donor and receiver and use the transferred volume for the first receiver displacement. Stop and replan for failed samples. Retain the last displacement, add the film charge and recirculate for 30 minutes. Where copper requires azole, apply the overlapping film range 7.5 to 7.9 under Section 3.8 (UFC Tables 5-14 and 5-15). Hold for 14 days. Restore isolated equipment, top up, recirculate and sample. Verify residual, water quality and monthly controls. Remove temporary strainers before handover and close the prefunctional checklist.',
         f"SW-03 Rev B supersedes the earlier volume in RFI-031. Reserve at least one percent below {lab['cap']} gal. Batch-test pH, temperature, metals and solids before metered discharge at MH-14. Divert off-spec batches and excess to permitted tanker disposal at the yard. No storm or surface discharge. SI-04 overrides normal meter supply. SI-05 delays equipment release.",
-        '## Safety and hazard communication',
-        'Apply the written 29 CFR 1910.1200 hazard communication program. Inventory each chemical and coordinate contractor training before assignment and at new hazards. Check original and secondary container labels, identifiers, signal words, pictograms and precautions. Make safety data sheets (SDS) accessible each shift. Follow VD-07 for chemical-resistant gloves and apron, splash goggles and face shield. Verify eyewash and quick-drench shower within 10 seconds. Stop work on spills, isolate the area, notify the supervisor and follow the product SDS and emergency response plan. Record first aid and arrange medical review.',
+        '## Safety',
+        'The site supervisor must keep the written hazard communication program available at the workplace, with a list of all hazardous chemicals. Maintain an on-site SDS for every product. Inventory each chemical and coordinate contractor training before assignment and at new hazards. Check original and secondary container labels, identifiers, signal words, pictograms and precautions. Make safety data sheets (SDS) accessible each shift. Follow VD-07 for chemical-resistant gloves and apron, splash goggles and face shield. Verify eyewash and quick-drench shower within 10 seconds. Stop work on spills, isolate the area, notify the supervisor and follow the product SDS and emergency response plan. Record first aid and arrange medical review.',
         '## Circuit margins']
+    sds=text_pdf(next(root.glob('vendor_data/*SDS*.pdf')))
+    memo.extend(['Written hazard communication program (29 CFR 1910.1200).',
+        'Maintain a written hazard communication program on site under 29 CFR 1910.1200. Keep safety data sheets (SDS) on site and readily accessible to employees on every shift. Review chemical inventory with subcontractors before work. Keep labels on all containers including secondary containers. Check each product identifier against its SDS, signal word, hazard statements, pictograms, supplier and precautionary statements. Train workers on detection, exposure controls and emergency procedures before first use and when new hazards arise.'])
+    for product in sorted({row[3] for row in chem}):
+        entry=sds.split('SAFETY DATA SHEET - '+product,1)[1].split('SAFETY DATA SHEET -',1)[0]
+        hazard=entry.split('Hazard identification:',1)[1].split('Section',1)[0].strip()
+        memo.append(f'SDS for {product} (VD-07). Keep the {product} safety data sheet on site at the mixing point. Verify the container label shows {product} and matches the SDS before handling. Section 2. {hazard} Check section 8 for exposure controls and section 4 for first aid before transfer.')
+    memo.append('Safety data sheets must be readily accessible on site throughout each work shift. Label all containers, including secondary containers, before use. Keep original labels legible. The supervisor will brief other employers on SDS access, precautions and labeling, and record training before non-routine work or opening unmarked pipes.')
+    memo.extend(['## Turnover',
+        f"C-101 SF-1 regenerates overnight. Limit softened turnover makeup to {lab['soft']} gal/calendar day from {grains:g} grains at 17.1 mg/L per grain/gal. Use construction water for initial displacement and rinse. Reserve softened supply for final makeup. Hold for confirmation of water tests.",
+        'After hold restore all bypassed devices with fine protection. Set turnover flow separately to respect component pressure drops and skid curves. Segregate contaminated cleaner and associated rinse to licensed haulage.'])
     for r in circuits:
         key=r['key']
         pumped='+'.join(r['skids'])
-        protection=f"{r['mesh']} mesh strainer ({r['screen']} micron). Temporary bypass " +(', '.join(r['bypass']) or 'none')
-        margins={'skid head':1-r['head']/r['available'],'rinse conductivity':1-r['endpoint']/(1.1*lab['cond']),'discharge volume':site_margin,'daily water allocation':water_margin,'temporary power':1-r['power']/r['maxkw']}
+        protection=f"{r['mesh']} mesh strainer ({r['opening']} micron). Temporary bypass " +(', '.join(r['bypass']) or 'none')
+        margins={'skid head':min(1-r['head']/r['available'],1-r['turn'][3]/r['turn'][4]),'rinse conductivity':1-r['endpoint']/(1.1*lab['cond']),'discharge volume':site_margin,'daily water allocation':water_margin,'temporary power':1-r['power']/r['maxkw']}
         binding=min(margins,key=margins.get)
         memo.append(f"GOVERNING CONSTRAINT {key}: {binding} (margin {margins[binding]:.8f})")
         memo.append(f"{key} lines {', '.join(r['lines'])}. "+('Chart on file.' if r['tested'] else 'Missing pressure chart. Repeat hydrotest.')+f" {r['passes']} rinse volumes at efficiency {r['eta']} give {r['endpoint']:.2f} microS/cm. "+', '.join(f'{k} {v:.5f}' for k,v in margins.items()))
@@ -119,6 +135,9 @@ def wash_package(root,dest,mode,source):
             if c!=key:continue
             on=stage not in ('HOLD','HYDRO')
             data=[pumped,len(r['skids']),r['flow'],r['leg'],r['diam'],r['velocity'],r['reyn'],r['head'],r['available']] if on else ['']*9
+            if stage=='FINAL_FILL':
+                q,v,reyn,head,avail=r['turn']
+                data=[pumped,len(r['skids']),q,r['leg'],r['diam'],v,reyn,head,avail]
             passes={'DRAIN_RINSE':r['passes'],'INITIAL_FLUSH':1}.get(stage,'')
             eff=effluent.get((c,stage),0)
             route=('SEWER' if (c,stage) in sewer else 'HAUL') if eff else 'NONE'
