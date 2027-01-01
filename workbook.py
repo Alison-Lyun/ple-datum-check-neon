@@ -61,6 +61,12 @@ async def solve(s,paths,evidence,prior=None):
     if pre.get('exit_code')!=0:return
     messages=[{'role':'system','content':GUIDE},{'role':'user','content':s.instruction+'\n\nInitial working directory: '+s.workdir+'\nRequired destination relative to that directory: '+str(p)+'\nInventory and samples:\n'+pre.get('output','')[:3500]+evidence}]
     messages[1]['content']=await attach(s,p,messages[1]['content'])
+    if p.suffix=='.zip':
+        from requirements_zip import required_members
+        groups=required_members(s.instruction)
+        if groups:
+            messages[1]['content']+='\nPackage checklist inferred from the brief (file names only):\n'+'\n'.join(' or '.join(g) for g in groups)[:3000]
+            messages[0]['content']+=' Verify the archive against every required member, including allowed alternatives. Do not create empty stand-ins.'
     seen=set()
     for turn in range(4):
         if (s.time_left() or 0)<580:break
@@ -82,7 +88,9 @@ async def solve(s,paths,evidence,prior=None):
             x=await execute(s,code)
             info='Program exit '+str(x.get('exit_code'))+'\n'+x.get('output','')[-3000:]
             checked=await verify(s,str(p),prior)
-            if x.get('exit_code')==0 and checked.get('exit_code')==0 and not checked.get('timed_out'):
+            if checked.get('exit_code')==0 and 'Review worksheet arithmetic ' in checked.get('output',''):
+                info+=' Review inconsistent totals using the original inputs. Do not change intentional discrepancies.'
+            elif x.get('exit_code')==0 and checked.get('exit_code')==0 and not checked.get('timed_out'):
                 await s.log(f'Output passed basic file checks after {turn+1} Python turns')
                 return 'Saved '+str(p)+'. Basic format checked. Engineering completeness is unverified.'
             info+='\nOutput check failed: '+checked.get('output','')[-550:]

@@ -34,12 +34,17 @@ def targets(prompt):
     return [str(p) for p in result[:8] if p.is_absolute() or not any(
         q.is_absolute() and q.parts[-len(p.parts):]==p.parts for q in result)]
 
-def check_command(path):
+def check_command(path,instruction=""):
     quoted=shlex.quote(path)
     cmd=f"test -f {quoted} && test -s {quoted} && ! test -L {quoted}"
     if PurePosixPath(path).suffix.lower() in (".zip",".docx",".xlsx",".pptx",".pdf",".dxf",".ifc",".json"):
         code=Path(__file__).with_name("inspect_archive.py").read_text()
         cmd+=" && python3 -c "+shlex.quote(code)+" "+quoted
+        if path.lower().endswith('.zip') and instruction:
+            import json
+            from requirements_zip import package_spec
+            spec=package_spec(instruction)
+            if spec:cmd+=' '+shlex.quote(json.dumps(spec,ensure_ascii=False))
     elif path.endswith(".py"):
         cmd+=" && python3 -c "+shlex.quote("import ast,sys; assert ast.parse(open(sys.argv[1],'rb').read()).body")+" "+quoted
     return cmd

@@ -24,4 +24,4 @@ async def verify(s,p,prior):
     if prior and prior[0]==p:
         seconds=min(300,max(1,int(s.time_left() or 0)-100))
         return await s.exec(command(*prior,str(seconds)),timeout_sec=seconds+60)
-    return await s.exec(check_command(p),timeout_sec=15)
+    return await s.exec(check_command(p,s.instruction),timeout_sec=15)

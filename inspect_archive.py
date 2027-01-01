@@ -99,7 +99,65 @@ def check_part(name,body):
         if not first or any(row and len(row)!=len(first) for row in rows):raise ValueError('inconsistent CSV columns')
     elif ext in ('.md','.txt') and not body.strip():raise ValueError('blank text')
 
-def validate(archive):
+def omitted(names,spec):
+    # A requirement may offer multiple formats. A directory pattern only proves presence.
+    files={str(PurePosixPath(n)) for n in names if not n.endswith('/')}
+    def present(name,folder):
+        if '/*.' in name:
+            parent,suffix=name.split('*',1)
+            return any(n.startswith(folder+parent) and n.endswith(suffix) and '/' not in n[len(folder+parent):] for n in files)
+        return folder+name in files
+    def missing(folder):
+        return [' or '.join(g) for g in spec['groups'] if not any(present(n,folder) for n in g)]
+    return min((missing(prefix) for prefix in ['',*spec.get('prefixes',[])]),key=len)
+
+def external_sections(project,spec):
+    """Use only a unique local scope document with an explicit exclusive list."""
+    from pathlib import Path
+    from xml.etree import ElementTree as xml
+    if not spec or not spec.get('division') or not project:return []
+    root=Path(project)
+    if any(p.is_symlink() for p in (root,*root.parents)):return []
+    try:
+        candidates=[]
+        # Do not walk the workspace or look outside the contract directory.
+        for i,parent in enumerate(root.iterdir()):
+            if i>256:return []
+            if parent.is_symlink() or not re.fullmatch(r'(?:\d+[-_ ])?(?:contract|scope|contracts|procurement)',parent.name,re.I) or not parent.is_dir():continue
+            for j,child in enumerate(parent.iterdir()):
+                if j>256:return []
+                if not child.is_symlink() and re.fullmatch(r'(?:SOW|scope[-_ ]of[-_ ]work).*\.docx',child.name,re.I) and child.is_file():
+                    candidates.append(child)
+        if len(candidates)!=1:return []
+        with zipfile.ZipFile(candidates[0]) as doc:
+            if doc.getinfo('word/document.xml').file_size>4_000_000:return []
+            raw=doc.read('word/document.xml')
+        if b'<!DOCTYPE' in raw.upper():return []
+        ids=[]
+        for para in xml.fromstring(raw).iterfind('.//{*}p'):
+            line=''.join(t.text or '' for t in para.iterfind('.//{*}t'))
+            m=re.search(r'(?i)\bonly deliver,?\s+(?:the )?following sections\s*:\s*([^.!?]+)',line)
+            if not m:continue
+            for piece in m[1].split(';'):
+                hit=re.match(r'\s*(\d{2}\s+\d{2}\s+\d{2})\s+',piece)
+                if not hit:return []
+                ids.append(' '.join(hit[1].split()))
+        if not (0<len(ids)<=100 and len(ids)==len(set(ids)) and all(k[:2]==spec['division'] for k in ids)):return []
+        return ids
+    except (OSError,KeyError,RuntimeError,zipfile.BadZipFile,xml.ParseError):
+        return []
+
+def section_title(data):
+    from xml.etree import ElementTree as xml
+    with zipfile.ZipFile(io.BytesIO(data)) as doc:
+        tree=xml.fromstring(doc.read('word/document.xml'))
+    title=' '.join((v.text or '') for _,v in zip(range(32),tree.iterfind('.//{*}t')))[:512]
+    m=re.search(r'(?i)\bSECTION\s+(\d{2}[ .-]+\d{2}[ .-]+\d{2})\b',title)
+    return ' '.join(re.split('[ .-]+',m[1])) if m else None
+
+def validate(archive,spec=None,project=None):
+    required=external_sections(project,spec)
+    titles=[]
     seen=set()
     count=0
     with zipfile.ZipFile(archive) as z:
@@ -117,9 +175,20 @@ def validate(archive):
             body=z.read(info)
             if not body:raise ValueError('empty member')
             count+=1
-            try:check_part(name,body)
+            try:
+                check_part(name,body)
+                if required and name.startswith(spec['folder']) and name.lower().endswith('.docx'):
+                    titles.append(section_title(body))
             except (OverflowError,UnicodeDecodeError):raise
             except Exception as exc:raise ValueError(f'{name!r}: {exc}') from exc
+        if spec:
+            missing=omitted(z.namelist(),spec)
+            if required and all(titles):
+                missing.extend('section '+k for k in required if k not in titles)
+            elif len(titles)<len(required):
+                missing.append(f'expected {len(required)} section documents, found {len(titles)}')
+            if missing:
+                raise ValueError('Missing required members per brief: '+', '.join(missing)[:800])
     if count==0:raise ValueError('empty archive')
     return count
 
@@ -128,7 +197,7 @@ if __name__=='__main__':
     path=Path(sys.argv[1])
     try:
         if any(x.is_symlink() for x in [path,*path.parents]):raise ValueError('linked output')
-        if path.suffix.lower()=='.zip':print('Checked ZIP members',validate(path))
+        if path.suffix.lower()=='.zip':print('Checked ZIP members',validate(path,json.loads(sys.argv[2]) if len(sys.argv)>2 else None,path.parent.parent if path.parent.name in ("output","outputs","deliverables") else None))
         elif path.stat().st_size>95*1024**2:raise OverflowError()
         else:check_part(path.name,path.read_bytes())
     except (OverflowError,UnicodeDecodeError):sys.exit(125)
