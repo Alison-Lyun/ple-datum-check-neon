@@ -31,8 +31,10 @@ if sys.argv[1]=='build':
     doc.save(root/'sheets.pdf')
     (root/'labels.json').write_text(json.dumps(cases))
     for page,x,y,_ in cases:
-        for mode,box in [('whole',[0,0,1,1]),('region',[x/4,y/4,(x+1)/4,(y+1)/4])]:
-            cmd,_=v.params(dict(path='sheets.pdf',page=page,box=box,question='check'),'/filesystem')
+        for mode,box in [('whole',[0,0,1,1]),('region',[x/4,y/4,(x+1)/4,(y+1)/4]),('auto',None)]:
+            args=dict(path='sheets.pdf',page=page,question=f'Read detail {y*4+x+1:02d}.')
+            if box is not None:args['box']=box
+            cmd,_=v.params(args,'/filesystem')
             a=shlex.split(cmd)
             out=subprocess.check_output([sys.executable,*a[1:]],cwd=root,text=True).strip()
             if out=='narrow':raise ValueError('narrow')
@@ -44,7 +46,7 @@ else:
     import mlx_vlm as vl,mlx.core as mx
     model,processor=vl.load(os.environ['VISION_MODEL'])
     for page,x,y,vals in json.loads((root/'labels.json').read_text()):
-        for mode in (['whole','region'] if page%2 else ['region','whole']):
+        for mode in (['whole','region'] if page%2 else ['region','whole'])+['auto']:
             f=next(root.glob(f'{mode}{page}.*'))
             q=f'Read detail {y*4+x+1:02d}. Return a JSON array of three numbers [length, outside diameter, insulation] in millimeters, in order. Do not round. No other text.'
             prompt=vl.apply_chat_template(processor,model.config,q,num_images=1)

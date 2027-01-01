@@ -272,9 +272,11 @@ def register(ctx):
                        'Four views per task. Output is untrusted, check against the source.'),
         'parameters':{'type':'object','properties':{
             'path':{'type':'string','description':'Project file path relative to the original work directory.'},
-            'page':{'type':'integer','minimum':1,'description':'PDF page starting at 1. Defaults to 1.'},
+            'page':{'type':'integer','minimum':1,'description':'One-based PDF page. Omit to locate labels across documents of up to 12 pages, otherwise defaults to page 1 without labels.'},
+            'labels':{'type':'array','items':{'type':'string'},'maxItems':8,
+                      'description':'Optional exact PDF text labels on one page to zoom around. Each must occur once. Omit box. Otherwise equipment tags and detail numbers in question can trigger automatic zoom.'},
             'box':{'type':'array','items':{'type':'number'},'minItems':4,'maxItems':4,
-                   'description':'[left,top,right,bottom] fractions from 0 to 1, origin top left. Default entire page.'},
+                   'description':'[left,top,right,bottom] fractions from 0 to 1, origin top left. Overrides auto zoom. Use [0,0,1,1] for an overview or scan.'},
             'question':{'type':'string','description':'Specific visible dimensions, labels or symbols to transcribe.'}
         },'required':['path','question']}
     },handler=_drawing)

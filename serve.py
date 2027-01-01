@@ -307,7 +307,7 @@ async def run_once(session: taskbridge.Session, prompt: str, seconds: int) -> tu
     (home / "cache" / "terminal-output").touch()
     query = home / "task.md"
     if drawing_view.enabled() and any(x in session.instruction.lower() for x in ('drawing','sheet','diagram','floor plan','pdf','png','jpeg')):
-      prompt+='\nFor visual details missing from text, use read_drawing through tool_search. Locate the page and region first. A whole page can lose decimals. Check units and labels independently.'
+      prompt+='\nFor visual details missing from text, use read_drawing through tool_search. Give unique printed PDF labels for automatic zoom, choosing a page for long or repeated sheets. Use box for scanned pages. A whole page can lose decimals. Check units and labels independently.'
     query.write_text(prompt)
     provider, model, model_env = model_provider()
     async with drawing_view.DrawingRelay(session) as relay:
