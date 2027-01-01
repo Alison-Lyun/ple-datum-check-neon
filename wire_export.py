@@ -119,6 +119,74 @@ def wire_package(root,dest,policy,brief_path):
       ('Cascadia Wire','4.4','Reference conduit','table','in','interior','Never reduce below reference size'),
       (owner,'8','Campus discount',discount*100,'%','conductor','Separate ledger adjustment')]:
         add(doc,sec,rule,v,unit,where,how)
+    # Keep separate rows for circuit-class exceptions and independent limits.
+    # Bind the rules to observed groups rather than to every circuit.
+    def scope(keys):return ', '.join(sorted(keys))
+    feeders=scope(k for k,r in circuits.items() if r.feed)
+    branches=scope(k for k,r in circuits.items() if not r.feed and not r.fire)
+    banks=scope(k for k,r in circuits.items() if r.bank)
+    tray_group=scope(k for k,r in circuits.items() if r.free)
+    for doc,section,topic,value,unit,targets,action in [
+        (inside,'3-6.3.1','Copper required through #6 AWG',6,'AWG','small conductors','Reject aluminium below #4'),
+        (inside,'3-6.3.1','Termination temperature through 100 A',60,'C','device <=100 A','Use the lower listed rating'),
+        (inside,'3-6.3.1','Termination temperature above 100 A',75,'C','device >100 A','Apply equipment cap after corrections'),
+        (inside,'3-6.3.2','Current carrying conductor count','phase conductors','basis','all','Report CCC in wire schedule for rerouting checks'),
+        (inside,'3-6.3.2','Route length','as drawn','method','all','Include every routing change and vertical segment'),
+        (owner,'4.2.4','Length rounding',1,'ft','all','Ceiling after plan, rise and both allowances'),
+        (owner,'5.2','Raceway reference ambient',30,'C','interior','Use denominator 90 minus 30'),
+        (owner,'5.2','Grouping threshold',3,'CCC','interior','Apply square root of three over count above threshold'),
+        (owner,'5.3.1','Air space resistance',0.40,'K m/W',banks,'Include in duct thermal path'),
+        (owner,'5.3.2','Earth temperature increment',3,'K',banks,'Add to annual mean of daily averages'),
+        (owner,'5.3.4','Reserved ducts heating',0,'W',banks,'No load and no assignment'),
+        (owner,'5.4','Roof ambient increase',d.roof-d.outdoor,'K',tray_group,'Above rounded annual maximum normal'),
+        (owner,'5.4','Heat transfer coefficient',14,'W/m2 K',tray_group,'Calculate surface thermal resistance'),
+        (owner,'5.4','Solar absorptance',0.6,'fraction',tray_group,'Apply to irradiance times projected diameter'),
+        (owner,'5.4','Tray grouping increment',0.06,'per CCC',tray_group,'Multiply resistance by 1 + increment times (N - 3)'),
+        (federal,'3-2.7.4.1','Nominal supply voltage',source.v,'V',source.k,'No tap boost assumed'),
+        ('WRPU','Service availability letter','Point of government ownership',start,'location',source.k,'Start drop at utility transformer secondary'),
+        (federal,'3-2.7','Cumulative voltage drop','cumulative','method','all','Sum percentages along complete upstream path'),
+        (federal,'3-2.7.4.3.2','Transformer secondary load',100,'%','secondary feeders','Use nominal transformer output'),
+        (federal,'3-2.7.4.3.2','Transformer primary assumed current',106,'%','primary feeders','Increase nominal current for losses'),
+        (federal,'3-2.7.4.3.3','Lighting load',100,'%','lighting','Use connected full load'),
+        (federal,'3-2.7.4.4.2','Feeder voltage drop length','end-of-line','method',feeders,'Use entire path through last device'),
+        (federal,'3-2.7.4.4.3','Branch voltage drop length','end-of-line','method',branches,'No shortened branch runs'),
+        (federal,'3-2.7.4.5.3','Transformer internal voltage drop',0,'%',feeders,'Carry primary percentage to secondary unchanged'),
+        (federal,'3-2.7','Equipment grounding conductor increase','proportional','area','upsized phase','Maintain circular mil ratio'),
+        ('NFPA 70','Table 250.122','Equipment grounding conductor basis','OCPD','rating','all','Use upstream protective device, including service main'),
+        (owner,'5.7','Equipment grounding conductor increase','proportional','cmil','voltage drop','Compare phase area with smallest admissible ampacity size'),
+        (owner,'6.1','Lower jam ratio exclusion',2.8,'ratio','three wires','Increase raceway if in exclusion interval'),
+        (owner,'6.1','Upper jam ratio exclusion',3.2,'ratio','three wires','Include upper end in exclusion interval'),
+        ('26 05 33','2.1','Rigid steel conduit','steel','material','interior','Apply steel raceway reactance'),
+        ('26 05 33','2.4','Underground conduit','EPC-40','type',banks,'Use nonmetallic reactance'),
+        ('26 05 33','3.2','Three-phase circuits per duct',1,'circuit',banks,'Unique duct identifier for each set'),
+        ('26 05 33','3.5','Cable tray layers',1,'layer',tray_group,'Use sum of outside diameters'),
+        ('26 05 19','2.1','Insulation temperature',90,'C','phase','Apply XHHW-2 column before lug cap'),
+        ('26 05 19','2.2','Compatibility of connectors','AL/CU','listing','terminations','Check position count and size at each end')]:
+        if targets:add(doc,section,topic,value,unit,targets,action)
+    # Document the package checks separately from the per-run checks.
+    for doc,section,topic,value,unit,targets,action in [
+        ('G-001','Note 1','Adopting document',d.adopter,'code','project','Apply the code of record fixed at design start'),
+        ('G-001','Order of precedence','Conflicting limits','most restrictive','rule','project','Carry each stricter limit into the design'),
+        ('G-001','Note 3','NEC edition at design start',d.nfpa,'year','network','NFPA 70 by reference through '+federal),
+        ('NFPA 70','Article 310','Ampacity basis','engineering supervision','method','network','Use heat balance rather than generic ampacity tables'),
+        (owner,'5.1','Code article for supervised ampacity',310,'article','network','Record method in calculation book'),
+        (owner,'5.7','Grounding conductor per parallel set',1,'EGC','all sets','Count copper ground in every raceway including service'),
+        (owner,'6.2','Concrete surround minimum',3,'in',banks,'Preserve the existing encasement geometry on E-619'),
+        (owner,'6.2','Cover above encasement',24,'in',banks,'Use drawn depth to derive thermal path'),
+        (owner,'6.3.2','Sum of cable outside diameters',0.90*d.tray,'in',tray_group,f'Calculated {tray:.4f} in including grounds'),
+        ('26 05 33','3.2','Reserved duct use',0,'sets',banks,'Only available positions on E-619 enter the search'),
+        (owner,'7.1','Schedule sheet','E-621','sheet','all','List all circuits on a single E-600 series drawing'),
+        (owner,'7.2','Calculation record','front_sheet','worksheet','package','Report temperatures, source clauses and voltage assumptions'),
+        (owner,'7.3','Governing requirement','governing_constraint','column','all','Record the sizing constraint per circuit'),
+        (owner,'7.4','Design basis','design_basis.md','record','package','Include code editions and duct mutual heating'),
+        (owner,'7.5','Design rationale','network tradeoffs','narrative','package','Describe budget and duct assignment decisions'),
+        (owner,'8','Installed cost breakdown','material and labour','USD','package','Report each separately with a combined total'),
+        ('Cascadia Wire price list','Campus quantity break','Installed length threshold',float(d.threshold.replace(',','')),'ft','conductors','Include grounding wire in total footage'),
+        ('Cascadia Wire price list','Campus quantity break','Discount rate',float(d.discount),'%','conductors','Apply to conductor material and labour only when eligible'),
+        ('P-4210 unit price book','Basis','Conduit runs per set',1,'run','interior','Charge each set for full scheduled length')]:
+        if targets:add(doc,section,topic,value,unit,targets,action)
+    for name,bank in d.banks.items():
+        add('E-619',name,'Available ducts',len(bank.pos),'positions',name,'Exclude reserved positions and report occupied IDs')
     summary=dict(codes_of_record=dict(nfpa70_edition=d.nfpa,ibc_edition=d.ibc,adopted_by=d.adopter,precedence='most restrictive requirement governs'),
         environment={r[0]:r[1] for r in params[:6]},sources={r[0]:r[3]+' '+r[4] for r in params[:6]},
         voltage_drop=dict(start_point=start,transformer_reset=False,feeder_chain_pct={k:selected[k].total for k,r in circuits.items() if r.feed},branch_limit_pct=3,total_limit_pct=5),
@@ -129,9 +197,12 @@ def wire_package(root,dest,policy,brief_path):
         f'Outdoor {d.outdoor} C from maximum daily normal, roof {d.roof} C including film. Earth {d.earth:.2f} C from mean plus 3 K. Use GEO thermal backfill {d.soil} rather than native soil, concrete {d.concrete} K m/W. Mechanical coordination overrides the 25 C floor. Solar load {d.sun} W/m2.',
         'Parallel sets share one specification. Price copper against aluminium from #4 upward. Use XHHW-2 with green copper THHN/THWN-2 grounds. Large stock: '+', '.join(sorted(large))+'.',
         f'Conductor quantity {sum(o.feet for o in selected.values())} ft including grounds. Price adjustment {100*discount:.1f}%. Material USD {totals["material_usd"]:.2f}, labour USD {totals["labor_usd"]:.2f}, total USD {totals["total_usd"]:.2f}.',
-        'Screened discrete options. Duct placement minimizes maximum modelled neighbour heating for each trial within a bounded search. Catalogue optimization is conditional on those thermal estimates. Verify terminal compatibility, protection, grounding and actual field routes independently before reliance.']
+        'Screened discrete options. Duct search first limits each circuit to its own allowable heating, then minimizes the peak. Reject an incompatible bank combination and reprice the network, keeping other pairings available. The search is bounded and does not certify global optimality. Verify terminal compatibility, protection, grounding and actual field routes independently before reliance.']
     for bank,b in d.banks.items():
         notes.append(f'{bank} has {len(b.pos)} available ducts. '+', '.join(f'{k} in {"/".join(ducts[k])}, peak mutual rise {rises[k]:.2f} K' for k in ducts if circuits[k].bank==bank))
+    for k,rise in sorted(rises.items()):
+        spare=selected[k].room-rise
+        notes.append(f'{k} has {spare:.3f} K remaining modelled thermal allowance at design load. '+('Sensitive to as-built spacing and soil. Hold for thermal review.' if spare<1 else 'Verify against installed conditions.'))
     for k,r in circuits.items():
         if r.feed:
             children=sum(k in item.path and not item.feed for item in circuits.values())

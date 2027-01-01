@@ -51,6 +51,9 @@ def wire_options(d,r,tray_n,rise):
                 cost=sum(map(sum,ledger))
                 out.append(Row(series=r.k,sets=sets,size=size,mat=mat,egc=egc,race=race,cap=cap,res=res,x=react,
                     volts=volts,pct=volts*100/r.v,cost=cost,ledger=ledger,feet=quantity*(r.ccc+1),
+                    # Maximum neighbour heating at design current before this
+                    # particular option loses its corrected ampacity.
+                    room=(90-r.ambient-(r.design/sets)**2*r.ccc*rac*(ri+rd+re+rb)) if r.bank else 0,
                     tray=(r.ccc*od+g)*sets if r.free else 0,heat=r.ccc*(r.load/sets)**2*rac,
                     reason='voltage drop and common stock' if cmil>first else ('termination' if cap<raw else 'thermal ampacity')))
     return out
@@ -73,13 +76,14 @@ def assign_ducts(d,selected):
                 return
             for pick in itertools.combinations(remaining,groups[0]):
                 for rest in arrangements([i for i in remaining if i not in pick],groups[1:]):yield [pick]+rest
+        ceilings=[selected[k].room for k in group]
         for t,allocation in enumerate(arrangements(list(range(len(ids))),counts)):
             if t>=30000:break
             loads=np.zeros(len(ids))
             for k,pick in zip(group,allocation):loads[list(pick)]=selected[k].heat
             temp=interact@loads
             peaks=[max(temp[list(pick)]) for pick in allocation]
-            key=(max(peaks),sum(peaks))
+            key=(max(0,max(t-u for t,u in zip(peaks,ceilings))),max(peaks),sum(peaks))
             if best is None or key<best[0]:best=key,allocation,peaks
         for k,pick,peak in zip(group,*best[1:]):
             result[k]=[ids[j] for j in pick]
@@ -92,6 +96,8 @@ def solve_count(d,policy,tray_count):
     larger=set(d.sizes[d.sizes.index('1/0'):])
     discount=float(d.discount)/100
     threshold=float(d.threshold.replace(',',''))
+    rejected=set()
+    def signature(o):return o.series,o.sets,o.mat,o.size
     def solve(options):
         cols=[];penalties=[];constraints=[]
         def variable(cost):
@@ -118,6 +124,10 @@ def solve_count(d,policy,tray_count):
             limit({i:o.pct for i,o in cols if o.series in r.path},3 if r.feed else 5)
             if not r.feed:limit({i:o.pct for i,o in cols if o.series==k},5 if r.fire else 3)
             if r.fire:limit({i:o.pct*(r.lock/r.vd if o.series==k else 1) for i,o in cols if o.series in r.path},15)
+        # Only forbid the jointly infeasible set, keeping each conductor
+        # available with other neighbours on the next network solve.
+        for bad in sorted(rejected):
+            limit({i:1 for i,o in cols if signature(o) in bad},len(bad)-1)
         n=len(penalties)
         a=np.zeros((len(constraints),n))
         for j,(values,_,_) in enumerate(constraints):
@@ -125,7 +135,7 @@ def solve_count(d,policy,tray_count):
         res=milp(np.array(penalties),integrality=np.ones(n),bounds=Bounds(0,1),constraints=LinearConstraint(csc_matrix(a),[v[1] for v in constraints],[v[2] for v in constraints]),options={'time_limit':12,'mip_rel_gap':.0001})
         if res.x is None:return None
         return {o.series:o for i,o in cols if res.x[i]>.5}
-    for step in range(10):
+    for step in range(32):
         options={k:wire_options(d,c,tray_count,rise[k]) for k,c in cc.items()}
         selected=solve(options)
         if selected is None:
@@ -135,9 +145,11 @@ def solve_count(d,policy,tray_count):
         for k,t in actual.items():
             old=selected[k]
             current=next((o for o in wire_options(d,cc[k],tray_count,t) if (o.sets,o.size,o.mat)==(old.sets,old.size,old.mat)),None)
-            if not current:good=False
+            if not current:
+                good=False
+                rejected.add(tuple(sorted(signature(selected[j]) for j in cc if cc[j].bank==cc[k].bank)))
             else:selected[k]=current
-            rise[k]=max(rise[k],t)
+
         if good:
             for k,o in selected.items():
                 o.total=sum(selected[u].pct for u in cc[k].path)

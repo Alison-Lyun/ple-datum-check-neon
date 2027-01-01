@@ -1,1 +1,1 @@
-Saved electrical__lv_cable_sizing__blind/output/submission.zip for simulation. Approximate calculations require qualified review before use. {"circuits": 32, "stock": 5, "max_drop": 4.927968613356354, "installed": 156648.63328, "review": "simulation only"}
+Saved electrical__lv_cable_sizing__blind/output/submission.zip for simulation. Approximate calculations require qualified review before use. {"circuits": 32, "stock": 5, "max_drop": 4.927968613356354, "installed": 150843.22832000002, "review": "simulation only"}

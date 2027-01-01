@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T12:25:34Z",
+  "created": "2027-01-01T12:38:01Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "20002509eba629d64e1014b07cb3778c81728a0a521b607025ec2f59191509e6",
+    "tree": "1dfa1979d9baa1821c9b89ae8c1f22e42eb317a21f217c049d3cc41257fca4a3",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -56,7 +56,7 @@
       "master_spec.py": "100644 bdac9fc49961cf97d6f8a12580d19d411db5bce8",
       "membrane.py": "100644 f2f184cc513e050650814530f5db29328dd27139",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
-      "network.py": "100644 271bc198f3c420c58c0833f97aeb1e80296e99d3",
+      "network.py": "100644 89427eabbbadf834577b2176b1fc1e5f34b5fd56",
       "overflow.py": "100644 a318553936da6840aaab06dd8273f0e6f3c5ff30",
       "overflow_flow.py": "100644 2aa03cae23a74ad607b797a0a8e9f39ffd90f6cc",
       "overlap.py": "100644 4a17d5f44c8de15be7f5d7c1d0d038fbe636f235",
@@ -112,10 +112,10 @@
       "vendor/hermes.tgz": "100644 ab38898e5ebfa5a3576ef07130fc5425a42e846c",
       "verify_program.py": "100644 78203fb679123bc3afb24eb5aca0981eb94a2fbe",
       "wash_export.py": "100644 39ab651b967495f339febf2df73f9b1b0a7f47e3",
-      "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
+      "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 87e39783d96b1982d3be730bec7ada7bdee0b47f"
     },
-    "commit": "e066b634b3e983006e4756c4babea91142c4974e",
+    "commit": "ce272700a04b33b78799d1482ab6182c3d9a06a6",
     "dirty": false
   },
   "tasks": {
@@ -242,20 +242,6 @@
         "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "de67f5c6ca26ab876d63e350a5d09fde1a0951d4"
       },
       "final_message": "c3c74b425befc0cac39a875716cd50a5ab6ec404",
-      "deleted": [],
-      "skipped": []
-    },
-    "lv-cable-sizing": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "lv-cable-sizing",
-      "trial": "lv-cable-sizing__f4HVfgu",
-      "ended": "ok",
-      "reward": 0.262857,
-      "tree": "e0dedd4a9d0406f5aadb61273e4c71e9af97a6424a6c531dffbe988330bfa6cc",
-      "files": {
-        "filesystem/electrical__lv_cable_sizing__blind/output/submission.zip": "0256a36b4c6d50bfc9db7db01fb5b412bb6e5df6"
-      },
-      "final_message": "8cd8117258d29027b5abf8c076af04615c89d039",
       "deleted": [],
       "skipped": []
     },
@@ -456,16 +442,30 @@
       "skipped": []
     },
     "cooling-water-flush-plan": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "cooling-water-flush-plan",
       "trial": "cooling-water-flush-plan__Br32TmK",
       "ended": "ok",
       "reward": 0.899249,
       "tree": "20002509eba629d64e1014b07cb3778c81728a0a521b607025ec2f59191509e6",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "875778f916e3e770015d891e2993bbedd8859249"
       },
       "final_message": "809905659745fe922e8e4ddf106398f09e53493f",
+      "deleted": [],
+      "skipped": []
+    },
+    "lv-cable-sizing": {
+      "run": "lv-cable-sizing",
+      "trial": "lv-cable-sizing__TFdbDkV",
+      "ended": "ok",
+      "reward": 0.898106,
+      "tree": "1dfa1979d9baa1821c9b89ae8c1f22e42eb317a21f217c049d3cc41257fca4a3",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/electrical__lv_cable_sizing__blind/output/submission.zip": "0ada2804c167c04acec74b86bb6336efb021162f"
+      },
+      "final_message": "85f1a7a3f52ba89a4363c978add9eb64d8ea8aa4",
       "deleted": [],
       "skipped": []
     }
