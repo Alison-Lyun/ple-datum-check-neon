@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T09:39:54Z",
+  "created": "2027-01-01T09:54:34Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "acbd4bd3fd3b5d88cae7e9df92060276949b10636e23f8e1976698797a662d65",
+    "tree": "1c86997b882372d225519a0742c9b6ea022f253afc17710b652769df9a7baad0",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -78,15 +78,15 @@
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
       "roof.py": "100644 24074700d924ece8d18526c0d74413c6d2233cfa",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
-      "seismic.py": "100644 3c6d31f34027076f18417ab85d60d5e506802e6e",
+      "seismic.py": "100644 078b772aedacd51b76cdb68a2d0423d5ac7e3d5f",
       "serve.py": "100644 41978d80b44690dd828c028b26e7431d4c124476",
       "sheets.py": "100644 ce95d65e1c8cb53f004435e91192df7b592bdb27",
       "shortform.py": "100644 0bf0b42ffb3083a67fd1c18106f8e684dd1f7420",
       "siteplan.py": "100644 bb578e949f100af585fac2e7913e7e30eb8e582d",
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
       "spec_book.py": "100644 945f7de5af0f5e1bad51b643ff931a0fd1c158a7",
-      "stages.py": "100644 e836d8c84a2dbeb7db70f47c075bc63de2c6aabe",
-      "submission.yaml": "100644 b7510e7520241e6a9df9f0270169df6ece51b70b",
+      "stages.py": "100644 d6937de57894aff31e17b48410fe85f0001378e8",
+      "submission.yaml": "100644 0d9e41816c6eae0595b6133743eddd84730092ab",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
@@ -102,7 +102,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "e47c14c79bbb399908201ec309fdffaa0de101bd",
+    "commit": "4c13e6fc9d60a0572a5d83de618230a3f04d963c",
     "dirty": false
   },
   "tasks": {
@@ -243,20 +243,6 @@
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "fc927fe979e458cc76b49ebb382992e3dbaa435a"
       },
       "final_message": "42217b0f53540256b4ceee3cce440350b5b2ff04",
-      "deleted": [],
-      "skipped": []
-    },
-    "seismic-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "seismic-diaphragm-shear",
-      "trial": "seismic-diaphragm-shear__kouCBEP",
-      "ended": "ok",
-      "reward": 0.292437,
-      "tree": "1bf0e47caf1527e731aaa116ea14b7d865760a37385d8f907488a2d4a351579c",
-      "files": {
-        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "961487f882bd84cc60b6e15da3d72c9a219043bb"
-      },
-      "final_message": "c310b6e92e6b78eebbc77e8162c94a84c1009a7d",
       "deleted": [],
       "skipped": []
     },
@@ -443,16 +429,30 @@
       "skipped": []
     },
     "heat-rejection-life-cycle-cost": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "heat-rejection-life-cycle-cost",
       "trial": "heat-rejection-life-cycle-cost__jMBLxEV",
       "ended": "ok",
       "reward": 0.689926,
       "tree": "acbd4bd3fd3b5d88cae7e9df92060276949b10636e23f8e1976698797a662d65",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "ca0f520b36c5268daf8e7dbf305316812d41b3b8"
       },
       "final_message": "cafea5bd7cfb6f429b384b1898668a2dde672378",
+      "deleted": [],
+      "skipped": []
+    },
+    "seismic-diaphragm-shear": {
+      "run": "seismic-diaphragm-shear",
+      "trial": "seismic-diaphragm-shear__XwJqETh",
+      "ended": "ok",
+      "reward": 0.315966,
+      "tree": "1c86997b882372d225519a0742c9b6ea022f253afc17710b652769df9a7baad0",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "4e48fdf260da97a007fc3994beb08133342227a6"
+      },
+      "final_message": "bef2d64c2344ea98bbf67283af241812d55270a4",
       "deleted": [],
       "skipped": []
     }

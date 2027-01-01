@@ -223,9 +223,37 @@ def lateral(root,dest,policy):
     for clause,k,v in [('12.8.1','Cs',cs),('12.8.2','Period',T),('12.8.4.2','Accidental torsion',ecc),('12.8.4.3','Ax cap',3),('12.10.1','Fpx coefficient',ratio),('12.10.2','Collector factor',om),('12.11.2.1','Anchorage',fp),('12.11.2.2.1','Subdiaphragm aspect',2)]:cite(method.split(' Sections')[0],clause,k,v)
     for clause,req,v in [('2','Brace capacity',brace['brace_capacity_kip']),('2','Brace spacing',brace['brace_spacing_ft']),('3','Temporary load factor',factor),('4','Fastened extent',partial)]:cite(code('*Erection*Criteria*.pdf'),clause,req,v)
     for k,r in log.items():cite(code('*Erection_Log.csv'),k,'Erected opening start and width',conflicts[k]['resolved_value'],r['wall'])
-    for z,v in D.items():cite(code('*Deck_Diaphragm*pdf'),v,'Rated deck pattern',patterns[v],z)
+    # Bind each applied limit to its issuing document and affected members.
+    deck_id=re.search(r'DOCUMENT (\S+)',table)[1]
+    rpc_id=re.search(r'DOCUMENT (\S+)',catalog)[1]
+    asce=method.split(' Sections')[0]
+    complete='all deck zones, chords, collectors, wall lines and connections'
+    cite(deck_id,'Table 4','Mechanical deck LRFD shear resistance factor',phi,'all deck zones')
+    for pattern in sorted(set(D.values())):
+        sn,g=patterns[pattern]
+        scope=', '.join(z for z in D if D[z]==pattern)
+        cite(deck_id,'Table 4 '+pattern,'Nominal unit shear Sn (plf)',sn,scope)
+        cite(deck_id,'Table 4 '+pattern,'Diaphragm shear stiffness G prime (kip/in)',g,scope)
+        cite(deck_id,'Table 4 '+pattern,'LRFD unit shear limit (plf)',phi*sn,scope)
+    cite(dap,'6.1','Zone design unit shear','maximum section mean of absolute element flows in both mesh directions','all deck zones')
+    cite(dap,'6.3','Wall line and segment forces','envelope of flexible, rigid and semi-rigid analysis','S N W E')
+    cite(design,'10','Wall force distribution','three-model envelope','S N W E')
+    cite(design,'6','Wall anchorage including flexible diaphragm amplification ka',asce+' 12.11.2.1','S N W E')
+    cite(design,'6','Subdiaphragm maximum length/depth per '+asce+' 12.11.2.2.1',2,'all continuous ties')
+    cite(rpc_id,'Section 5','Base tie-down assemblies per erected panel',1,'S N W E')
+    cite(rpc_id,'Section 7','Permitted wall anchor spacings (ft)',spacings,'S N W E')
+    for sec,role in [(2,'joint shear'),(5,'base tie-down tension'),(7,'wall anchorage')]:
+        cite(rpc_id,'Section '+str(sec),role+' LRFD resistance factor',resistance,'S N W E')
+    for w,line in walls.items():
+        cite(asce,'12.11.2.1','Anchorage demand including ka (plf)',fp[w],w)
+        for field,sec,values in [('wall_anchor',7,anchor),('base_anchor',5,bases),('joint_connector',2,{k:v[0] for k,v in joints.items()})]:
+            mark=line[field]
+            cite(rpc_id,f'Section {sec} {mark}',field+' nominal resistance (kip)',values[mark],w)
+    plan_id=code('*Lateral_Scope_Cost*.xlsx')
+    cap_row=next(i for i,row in enumerate(rates,1) if 'CAPITAL CAP' in str(row[0]))
+    cite(plan_id,f'RATES!E{cap_row} Capital cap','Lateral scope capital cap (USD)',budget,complete)
+    cite(plan_id,'RATES Quantity basis','Deck area basis','net of roof openings','all deck zones')
     for k,v in [('deck dead load',dead*1000),('panel weight',unit)]:cite(code('*Roof_Plan*.dxf'),'General notes',k,v)
-    cite(code('*Lateral_Scope_Cost*.xlsx'),'Rates','Capital cap USD',budget)
     cite(code('*Dock_Opening*docx'),'Response','Field dimensions','use erection log','S N W E')
     cite(code('*Geotechnical*.pdf'),'Site class','Ground classification',site)
     cite(code('*Peer_Review*.pdf'),'Comment 7','Envelope','three distributions')
