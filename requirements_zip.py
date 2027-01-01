@@ -6,6 +6,27 @@ from pathlib import PurePosixPath
 NAME=r'[\w][\w .+/-]{0,119}\.[a-zA-Z0-9]{1,9}'
 SKIP=re.compile(r"(?i)\b(?:optional(?:ly)?|if (?:needed|applicable|available)|example|sample only|may (?:include|omit)|do not (?:include|submit)|input only|not required|when applicable|alternative format)\b")
 START=re.compile(r'(?i)^#{1,4}\s+(?:deliverables?\b|(?:what|files)\b.*(?:submit|deliver|produce|return)|required (?:outputs?|files?)|submission (?:contents|requirements)|outputs?\b)')
+# Normalize only plausible file tokens. Leave arbitrary prose, decimals,
+# directory traversal, URLs and unrecognized extensions untouched.
+_SUFFIX=r'\.(?:docx|xlsx|pptx|csv|tsv|md|pdf|dxf|ifc|json|txt|png|svg|py|xml|dwg|yaml|yml|html|xlsm|geojson)'
+_TOKEN=r'(?:[\w][\w.+/-]{0,119}'+_SUFFIX+r'|[\w-]+/|'+_SUFFIX+r')'
+_QUOTED=r'(?:[\w][\w .+/-]{0,119}'+_SUFFIX+r'|[\w-]+/|'+_SUFFIX+r')'
+_LITERAL=re.compile(r"""(?ix)
+    (?<![\w./:\x60-])
+    (?:"("""+_QUOTED+r""")"|'("""+_QUOTED+r""")'|“("""+_QUOTED+r""")”|‘("""+_QUOTED+r""")’|
+    \*{2}("""+_QUOTED+r""")\*{2}|("""+_TOKEN+r"""))
+    (?=$|[\s,:;|)\]*]|\.(?:\s|$))
+""")
+def normalize(instruction):
+    def render(m):
+        name=m[m.lastindex]
+        if '..' in name.split('/'):return m[0]
+        if m[0].startswith('**'):
+            number=re.match(r'\d+[.)] +',name)
+            if number:return '**'+number[0]+chr(96)+name[number.end():]+chr(96)+'**'
+        return chr(96)+name+chr(96)
+    return _LITERAL.sub(render,instruction[:200000])
+
 def safe(name):
     p=PurePosixPath(name)
     return (not p.is_absolute() and not any(a.startswith('.') for a in p.parts) and
@@ -25,12 +46,15 @@ def required_members(instruction):
     for line in instruction[:200000].splitlines():
         line=line.strip()
         if not line:continue
-        if re.match(r'^#{1,2}\s',line):
+        if re.match(r'^#{1,2}\s',line) or re.match(r'(?i)^#{3,5}\s+(?:inputs?|sources?|examples?|references?|optional|templates?)\b',line):
             active=bool(START.search(line)) and not SKIP.search(line)
             expand={}
         package=re.search(r'(?i)\.zip\b.{0,90}?\b(?:contain(?:ing|s)?|include|with|must hold|consisting of)\b',line)
+        if package and re.search(r'(?i)\b(?:input|source|reference|sample|template|provided|read|extract|unpack|open|inspect|download)\b[^\n]{0,60}\.zip\b',line[:package.start()+4]):
+            package=None
         if package and not SKIP.search(line):active=True
         if not active or SKIP.search(line):continue
+        if re.search(r'(?i)\b(?:for reference only|supplied input|provided input|already provided|must not (?:include|submit)|do not (?:return|modify)|is not required|omit this file)\b',line):continue
         if m:=re.search(r'\b([A-Z]) in \{([\w, -]{1,180})\}',line):
             parts=[v.strip() for v in m[2].split(',')]
             if all(re.fullmatch(r'[\w-]+',v) for v in parts):expand[m[1]]=parts
@@ -55,6 +79,7 @@ def required_members(instruction):
     return groups if len(groups)<=100 and sum(map(len,groups))<=150 else []
 
 def package_spec(instruction):
+    instruction=normalize(instruction)
     groups=required_members(instruction)
     if not groups:return {}
     allowed=re.findall(r'(?i)(?:a |one )?(?:leading|outer|enclosing) [`"]?([\w-]+/)[`"]? (?:directory |folder )?(?:inside the archive )?(?:is )?(?:allowed|accepted|tolerated)',instruction)
