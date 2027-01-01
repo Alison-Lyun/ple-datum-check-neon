@@ -68,3 +68,30 @@ def local_outputs(prompt):
         if re.search(r"(?i)\b(?:not|never|may|optional(?:ly)?|if|don't|avoid|instead of|no need to|can)\b",prefix):continue
         if str(p) not in names:names.append(str(p))
     return names[:8]
+
+# The local audit uses a literal path only. Never infer a destination from a
+# model guess, a title, an input example, or a service filing instruction.
+_RELATIVE = re.compile(
+    r"\b(?:save(?:d)?|write|export|produce|deliver|return)"
+    r"(?:[ \t]+(?:it|your|work|the|a|an|as|single|word|finished|final|completed|new|document|memo|report|record|file|workbook|pdf)){0,8}"
+    r"[ \t]+(?:as|named|called|to)[ \t]+[`'\"]?"
+    r"((?:[\w][\w.-]*/)*[\w][\w.-]*\.(?:docx|xlsx|pptx|pdf|ifc|dxf|json|zip))"
+    r"(?=[`'\"),;:]|\.(?:\s|$)|[ \t]*(?:\n|$))", re.I)
+
+def relative_outputs(prompt):
+    """A single explicit, unambiguous project-relative file for local inspection."""
+    if re.search(r"(?i)\b(?:remote|cloud|upload|document store|shared drive|nextcloud|sharepoint)\b",prompt):return []
+    matches=[]
+    for m in _RELATIVE.finditer(prompt):
+        name=m[1]
+        if len(name)>360 or '..' in name or name.count('/')>8:continue
+        start=max(prompt.rfind('\n',0,m.start()),prompt.rfind('. ',0,m.start()))
+        prefix=prompt[start+1:m.start()]
+        if re.search(r"(?i)\b(?:not|never|no|can|may|might|if|unless|optional(?:ly)?|avoid|instead|example|sample|default|should|could|don't|mustn't|without|previously|was|already|input|existing)\b",prefix):continue
+        if re.search(r"(?i)\b(?:template|example|sample|input|original|archive copy)\b",name.replace('_',' ')):continue
+        tail=prompt[m.end():].split('\n')[0].split('. ')[0]
+        if re.search(r"(?i)\b(?:remote|cloud|upload|filed in|document store|attachment|shared drive|if|unless|optional(?:ly)?)\b",tail):continue
+        if re.match(r"""(?i)^[`'",) ]*(?:or|and|instead|only if)\b""",tail):continue
+        if re.search(r"(?i)\b(?:e\.g\.|for instance|for example|previously|optional|do not|never)[: \t-]*\n?\s*$",prompt[:m.start()]):continue
+        matches.append(name)
+    return list(set(matches)) if len(set(matches))==1 else []

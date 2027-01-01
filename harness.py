@@ -1,7 +1,7 @@
 # Copyright 2026 Datum Check contributors. Apache-2.0.
 """One evidence-based repair in a fresh context, with an unchanged task workspace."""
 import os
-from delivery import targets, local_outputs
+from delivery import targets, local_outputs, relative_outputs
 from proof import before,verify
 
 GUIDE = """Use the authorized task workspace and tools now. No external communication.
@@ -111,6 +111,8 @@ async def audited_run(session,run,initial,task,paths,prior):
     import re
     # Do not change calculator selection or infer permission to write remotely.
     paths=list(dict.fromkeys([*paths,*local_outputs(session.instruction)]))[:8]
+    if not paths and not session.mcp_servers:
+        paths=relative_outputs(session.instruction)
     answer,n=await run(session,initial)
     if (session.time_left() or 0)<240:
         return answer
