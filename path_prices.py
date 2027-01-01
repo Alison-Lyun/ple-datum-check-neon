@@ -86,6 +86,7 @@ def takeoff(typ,line,sections,cab,ground,z,mhs,hdd,jack,ohspan):
             enc=method=='CE'
             width=(cols*(od+3)-3+6*enc)/12
             height=(rows*(od+3)-3+6*enc)/12
+            if enc:depth=crossing_cover(path,z,height*12)
             bottom=width+1
             sand=0
             if method=='DB':
@@ -112,7 +113,10 @@ def takeoff(typ,line,sections,cab,ground,z,mhs,hdd,jack,ohspan):
             add(sand*length/27,'SAND-BED','SAND')
             add(pave*(bottom+2)/9,'PAVE-CUT','ASPHALT')
             if deep>=5:add(length,'TBOX')
-        soil,wet=ground(path.interpolate(.5,normalized=True).coords[0],deep)
+        count=max(1,math.ceil(path.length/10))
+        samples=[ground(path.interpolate(i/count,normalized=True).coords[0],deep) for i in range(count+1)]
+        soil=max(t for t,w in samples)
+        wet=any(w for t,w in samples)
         if wet:add(length,'DEWATER')
         spans.append((a,b,method,depth,rows,cols,duct,ducts-n,reinforced,soil,'box' if deep>=5 else 'none',0,'Y' if wet else 'N'))
     for s in mhs:

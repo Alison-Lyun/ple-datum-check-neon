@@ -19,9 +19,28 @@ def overhead(line,z):
     if choices:return min(choices,key=lambda c:c[0])[1:]
     return line,(line.length*.1,line.length*.9)
 
-def detail(wb,k,line,spans,cab,stations,inside,oh,roads):
+def pole_positions(line,extent,z):
+    a,b=extent
+    def safe(s):
+        point=line.interpolate(s)
+        return (z['PAVEMENT'].distance(point)>=6.1 and z['BLDG'].distance(point)>=25
+                and z['CHANNEL'].distance(point)>28 and all(not z[k].intersects(point) for k in ('TREE','RAIL')))
+    if not safe(a) or not safe(b):return []
+    n=math.ceil((b-a)/280)
+    result=[a]
+    for i in range(1,n):
+        x=a+i*(b-a)/n
+        feasible=[x+d for d in range(-80,81) if 60<=x+d-result[-1]<=299 and b-x-d<=299*(n-i) and safe(x+d)]
+        if not feasible:return []
+        result.append(min(feasible,key=lambda s:abs(s-x)))
+    return result+[b]
+
+def detail(wb,k,line,spans,cab,stations,inside,oh,roads,poles):
     size,n,trade,cap,d,w,current,diam=cab
     if inside:spans=[(0,line.length,inside,None,1,n,trade,0,'N','','none',0,'N')]
+    if oh:
+        spans=[(start,end,*row[2:]) for row in spans for start,end in
+               (zip(poles,poles[1:]) if row[2]=='OH' else [row[:2]])]
     for i,(a,b,method,cover,rows,cols,duct,spare,*rest) in enumerate(spans,1):
         xy='; '.join(f'{x:.4f},{y:.4f}' for x,y in substring(line,a,b).coords)
         wb['Segments'].append([k,i,method,xy,cover,rows,cols,duct,spare,'',*rest])
@@ -33,9 +52,8 @@ def detail(wb,k,line,spans,cab,stations,inside,oh,roads):
         stops.append((s,uid))
     if oh:
         a,b=oh
-        count=math.ceil((b-a)/280)
-        for i in range(count+1):
-            s=a+i*(b-a)/count
+        count=len(poles)-1
+        for i,s in enumerate(poles):
             p=line.interpolate(s)
             uid=f'{k}-P{i+1}'
             end=i in (0,count)
@@ -158,7 +176,8 @@ def corridor_package(root,dest,mode,source):
             types={'RMC':(space>=6,'5.1'),'EMT':(300*(cab[4]/4.334)**2<=40,'5.1'),'TRAY-EN':(space>=18,'5.1'),'TRAY-LD':(False,'5.1')}
         else:
             aerial,extent=overhead(line,z)
-            allowed=not substring(aerial,*extent).intersects(z['AREA-CONGESTED'].union(z['AREA-CRANE'])) and cab[6]<=196
+            poles=pole_positions(aerial,extent,z)
+            allowed=bool(poles) and not substring(aerial,*extent).intersects(z['AREA-CONGESTED'].union(z['AREA-CRANE'])) and cab[6]<=196
             types={'CEDB':(True,'4.2'),'UEDB':(False,'4.2'),'DBC':(False,'4.2'),'HDD':(False,'4.3'),'OH':(allowed,'4.1')}
         for typ,(ok,clause) in types.items():
             path=aerial if typ=='OH' else line
@@ -174,7 +193,7 @@ def corridor_package(root,dest,mode,source):
             price=sum(values[1:])*factor
             options.append((price,typ,ok,path,nodes,parts,values,clause))
         winner=min(o for o in options if o[2])
-        detail(wb,k,winner[3],winner[5],cab,winner[4],winner[1] if inside else None,extent if winner[1]=='OH' else None,z['NO-CUT'])
+        detail(wb,k,winner[3],winner[5],cab,winner[4],winner[1] if inside else None,extent if winner[1]=='OH' else None,z['PAVEMENT'],poles if winner[1]=='OH' else [])
         est.append((k,cab,options,winner))
     amount=sum(w[0] for _,_,_,w in est)
     limits=[0,1e5,4e5,2e6,2.5e6,math.inf]
@@ -190,7 +209,7 @@ def corridor_package(root,dest,mode,source):
             wb['Alternatives'].append([k,typ,'Y' if ok else 'N',standard+' '+clause,path.length,*values,*['='+s.replace('@',str(i)) for s in expressions],'Y' if typ==winner[1] else 'N'])
             report.append(f'|{typ}|{ok}|{standard} {clause}|{path.length:.2f}|{values[0]:.2f}|{total:.2f}|{total/path.length:.2f}|')
             if typ==winner[1]:
-                wb['Items'].append([k,typ,cab[0],cab[1],'1/0' if typ=='OH' else '',cab[6],cab[3],path.length,total,total/path.length])
+                wb['Items'].append([k,typ,cab[0],cab[1],'1/0' if typ=='OH' else '',cab[6],min(cab[3],196) if typ=='OH' else cab[3],path.length,total,total/path.length])
     td=readpdf(root,'*Cable_Data*.pdf')
     approved=readpdf(root,'*APPROVED*.pdf')
     limits=[re.search(r'pressure[^\n]{0,65}?([\d,]+) lb/ft',doc,re.I) for doc in [td,approved]]

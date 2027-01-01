@@ -35,10 +35,22 @@ def civil(root):
     for r in csv.DictReader(locate(root,'*Tree*csv').open()):
         if r['status'].lower()=='retain':zones['TREE'].append(Point(float(r['x_ft']),float(r['y_ft'])).buffer(float(r['dbh_in'])+4))
     utilities=defaultdict(list)
+    levels=defaultdict(list)
     for r in csv.DictReader(locate(root,'*Utility*csv').open()):
+        top=float(r['top_of_pipe_depth_in'])
+        levels[r['utility_id']].append((top,top+float(r['outside_diameter_in'])))
         utilities[r['utility_id']].append((float(r['x_ft']),float(r['y_ft'])))
     for pts in utilities.values():zones['PIPE'].append(LineString(pts))
-    return points,walls,{k:unary_union(v) for k,v in zones.items()}
+    z={k:unary_union(v) for k,v in zones.items()}
+    z['profiles']=[(LineString(pts),min(t for t,b in levels[key]),max(b for t,b in levels[key])) for key,pts in utilities.items()]
+    return points,walls,z
+
+def crossing_cover(path,z,height):
+    cover=36
+    for _,top,bottom in sorted((item for item in z['profiles'] if path.intersects(item[0])),key=lambda x:x[1]):
+        if top<cover+height+12:
+            cover=max(cover,math.ceil(bottom+12))
+    return cover
 
 def terminal(key,desc,pts,walls):
     if key in pts:return pts[key],None
@@ -68,9 +80,9 @@ def align(a,b,start,end,z,inside,previous):
             cost+=sum(20*line.intersection(other.buffer(20)).length for other in previous)
             choices.append((cost,pts))
     if not inside:
-        for dx in [40,120,200]:
+        for dx in [60,120,200]:
             for sign in [1,-1]:
-                for dy in [-100,-60,60,100]:
+                for dy in [-100,-80,-60,60,80,100]:
                     pts=[a,(x+dx*sign,y),(x+dx*sign,v+dy),(u,v+dy),b] if start else [a,(x,y+dx*sign),(u+dy,y+dx*sign),(u+dy,v),b]
                     if end is not None and end==start:continue
                     l=LineString(pts)
@@ -81,7 +93,17 @@ def align(a,b,start,end,z,inside,previous):
             pts=[a,(x+d,y),(x+d,v+e),(u,v+e),b] if start else [a,(x,y+d),(u+e,y+d),(u+e,v),b]
             l=LineString(pts)
             choices.append((l.length+1000*l.intersection(blocked).length+sum(f*l.intersection(g).length for g,f in penalties),pts))
-    return LineString(min(choices)[1])
+    def tangents(option):
+        cost,pts=option
+        if inside:return cost
+        l=LineString(pts)
+        for a,b,m in splits(l,z,False):
+            legs=list(substring(l,a,b).coords)
+            if m!='CE' and len(legs)>2:cost+=5000
+            for i,(p,q) in enumerate(zip(legs,legs[1:])):
+                if math.dist(p,q)<25*((i>0)+(i<len(legs)-2)):cost+=5000
+        return cost
+    return LineString(min(choices,key=tangents)[1])
 
 def splits(line,z,inside):
     if inside:return [(0,line.length,'RMC')]
@@ -109,7 +131,7 @@ def tables(root):
     dims={k:(float(d),float(w)) for k,d,w in re.findall(r'([\d/]+) (?:AWG|kcmil)\n[\d.]+\n[\d,]+\n([\d.]+)\n([\d.]+)',td.split('4.1 ')[0])}
     fault={r[0]:list(map(float,r[1:])) for r in re.findall(r'([\d/]+) (?:AWG|kcmil)\n([\d.]+)\n([\d.]+)\n([\d.]+)\n([\d.]+)',td.split('4.10 ')[-1])}
     ambient={str(r[0]):r[2] for r in values('Earth_Ambient_Correction')}
-    depth={str(r[0]):r[2] for r in values('Depth_Correction_Ductbank')}
+    depth={str(r[0]):r for r in values('Depth_Correction_Ductbank')}
     soil=[(r[1],r[2],max(r[5],r[9])) for r in list(book(root,'Thermal*.xlsx')['Field_Tests'].values)[5:] if r[0]]
     tests={}
     for f in root.rglob('B-*.csv'):
@@ -125,7 +147,8 @@ def tables(root):
     settings={r[0]:r for r in book(root,'Protective*.xlsx')['Settings'].values if isinstance(r[6],(int,float))}
     ducts=values('Ductbank')
     air=values('Air')
-    def cable(feeder,line,inside,mode):
+    def cable(feeder,line,inside,mode,cover=48):
+        idx=next(i for i,v in enumerate([30,48,72,120,180],1) if v>=cover)
         r=settings[feeder]
         current=r[6]
         factor=100 if 'mission' in str(r[3]).lower() or ('lineup' in str(r[3]).lower()) else 75
@@ -136,7 +159,7 @@ def tables(root):
             if fault[k][j]<r[12]:continue
             for n in range(1,5):
                 if inside:cap=next(a[3] for a in air if str(a[0])==k and a[1]=='conduit in air' and a[2]==40)
-                else:cap=min(a[6] for a in ducts if str(a[0])==k and a[1]==n and a[2]==min(t for t in [60,90,120,150] if t>=rho) and a[3]==factor)*ambient[k]*depth[k]
+                else:cap=min(a[6] for a in ducts if str(a[0])==k and a[1]==n and a[2]==min(t for t in [60,90,120,150] if t>=rho) and a[3]==factor)*ambient[k]*depth[k][idx]
                 if cap*n<current:continue
                 for trade,diam in [(5,5.047 if inside else 5.263),(6,6.065 if inside else 6.265)]:
                     if 3*(d/diam)**2>.4 or 2.8<=diam/d<=3.2:continue
@@ -157,4 +180,14 @@ def circuits(root,rfp,mode):
         bus=settings[f][1].split('bus ')[-1] if 'bus ' in settings[f][1] else ''
         line=align(a,b,start,end,z,inside,[g for h in prev if h!=bus for g in prev[h]] if bus else [])
         if bus:prev[bus].append(line)
-        yield k,f,line,inside,splits(line,z,inside),select(f,line,inside,mode),ground,z
+        sections=splits(line,z,inside)
+        cover=48
+        while True:
+            cab=select(f,line,inside,mode,cover)
+            ducts=cab[1]+math.ceil(cab[1]/2)
+            rows=2 if ducts>=4 and ducts%2==0 else 1
+            height=rows*((5.563 if cab[2]==5 else 6.625)+3)+3
+            needed=max([48]+[crossing_cover(substring(line,a,b),z,height) for a,b,m in sections if m=='CE'])
+            if needed<=cover:break
+            cover=needed
+        yield k,f,line,inside,sections,cab,ground,z

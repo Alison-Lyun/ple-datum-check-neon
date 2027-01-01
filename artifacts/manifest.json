@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T16:22:54Z",
+  "created": "2027-01-01T16:31:30Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "89c54a422a62b5e6cd50c6c05c96ac7f6884973b38feac840b0a3bc9e20b19af",
+    "tree": "e374f0c17b92c1d61601b7e1ddeea0b206ccd7e59f62b3c4b16636df88692455",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -63,9 +63,9 @@
       "overflow_flow.py": "100644 2aa03cae23a74ad607b797a0a8e9f39ffd90f6cc",
       "overlap.py": "100644 b9eb94e670a779e312c0654d9886387a61e82bc1",
       "panels.py": "100644 bb12cc4d4d2254657c260eb15d924c21e753b34d",
-      "path_export.py": "100644 a2ee73024c10913ce44c35c906382879895fa2ca",
-      "path_plan.py": "100644 221382cca8e8e75267b939c5e870a10e93bab5a6",
-      "path_prices.py": "100644 2ed516883080fc5b37ea27b33483f09869f0b541",
+      "path_export.py": "100644 f55ac152afb31dad3077a38b634eae3f505753aa",
+      "path_plan.py": "100644 2817ef7104242b6263c8cd17c992f4e542812452",
+      "path_prices.py": "100644 8fdc652ffc76c26f5042dac96fe27916930cccb8",
       "path_rates.py": "100644 488b5a891f2be4a16065a0eb079b90abdefa5039",
       "plume_audit.py": "100644 6d536784d7a58aa383c24d754c4e90d2120f5c74",
       "plume_flow.py": "100644 0e076980fd8af26016941895e5617ab2bdaadd8b",
@@ -125,7 +125,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "083502f0afe0eb2804c6f9ee0f6ec73fe3ff951c",
+    "commit": "1eeb9e44c8975a58ad496d8c79b99492de46a20e",
     "dirty": false
   },
   "tasks": {
@@ -467,15 +467,15 @@
     },
     "mv-conveyance-study": {
       "run": "mv-conveyance-study",
-      "trial": "mv-conveyance-study__n5wpTRd",
+      "trial": "mv-conveyance-study__P9ucUJQ",
       "ended": "ok",
-      "reward": 0.341789,
-      "tree": "89c54a422a62b5e6cd50c6c05c96ac7f6884973b38feac840b0a3bc9e20b19af",
+      "reward": 0.352922,
+      "tree": "e374f0c17b92c1d61601b7e1ddeea0b206ccd7e59f62b3c4b16636df88692455",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "01d1bedae4d1e763053516633cbca212f191955a"
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "2a472e7ce4316b4ac6714088a148130b9cc09092"
       },
-      "final_message": "4a128b51e00d2eab477afae90dd5301d6a2e9b69",
+      "final_message": "db1e95e3383bae7ea7d68b1351d131de471dc438",
       "deleted": [],
       "skipped": []
     }
