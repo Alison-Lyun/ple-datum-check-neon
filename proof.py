@@ -24,4 +24,10 @@ async def verify(s,p,prior):
     if prior and prior[0]==p:
         seconds=min(300,max(1,int(s.time_left() or 0)-100))
         return await s.exec(command(*prior,str(seconds)),timeout_sec=seconds+60)
-    return await s.exec(check_command(p,s.instruction),timeout_sec=15)
+    # This branch only inspects the file. The builder above can run user
+    # code and must never be retried on an ambiguous execution failure.
+    cmd=check_command(p,s.instruction)
+    result=await s.exec(cmd,timeout_sec=15)
+    if result.get('request_failed') and (s.time_left() or 0)>210:
+        return await s.exec(cmd,timeout_sec=15)
+    return result

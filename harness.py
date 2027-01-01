@@ -32,6 +32,15 @@ async def inspect(session, paths, prior):
     return failures,unknown
 
 async def dispatch(session, run):
+    from local_commands import LocalCommands,StopCommands
+    async def original_run(_,prompt):
+        return await run(session,prompt)
+    try:
+        return await route(LocalCommands(session),original_run)
+    except StopCommands as stop:
+        raise stop.args[0] from None
+
+async def route(session,run):
     prompt=session.instruction
     if os.getenv('DATUM_AUDIT')=='off':
         return (await run(session,prompt))[0]
