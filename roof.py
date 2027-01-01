@@ -50,7 +50,7 @@ def panel_model(mask,step,bay,frames,axial,loads,stiffness):
     solve=splu(K).solve
     X,Y=np.indices(shape)
     def weights(q,n):return np.where((q==0)|(q==n),.5,1.)
-    result=[];ratios=[];loss=0
+    result=[];ratios=[];loss=0;diagnostics={}
     for scenario,a,force,wind,ecc,amp in loads:
         q,m=(X,nx) if a else (Y,ny)
         r,n=(Y,ny) if a else (X,nx)
@@ -58,7 +58,7 @@ def panel_model(mask,step,bay,frames,axial,loads,stiffness):
         dist=weights(r,n)*line
         dist/=dist.sum()
         offset=r/n-.5
-        values=[]
+        values=[];relative=[];residual=[]
         for e in ([-ecc,ecc] if not wind else [0,-ecc,ecc]):
             F=np.zeros(nd)
             applied=force*(.75 if wind and e else 1)
@@ -69,12 +69,22 @@ def panel_model(mask,step,bay,frames,axial,loads,stiffness):
             shear=max(abs(B@D[ids])*stiffness*12000 for ids,B in panels)
             drift=max(abs(D[a::2]))
             avg=np.mean([abs(D[h]) for h,k in springs if h%2==a])
-            ratios.append(drift/avg)
+            # Separate panel distortion from translation and rotation of the supporting lines.
+            u=D[a::2]
+            y=r.ravel()/n
+            left,right=(np.mean(u[y==i]) for i in (0,1))
+            relative.append(float(max(abs(u-left-(right-left)*y))))
+            ratios.append(relative[-1]/avg)
+            reaction=sum(k*D[h] for h,k in springs if h%2==a)
+            residual.append(float(abs(reaction+u.sum()*1e-7-applied)/applied))
+            assert residual[-1]<1e-6
+
             chord=max(abs(D[h]-D[l])*k for axis,(h,l),k,near in bars if axis!=a)
             drag=max(abs(D[h]-D[l])*k for axis,(h,l),k,near in bars if axis==a and near)
             values.append([shear,drift,chord,drag*amp])
+        diagnostics[scenario]=(max(relative),max(residual))
         result.append([scenario,'XY'[a],*map(float,np.max(values,axis=0))])
-    return result,float(max(ratios)),float(loss)
+    return result,float(max(ratios)),float(loss),diagnostics
 
 def geometry(root,step):
     model=ifcopenshell.open(str(next(root.rglob('*.ifc'))))
@@ -208,20 +218,30 @@ def roof(root,dest,priority,brief_path):
     if not options:raise ValueError('no schedule candidates')
     for first,cost,g,n,ns,S,G,gravity,resistance,up,U in sorted(options):
         if first>1 and rows:break
-        lateral,ratio,loss=panel_model(mask,step,bay,frames,axial,loads,G)
+        lateral,ratio,loss,diagnostics=panel_model(mask,step,bay,frames,axial,loads,G)
         limits=[phi*S,num(e,'must not exceed (?=\\d+\\.\\d+ in\\. The computed)'),num(lat,'capacity of the chord line is'),num(lat,'and of the collector')]
         demands={**{f'S{i+1:02}':v/resistance for i,v in enumerate(gravity)},'S09':up/U}
         for case,axis,*values in lateral:demands[case]=max(a/b for a,b in zip(values,limits))
         key=max(demands,key=demands.get)
         penalty=max(0,demands[key]-1,loss/.02-1)
-        rows.append(((penalty,cost if priority=='COST' else demands[key],cost),g,n,ns,lateral,ratio,loss,key,gravity,resistance,up,U,limits,G))
-    quality,g,n,ns,lateral,ratio,loss,key,gravity,resistance,up,U,limits,G=min(rows,key=lambda r:r[0])
+        rows.append(((penalty,cost if priority=='COST' else demands[key],cost),g,n,ns,lateral,ratio,loss,key,gravity,resistance,up,U,limits,G,diagnostics))
+    quality,g,n,ns,lateral,ratio,loss,key,gravity,resistance,up,U,limits,G,diagnostics=min(rows,key=lambda r:r[0])
     # Compare the tabulated baseline with the catalogue's underlying formula.
     t0=num(cat,'t_20 =')
     factor=shapes[g][0]/t0
     check_G=num(cat,"G' =")*factor**.90*(n/4)**.45*(1+.35*(ns-2))
     assert abs(G-check_G)<.11 and loss<.02
     classification='FLEXIBLE' if ratio>2 else 'SEMI-RIGID'
+    # The zone schedule compares deck demand to deck resistance. Frame checks remain
+    # in the structural envelope, including any unresolved exceedance.
+    envelope=key
+    zone_checks={**{f'S{i+1:02}':v/resistance for i,v in enumerate(gravity)},'S09':up/U}
+    zone_checks.update({r[0]:r[2]/limits[0] for r in lateral})
+    key=max(zone_checks,key=zone_checks.get)
+    snowstudy=pdf('*Snow_Case_Study*.pdf')
+    risk=re.search(r'ground snow load reported in section [0-9]+ is determined on a Risk Category ([IV]+) basis',snowstudy)[1]
+    screens={k:(v[1]+v[3])/2 for k,v in eq.items() if k.startswith('SCR')}
+    locations=', '.join(f'{k} at y = {v:g} ft' for k,v in screens.items())
     basis=[pg,ce,ct,imp,pf,gamma,lr,qh,width,sds,ie,R,w,fpx,wx,wy,classification]
     assert len(basis)==wb['DesignBasis'].max_row-1
     for i,v in enumerate(basis,2):wb['DesignBasis'].cell(i,2,v)
@@ -297,18 +317,50 @@ def roof(root,dest,priority,brief_path):
         register(one('*Document_Transmittal*.pdf').name.split('_')[0],clause,'current issue',scope)
     for i,scope in enumerate(['installed cost','net area','support fasteners','sidelaps','indirects'],1):
         register('CP-RD-2026','Notes '+str(i),'applied',scope)
+    # Record the actual catalogue row along with the analytic design method.
+    table=re.search(rf'Gage {g} Support pattern.*?Table (5-\d+) Gage {g}',cat)[1]
+    capacity=num(cat,rf'1.5 in bearing .*?\b{g}\b')
+    gravtab=re.search(rf"7'-0. .*?\b{g} (\d+) (\d+) (\d+) (\d+) (\d+) ",cat.split('3.2 Values')[1])
+    assert abs(step-6)<1e-6 and abs(float(gravtab[3])-resistance)<1
+    for clause,value,scope in [
+        ('1.1','29000 ksi','elastic modulus'),('Table 2-1',f'{I:g} in^4/ft','moment of inertia'),
+        ('Table 2-1',f'{sn:g} in^3/ft','negative section modulus'),('3.2','1.67','ASD bending'),
+        ('Table 3-1',gravtab[3]+' psf','allowable uniform total load'),('Table 4-1',f'{capacity:g} lb/ft','end bearing'),
+        ('5.1','nominal shear and stiffness','diaphragm'),('5.2','480 plf','reference shear'),
+        ('5.2','12 kip/in','reference stiffness'),('5.3','lesser of nominal and buckling','shear limit'),
+        ('Table '+table,f'{limits[0]/phi:g} plf','nominal diaphragm shear'),
+        ('Table '+table,f'{G:g} kip/in','diaphragm shear stiffness'),
+        ('6.1','0.216 in','support screw head diameter'),('6.2','55 ksi','pull-over tensile strength'),
+        ('Table 6-2','310 lb','sidelap screw strength')]:
+        register(manual,clause,value,scope)
+    for clause,value,scope in [('4.1','unreduced','deck live load'),('5.2','30 pcf','density ceiling'),
+        ('5.4.1','0.43','drift height coefficient'),('5.4.2','4','untruncated width multiplier'),
+        ('5.4.6','0.75','parapet drift multiplier'),('6.2.2','edge strips and corner squares','uplift zoning'),
+        ('7.1','1.0','redundancy'),('8.1','D + S','gravity bending and reaction'),('8.1','D + Lr','uniform live load'),
+        ('8.1','0.9D + W','net uplift'),('9.3','0.01','storey drift ratio')]:register(spec,clause,value,scope)
+    register(analysis,'5.1','0.2','diaphragm lower bound coefficient')
+    register(analysis,'5.1','0.4','diaphragm upper bound coefficient')
+    register(analysis,'7.2','holes in shear field','framed openings')
+    register(one('*Snow_Case_Study*.pdf').name.split('_')[0],'2.1','Risk Category '+risk,'ground snow reference basis')
+    assert reg['Register'].max_row<=151
     delta=.0069*((max(gravity)-collateral-wt)/12)*(12*step)**4/(29500000*I)
     note=f"""# Roof deck coordination study | simulation only
 
-{spec} Rev 2 supersedes Rev 1 per transmittal 3.3. Use the unreduced {lr:g} psf live load on the small tributary panel, excluding simultaneous snow. UFC modifications govern. The current IFC controls plan conflicts, including screen relocation in Rev C over the earlier architectural plan. Coordinates are converted from millimetres. Report discrepancies before fabrication. The preliminary seismic map is excluded in favour of the issued Risk Category III, Site D criteria. Thermal forces are excluded by agreement.
+{spec} Rev 2 supersedes Rev 1 per transmittal 3.3. Use the unreduced {lr:g} psf live load on the small tributary panel, excluding simultaneous snow. UFC modifications govern. The current IFC controls plan conflicts, with {locations} per A-201 Rev C and the Rev C model. The Rev B screen position is withdrawn under transmittal 3.2. Coordinates are converted from millimetres. Report discrepancies before fabrication. The preliminary seismic map is excluded in favour of the issued Risk Category III, Site D criteria. Thermal forces are excluded by agreement.
 
-Ground snow from the site case study is {pg:g} psf before importance. Apply {imp:g} once to obtain {pf:.3f} psf balanced, density {gamma:.3f} pcf. Windward and sheltered triangular drifts are enveloped over four directions including truncated shapes. The one-zone design uses the largest local peak, conservatively extending that value everywhere. The roof equipment bears on separate framing. Service snow deflection is {delta:.3f} in against {step*12/240:.3f} in for a continuous panel. Verify short runs and bearing locally. Net corner uplift excludes suspended services.
+Ground snow load pg from the Risk Category {risk} site case study is {pg:g} psf before importance. Apply {imp:g} once to obtain {pf:.3f} psf balanced, density {gamma:.3f} pcf. Windward and sheltered triangular drifts are enveloped over four directions including truncated shapes. The one-zone design uses the largest local peak, conservatively extending that value everywhere. The roof equipment bears on separate framing. Service snow deflection is {delta:.3f} in against {step*12/240:.3f} in for a continuous panel. Verify short runs and bearing locally. Net corner uplift excludes suspended services.
 
-Including {snowShare:.0%} balanced snow with {dead:g} psf dead gives {w:.3f} psf over the footprint. SDS {sds:g}, Ie {ie:g} and R {R:g} give bounded Fpx {fpx:.3f} kip. {analysis} supplies axial stiffness and point springs. Wind enters at opposite walls, inertia by tributary area. Both signs of eccentricity are checked. Cells intersecting openings are excluded from quantities and interrupted shear panels are omitted. Axial framing continues in this approximation. Additional opening reinforcement requires separate review. Uniform strips have series stiffness {G:g} kip/in. The largest displacement to mean support movement ratio is {ratio:.3f}, giving {classification}. Regularization carries a net fraction {loss:.3g} of applied force.
+Including {snowShare:.0%} balanced snow with {dead:g} psf dead gives {w:.3f} psf over the footprint. SDS {sds:g}, Ie {ie:g} and R {R:g} give bounded Fpx {fpx:.3f} kip. {analysis} supplies axial stiffness and point springs. Wind enters at opposite walls, inertia by tributary area. Both signs of eccentricity are checked. Cells intersecting openings are excluded from quantities and interrupted shear panels are omitted. Axial framing continues in this approximation. Additional opening reinforcement requires separate review. Uniform strips have series stiffness {G:g} kip/in. The largest support-relative deflection to mean support movement ratio is {ratio:.3f}, giving {classification}. Regularization carries a net fraction {loss:.3g} of applied force.
 
-The stock screen rejects deliveries over {lead:g} weeks. A single {g} gage zone with 36/{n} and {ns} screws per span avoids pattern transitions at boundaries and openings. {area:g} sf in {len(rects)} rectangles. Installed estimate USD {quality[-1]:,.2f} includes indirects. Rank uniform candidates by peak exceedance before {priority.lower()}. Governing envelope {key}. Hold for review. Maximum ratios in this approximation are shown below. Any value above unity is unresolved. No release for construction.
+The stock screen rejects deliveries over {lead:g} weeks. A single {g} gage zone with 36/{n} and {ns} screws per span avoids pattern transitions at boundaries and openings. {area:g} sf in {len(rects)} rectangles. Installed estimate USD {quality[-1]:,.2f} includes indirects. Rank uniform candidates by peak exceedance before {priority.lower()}. Deck zone governed by {key} ({zone_checks[key]:.3f}). Overall structural envelope {envelope}. Hold for review. Maximum ratios in this approximation are shown below. Any value above unity is unresolved. No release for construction.
+"""
+    end_demand=.4*step*max(gravity)
+    note+=f"""
+End reaction under the peak uniform load on three equal continuous spans is 0.4 w L = {end_demand:.2f} lb/ft against {capacity:g} lb/ft. Nominal pull-over {cap[g]:g} lb per support screw. The deck zone uses gravity, shear and uplift. Check collectors against splice capacities separately.
+The workbook conservatively includes full frame movement. For classification subtract linear interpolation between the mean displacements of the two opposite support lines. Values below include the maximum relative deflection across both eccentricity signs and fractional force imbalance including the weak springs.
 """
     for case,axis,*values in lateral:
+        note+=f'\n{case} relative {diagnostics[case][0]:.4f} in, imbalance {diagnostics[case][1]:.2e}.'
         note+=f'\n- {case} {axis} shear, displacement, chord and collector ratios '+', '.join(f'{a/b:.3f}' for a,b in zip(values,limits))
     with tempfile.TemporaryDirectory() as folder:
         tmp=Path(folder)

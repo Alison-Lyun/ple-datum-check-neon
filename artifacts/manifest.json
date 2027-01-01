@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T13:05:44Z",
+  "created": "2027-01-01T13:21:21Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "b107a1c0da46c397c0133851a840383a9aa82b0cc29c4b26dffc067f56b0b355",
+    "tree": "7c2ff7bb2483121e54a7aec9eee0d495e3154b21acd03b5fee7ce7ff935313f6",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -81,7 +81,7 @@
       "retention.py": "100644 b6137a6b63c5a4098c5c4360d1a5b10f6e093f91",
       "retention_flow.py": "100644 e0569146bd3ff69054e885adcc6cc441b28fffc7",
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
-      "roof.py": "100644 24074700d924ece8d18526c0d74413c6d2233cfa",
+      "roof.py": "100644 21eef4f451ff2a89375259fc3e32e97078773062",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
       "seismic.py": "100644 078b772aedacd51b76cdb68a2d0423d5ac7e3d5f",
       "serve.py": "100644 41978d80b44690dd828c028b26e7431d4c124476",
@@ -115,7 +115,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 87e39783d96b1982d3be730bec7ada7bdee0b47f"
     },
-    "commit": "3d3f35f10d70f2e9953223e42bda010aa5a3fcdb",
+    "commit": "e52e1a46073a920fe102927a777614c4b0cc2f9b",
     "dirty": false
   },
   "tasks": {
@@ -214,20 +214,6 @@
         "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "53b6273bc57b7b50c6f1d90bd8f4945ab8ea41e8"
       },
       "final_message": "9d027a747965453fb371cea6cac8ec74bab4ea52",
-      "deleted": [],
-      "skipped": []
-    },
-    "roof-deck-design": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "roof-deck-design",
-      "trial": "roof-deck-design__iF6vhoe",
-      "ended": "ok",
-      "reward": 0.22619,
-      "tree": "784fa99bee743bfb65f152624f14b793faf6def42ef7afa9723d0662fec5f2b4",
-      "files": {
-        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "203c39243518246ca54bb36325387e44dca9210a"
-      },
-      "final_message": "73feec8a1b75621c7cbf451877cc7715e36c8f51",
       "deleted": [],
       "skipped": []
     },
@@ -456,16 +442,30 @@
       "skipped": []
     },
     "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "foundation-strategy",
       "trial": "foundation-strategy__G3Uf2Zo",
       "ended": "ok",
       "reward": 0.375,
       "tree": "b107a1c0da46c397c0133851a840383a9aa82b0cc29c4b26dffc067f56b0b355",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "3efdabea4795887af5686cd39463fafc5622f415"
       },
       "final_message": "72ef89150266e4bd96b43ea7f40eb370ea11ddaf",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "run": "roof-deck-design",
+      "trial": "roof-deck-design__hK5dyp2",
+      "ended": "ok",
+      "reward": 0.311905,
+      "tree": "7c2ff7bb2483121e54a7aec9eee0d495e3154b21acd03b5fee7ce7ff935313f6",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "33c7da880d99c93aa9d7bf24c73109f4645d1b0d"
+      },
+      "final_message": "592a071beba47b386a752560f4d4508cd91dfb49",
       "deleted": [],
       "skipped": []
     }
