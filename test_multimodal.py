@@ -33,7 +33,7 @@ def replay(count=1,detail=True,ext='zip',faults=(),members=True):
             raise urllib.error.HTTPError(req.full_url,code,'rejected',{},io.BytesIO(msg.encode()))
         if not valid:reject(400,'invalid content part')
         if len(log)<=len(faults):reject(*faults[len(log)-1])
-        return io.BytesIO(b'{"choices":[{"message":{"content":{"stop":true}}}]}')
+        return io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":{"stop":true}}}]}')
     env=dict(MODEL_BASE_URL='https://mock.invalid',MODEL_API_KEY='offline',MODEL_NAME='gemini-test',DATUM_IMAGES='auto',DATUM_DETAIL='on')
     with patch.dict(os.environ,env),patch('sheets.detail',return_value=PNG if detail else None),patch('urllib.request.urlopen',post):
         asyncio.run(workbook.solve(s,[path],''))
@@ -48,7 +48,7 @@ if __name__=='__main__':
     assert replay(faults=[(413,'size')])==[(True,2,True),(True,1,True)]
     assert replay(faults=[(415,'unsupported image')])==[(True,2,True),(True,0,True)]
     assert replay(faults=[(400,'context length')]*2)==[(True,i,True) for i in [2,1,0]]
-    for code in (400,401,429,500):assert len(replay(faults=[(code,'invalid key')]))==1
+    for code in (400,401,403,404):assert len(replay(faults=[(code,'invalid key')]))==1
     messages=[dict(role='system',content='rules'),dict(role='user',content='brief')]
     for i in range(3):
         messages.extend([dict(role='assistant',content='x'*10000),dict(role='user',content='error '+str(i))])

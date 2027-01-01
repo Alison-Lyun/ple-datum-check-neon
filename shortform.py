@@ -15,8 +15,10 @@ def generate(prompt):
     payload=dict(model=os.environ['MODEL_NAME'],messages=[
         dict(role='system',content="Produce the requested file only. Return its exact full text. No markup, no commentary, no code fences. A separate process will write this text to the given filename."),
         dict(role='user',content=prompt)],max_tokens=720,temperature=0)
-    req=urllib.request.Request(os.environ['MODEL_BASE_URL'].rstrip('/')+'/chat/completions',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+os.environ['MODEL_API_KEY']})
-    with urllib.request.urlopen(req,timeout=90) as res:return json.load(res)
+    from completion_transport import complete
+    if os.environ['MODEL_NAME'].split('/')[-1]=='gemini-4-neon':
+        payload.update(reasoning_effort='low',max_tokens=4096)
+    return complete(payload,90)
 
 def valid(path,text):
     if '[destination]' in text or text.strip().strip("`") == path or not text.strip() or 'NEED_TOOLS' in text or text.startswith('```'):return False
