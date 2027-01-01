@@ -98,6 +98,15 @@ def study(root,dest,policy):
             coeff=np.array([cp[mark+'-'+name,int(az)] for _,az,_,_ in sc])
             force+=coeff*(pressure(top) if name=='P' else q)*(b*b-a*a)/(2*h)
         loads[wall].append((lo,hi,force*factors*(1 if wall[0] in 'SW' else -1)/1000))
+    # Reduce the integrated patch reactions to one resultant per unit wall length.
+    # Use the same line load for the FEM, spreadsheet and calculation sheets.
+    for wall,(p0,p1) in walls.items():
+        axis=int(p0[0]==p1[0])
+        lo,hi=sorted((p0[axis],p1[axis]))
+        pieces=sorted(loads[wall],key=lambda item:item[0])
+        assert np.allclose([lo]+[b for a,b,v in pieces],[a for a,b,v in pieces]+[hi])
+        total=sum((b-a)*v for a,b,v in pieces)
+        loads[wall]=[(lo,hi,total/(hi-lo))]
     piers=[(r[2],(r[3]+r[4])/2,r[8]) for r in legs]
     def data(sheet):return list(sheet.values)[1:]
     def notes(wb):return ' '.join(str(r[1]) for r in data(wb['Notes']))
@@ -126,7 +135,7 @@ def study(root,dest,policy):
             resisting=dead_factor*length*top*t/12*(density/1000)*length/2
             need=max(0,(V*h-resisting)/length)
             worst=max(worst,need/tie,V/(base*length))
-            out[mark]=(max(2,math.ceil(length/8),math.ceil(V/embed)),'yes' if need>0 else 'no')
+            out[mark]=(max(2,1+math.ceil(length/num(conn,"not more than")),math.ceil(V/embed)),'yes' if need>0 else 'no')
         return out,worst
     def prices(r,D,B,cn):
         costs=[('deck '+z,r['zones'][z][0],d[6]) for z,d in D.items()]
@@ -230,30 +239,46 @@ def study(root,dest,policy):
     for pattern,clause,req,value,unit in [
         ('*AHJ*pdf','1','referenced loads',standard,'standard'),('*AHJ*pdf','2','risk category',risk,'class'),
         ('*AHJ*pdf','2','basic speed',V,'mph'),('*Topographic*pdf','4','topographic multiplier',Kzt,'factor'),
-        ('*Site_Survey*pdf','1','benchmark elevation',format(zg,',.2f'),'ft'),('*Scan_Report*pdf','3','deck',h,'ft'),
+        ('*Site_Survey*pdf','1','benchmark elevation',f'{zg:.2f}','ft'),('*Scan_Report*pdf','3','deck',h,'ft'),
         ('*Scan_Report*pdf','4','typical parapet',min(p[3] for p in panels.values()),'ft'),('*Scan_Report*pdf','5.2','screen top',screen,'ft'),
         ('*Boundary*Wind*pdf','4','wind azimuth','from north clockwise','direction'),('*Boundary*Wind*pdf','5','wall bands','full length','geometry'),
         ('*Boundary*Wind*pdf','6.1','pressure sign','positive inward','convention'),('*Boundary*Wind*pdf','6.3','net parapet','both faces','pressure'),
         ('*Boundary*Wind*pdf','6.4','internal pressure','excluded','scope'),('*Owners*docx','4.4','deflection',drift_limit,'in'),
-        ('*Owners*docx','4.6','maximum deck types',num(owner,'not more than'),'types'),('*Owners*docx','4.7','installed limit',format(cap,',.0f'),'USD'),
+        ('*Owners*docx','4.6','maximum deck types',num(owner,'not more than'),'types'),('*Owners*docx','4.7','installed limit',f'{cap:.0f}','USD'),
         ('*Diaphragm*Manual*xlsx','Note 2','strength divisor',omega,'factor'),('*Diaphragm*Manual*xlsx','Note 4','short span',adjust,'multiplier'),
         ('*Chord*Schedule*xlsx','Note 4','installed steel',costlb,'USD/lb'),('*Joist*Schedule*xlsx','Note 2','mechanical span',4,'ft')]:
         cite(code(pattern),clause,req,value,unit)
     for i,title in enumerate(['coordinates','one archive','workbook','calculation and basis','plan views','register'],3):
         cite('Spec 01 33 00','1.'+str(i),title)
+    for pattern,clause,req,value,unit in [
+        ('*Chord*Schedule*xlsx','Note 1','full strength splice','continuous','detail'),
+        ('*Chord*Schedule*xlsx','Note 2','chord and collector capacities','ASD','direct'),
+        ('*Chord*Schedule*xlsx','Note 3','member bracing',5,'ft'),
+        ('*Diaphragm*Manual*xlsx','Note 3','rib orientation','perpendicular','joists'),
+        ('*Diaphragm*Manual*xlsx','Note 5','erected deck','including fasteners','USD/sf'),
+        ('*Scan_Report*pdf','5.1','screen integral with precast','solid','panel'),
+        ('*Scan_Report*pdf','5.3','screen porosity','solid','panel'),
+        ('*Owners*docx','4.3','mechanical screen','north','side'),
+        ('*Topographic*pdf','5','preliminary factor','superseded','revision'),
+        ('*Boundary*Wind*pdf','7','patch coefficients','per azimuth','table')]:
+        cite(code(pattern),clause,req,value,unit)
+    cite(design,'1','wind scope','roof and perimeter','lateral')
+    cite(design,'2','load standard',standard,'code')
+    cite(design,'9.8','verification','VE-1','example')
+    cite('Spec 01 33 00','1.2','reporting units','plf, kips, inches','US')
     governing={w:sc[int(np.argmax(abs(v)))][0] for w,v in r['wall'].items()}
     note='# Lateral design review | ASD\n\n| item | value | source |\n|---|---|---|\n'
     for a,b,d in [('Kzt',Kzt,code('*Topographic*pdf')),('Ke',round(Ke,7),code('*Site_Survey*pdf')),('q_h_psf',round(q,4),design),
         ('screen_wall_top_ft',screen,code('*Scan_Report*pdf')),('asbuilt_opening_panel',', '.join(changes),'IFC openings'),
-        ('asd_combination',f'{wind_factor:g}W',design),('omega_d',omega,code('*Diaphragm*Manual*xlsx')),('analysis_method','DIAPH-MT 1.0',design),('mesh_level','L2',design)]:
+        ('asd_combination',f'{wind_factor:g}W',design),('omega_d',omega,code('*Diaphragm*Manual*xlsx')),('analysis_method','DIAPH-MT 1.0 semi-rigid membrane',design),('mesh_level','L2',design)]:
         note+=f'| {a} | {b} | {d} |\n'
     note+='\n| line | governing scenario |\n|---|---|\n'+''.join(f'| {w} | {v} |\n' for w,v in governing.items())
     note+=f"""
-The current AHJ letter sets Category {risk} and {V:g} mph. The topographic study gives Kzt = {Kzt:g}. Use the site study and the surveyed benchmark at {zg} ft, not a sea-level assumption. Exposure {exposure} applies. The internal pressure cancels across the enclosed building. Use the project wind study, excluding the archived lateral study of another building.
+The earlier preliminary topographic assumption is superseded by the final terrain study at all elevations. The current AHJ letter sets Category {risk} and {V:g} mph. The topographic study gives Kzt = {Kzt:g}. Use the site study and the surveyed benchmark at {zg} ft, not a sea-level assumption. Exposure {exposure} applies. The internal pressure cancels across the enclosed building. Use the project wind study, excluding the archived lateral study of another building.
 
 The IFC and scan supersede the original precast schedule. The north screen rises to {screen:g} ft instead of the typical parapet. Field changes at {', '.join(changes)} alter stiffness. Pressure covers the gross facade while active legs exclude openings. Above-deck load is multiplied by its centroid height over deck height. Each leg contributes an independent spring. Deck strips in {special} use the span adjustment {adjust} on stiffness only.
 
-The bilinear membrane includes axial collectors and full length chords. Pressure bands are integrated with linear edge weights. Torsional couples use tributary area about the plan centroid. The intermediate mesh governs reporting. Reaction change on W is {conv:.3%}. Relative displacement peaks at {r['drift'].max():.5f} in. Pier motion peaks at {r['pier_motion']:.5f} in. Installed cost is USD {rank[-1]:,.2f} against USD {cap:,.2f}. This is a simulated design for independent review, not an authorization to build.
+The bilinear membrane includes axial collectors and full length chords. Patch reactions are summed per wall, divided by its length, then applied with consistent nodal weights. Embed layouts include both ends of each panel to limit spacing. Torsional couples use tributary area about the plan centroid. The intermediate mesh governs reporting. Reaction change on W is {conv:.3%}. Relative displacement peaks at {r['drift'].max():.5f} in. Pier motion peaks at {r['pier_motion']:.5f} in. Installed cost is USD {rank[-1]:,.2f} against USD {cap:,.2f}. This is a simulated design for independent review, not an authorization to build.
 """
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
