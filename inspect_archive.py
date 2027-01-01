@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 
 import math,re
 
-def table_issues(sheet):
+def table_issues(sheet,shared=()):
     """Advisory checks on numeric relationships. No formula execution."""
     # Only literal values with an unambiguous header. Never assume a blank is zero.
     equations=[
@@ -16,17 +16,24 @@ def table_issues(sheet):
         ('totalprojectcostusd',('routelengthft','costperlfusd'),math.prod),
     ]
     rows=iter(sheet.iterfind('{*}sheetData/{*}row'))
-    header=next(rows,None)
-    if header is None:return
     def col(cell):return cell.get('r','').rstrip('0123456789')
-    names={}
-    for cell in header.findall('{*}c'):
-        if cell.get('t')!='inlineStr':continue
-        label=''.join(x.text or '' for x in cell.iterfind('.//{*}t'))
-        key=re.sub('[^a-z0-9]','',label.lower())
-        names[key]=col(cell) if key not in names else None
-    rules=[(out,[names[k] for k in (out,*args)],op) for out,args,op in equations if all(names.get(k) for k in (out,*args))]
-    if not rules:return
+    # Ignore title rows. Do not infer units from values or accept duplicate headings.
+    for header in itertools.islice(rows,12):
+        names={}
+        for cell in header.findall('{*}c'):
+            if cell.find('{*}f') is not None:continue
+            if cell.get('t')=='inlineStr':
+                label=''.join(x.text or '' for x in cell.iterfind('.//{*}t'))
+            elif cell.get('t')=='s':
+                index=cell.findtext('{*}v','')
+                if not re.fullmatch('[0-9]{1,7}',index) or int(index)>=len(shared):continue
+                label=shared[int(index)]
+            else:continue
+            key=re.sub('[^a-z0-9]','',label.lower())
+            names[key]=col(cell) if key not in names else None
+        rules=[(out,[names[k] for k in (out,*args)],op) for out,args,op in equations if all(names.get(k) for k in (out,*args))]
+        if rules:break
+    else:return
     for row in rows:
         values={}
         for cell in row.findall('{*}c'):
@@ -154,6 +161,16 @@ def advise_series(name,rows,labels):
         safe=re.sub('[^a-zA-Z0-9./_-]','_',name)[-75:]
         print('Review numeric series',safe,'row',i,'columns',','.join(map(str,cols)),kind,'among',n)
 
+def warn_totals(name,issues):
+    safe=re.sub('[^a-zA-Z0-9./_-]','_',name)[-85:]
+    hits=0
+    for key,cell,actual,expected,ok in issues:
+        if ok or not math.isfinite(expected) or not re.fullmatch('[A-Z]{1,3}[0-9]{1,7}',cell):continue
+        # Contradictions in a review can be intentional. Never rewrite a cell here.
+        print('Review worksheet arithmetic',safe,cell,key,format(actual,'.9g'),format(expected,'.9g'))
+        hits+=1
+        if hits==3:break
+
 def check_part(name,body):
     """Read structural markers, never evaluate expressions or follow linked resources."""
     import ast, posixpath, re
@@ -169,6 +186,11 @@ def check_part(name,body):
                 raise OverflowError('office package exceeds inspection budget')
             if len(set(package.namelist()))!=len(members):raise ValueError('duplicate package member')
             tags={}
+            shared=[]
+            if ext=='.xlsx' and 'xl/sharedStrings.xml' in package.namelist():
+                raw=package.read('xl/sharedStrings.xml')
+                if re.search(br'<!DOCTYPE',raw,re.I):raise OverflowError('unsupported document type declaration')
+                shared=[''.join(t.text or '' for t in si.iterfind('.//{*}t')) for si in xml.fromstring(raw).iterfind('{*}si')]
             for part in members:
                 if part.is_dir():continue
                 data=package.read(part)
@@ -179,10 +201,7 @@ def check_part(name,body):
                 if ext=='.xlsx' and tags[part.filename]=='worksheet':
                     labels={}
                     advise_series(name+'/'+part.filename,list(literal_rows(tree,labels)),labels)
-                    mismatches=[(key,cell) for key,cell,_,_,ok in table_issues(tree) if not ok]
-                    if mismatches:
-                        # Some reviews intentionally record conflicting values. Warn, never auto-correct.
-                        print('Review worksheet arithmetic',len(mismatches),[(k,c[:16]) for k,c in mismatches[:3] if re.fullmatch(r'[A-Z]+[0-9]+',c)])
+                    warn_totals(name+'/'+part.filename,table_issues(tree,shared))
                 if part.filename==root and ext=='.docx':
                     block=tree.find('{*}body')
                     if block is None or not any(e.tag.split('}')[-1] in ('drawing','pict','object','altChunk') or

@@ -39,3 +39,10 @@ async def verify(s,p,prior):
     if result.get('request_failed') and (s.time_left() or 0)>210:
         return await s.exec(cmd,timeout_sec=15)
     return result
+
+def arithmetic_note(result):
+    """Relay bounded cell references without retrying a successful write."""
+    problems=[line for line in (result.get('output') or '').splitlines() if re.fullmatch(
+                r'Review worksheet arithmetic [a-zA-Z0-9./_-]{1,85} [A-Z]{1,3}[0-9]{1,7} [a-z]{1,32} [-+.e0-9]{1,22} [-+.e0-9]{1,22}',line)]
+    if not problems:return ''
+    return ' Arithmetic unverified. Check governing records. Member, cell, field, reported and computed values: '+' | '.join(problems[:3])

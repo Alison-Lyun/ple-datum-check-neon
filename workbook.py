@@ -2,7 +2,7 @@
 """Short executable turns in the official workspace, with immediate file validation."""
 import asyncio,ast,os,re,shlex,json,urllib.request,urllib.error,hashlib
 from pathlib import PurePosixPath
-from proof import verify,series_note
+from proof import verify,series_note,arithmetic_note
 from sheets import attach
 
 SCAN="""from pathlib import Path
@@ -104,9 +104,9 @@ async def solve(s,paths,evidence,prior=None):
             x=await execute(s,code)
             info='Program exit '+str(x.get('exit_code'))+'\n'+x.get('output','')[-3000:]
             checked=await verify(s,str(p),prior)
-            if checked.get('exit_code')==0 and 'Review worksheet arithmetic ' in checked.get('output',''):
-                info+=' Review inconsistent totals using the original inputs. Do not change intentional discrepancies.'
-            elif x.get('exit_code')==0 and checked.get('exit_code')==0 and not checked.get('timed_out'):
+            if x.get('exit_code')==0 and checked.get('exit_code')==0 and not checked.get('timed_out'):
+                if arithmetic_note(checked):
+                    return 'Saved '+str(p)+'. Basic format checked.'+arithmetic_note(checked)
                 note=series_note(checked)
                 if note and not series_reviewed and turn<3 and (s.time_left() or 0)>900:
                     series_reviewed=True
