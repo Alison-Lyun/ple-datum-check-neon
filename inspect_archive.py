@@ -171,6 +171,51 @@ def warn_totals(name,issues):
         hits+=1
         if hits==3:break
 
+def formula_candidate(sheet,cell,titles):
+    """Infer a review hint only for two matching adjacent quantity × rate formulas."""
+    loc=re.fullmatch(r'([A-Z]{1,3})([1-9][0-9]{0,6})',cell.get('r',''))
+    if not loc:return ''
+    col,row=loc[1],int(loc[2])
+    wanted={col+str(row+d) for d in (-1,1)}
+    nearby={c.get('r'):c.findtext('{*}f') for c in sheet.iterfind('.//{*}c') if c.get('r') in wanted}
+    forms=[]
+    for n in (row-1,row+1):
+        f=nearby.get(col+str(n)) or ''
+        match=re.fullmatch(r"([A-Z]{1,3})([0-9]+)\*('[A-Za-z0-9 _.-]+'|[A-Za-z_][A-Za-z0-9_.]*)!([A-Z]{1,3})([0-9]+)",f)
+        if not match or match[1]==col or match[2]!=str(n) or match[5]!=str(n):return ''
+        if match[3].strip("'").casefold() not in titles:return ''
+        forms.append(f'{col}{row}={match[1]}{row}*{match[3]}!{match[4]}{row}')
+    if forms[0]!=forms[1]:return ''
+    return '; adjacent rows suggest '+forms[0]+'. Verify source and units before using.'
+
+def check_formulas(sheet,part,titles):
+    """Reject broken direct references. Never follow a workbook or execute formulas."""
+    for cell in sheet.iterfind('.//{*}c'):
+        formula=cell.find('{*}f')
+        if formula is None:continue
+        where=part+' '+cell.get('r','?')[:12]
+        if cell.get('t')=='e' and cell.findtext('{*}v') in ('#REF!','#DIV/0!','#NAME?','#NUM!','#VALUE!','#NULL!'):
+            raise ValueError(where+' cached formula error; verify source and recalculate')
+        expr=formula.text or ''
+        if '!' not in expr:continue
+        # Skip external workbooks, structured references and 3-D ranges.
+        if '[' in expr or ']' in expr or len(expr)>8192:continue
+        # Excel strings and apostrophe-delimited identifiers use doubled quotes.
+        tokens=re.finditer(r"""(?:"(?:[^"]|"")*"|'(?:[^']|'')*'|#(?:REF|DIV/0|NULL|VALUE|NUM|SPILL|CALC|FIELD|BLOCKED|UNKNOWN|CONNECT|BUSY)!|[\w.]+|.)""",expr,re.S|re.I)
+        prev=''
+        for m in tokens:
+            token=m[0]
+            if token.upper()=='#REF!':
+                raise ValueError(where+' broken #REF! in formula; verify source cells'+formula_candidate(sheet,cell,titles))
+            if token=='!' and prev and titles:
+                if prev.startswith("'"):title=prev[1:-1].replace("''","'")
+                elif re.fullmatch(r'[\w.]+',prev):title=prev
+                else:continue
+                if ':' in expr[:m.start()] or ':' in title:continue
+                if title.casefold() not in titles:
+                    raise ValueError(where+' formula names an absent sheet; verify workbook tabs'+formula_candidate(sheet,cell,titles))
+            prev=token
+
 def check_part(name,body):
     """Read structural markers, never evaluate expressions or follow linked resources."""
     import ast, posixpath, re
@@ -187,6 +232,11 @@ def check_part(name,body):
             if len(set(package.namelist()))!=len(members):raise ValueError('duplicate package member')
             tags={}
             shared=[]
+            titles=set()
+            if ext=='.xlsx' and root in package.NameToInfo:
+                raw=package.read(root)
+                if re.search(br'<!DOCTYPE',raw,re.I):raise OverflowError('unsupported document type declaration')
+                titles={s.get('name','').casefold() for s in xml.fromstring(raw).iterfind('{*}sheets/{*}sheet')}
             if ext=='.xlsx' and 'xl/sharedStrings.xml' in package.namelist():
                 raw=package.read('xl/sharedStrings.xml')
                 if re.search(br'<!DOCTYPE',raw,re.I):raise OverflowError('unsupported document type declaration')
@@ -199,6 +249,7 @@ def check_part(name,body):
                 tree=xml.fromstring(data)
                 tags[part.filename]=tree.tag.split('}')[-1]
                 if ext=='.xlsx' and tags[part.filename]=='worksheet':
+                    check_formulas(tree,part.filename,titles)
                     labels={}
                     advise_series(name+'/'+part.filename,list(literal_rows(tree,labels)),labels)
                     warn_totals(name+'/'+part.filename,table_issues(tree,shared))
