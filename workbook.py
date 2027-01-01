@@ -26,21 +26,33 @@ def ask(messages,limit):
     req=urllib.request.Request(os.environ['MODEL_BASE_URL'].rstrip('/')+'/chat/completions',data=json.dumps(body).encode(),headers={'Authorization':'Bearer '+os.environ['MODEL_API_KEY'],'Content-Type':'application/json'})
     with urllib.request.urlopen(req,timeout=1800 if limit>=16384 else 520) as f:return json.load(f)
 def ask_window(messages,limit):
-    """Retry only an explicit context rejection. Preserve the original brief."""
-    try:return ask(messages,limit)
-    except urllib.error.HTTPError as exc:
-        if exc.code not in (400,413,415,422):raise
-        if isinstance(messages[1]['content'],list):
-            messages[1]['content']=messages[1]['content'][0]['text'].split('\nRead the following original sheets')[0]
-            return ask(messages,limit)
-        if len(messages)<=2:raise
-        reason=exc.read(4096).decode('utf8','replace').lower()
-        if not any(w in reason for w in ('context_length_exceeded','context length','context window','too many tokens')):raise
-    short=messages[:2]+messages[-2:]
-    if len(messages)==4 or sum(len(r['content']) for r in short)>30000:
-        short=messages[:2]+[dict(role='user',content='Prior steps omitted due to context limit. Files persist. Inspect the workspace before continuing. Last feedback (partial):\n'+messages[-1]['content'][-1800:])]
-    messages[:]=short
-    return ask(messages,limit)
+    """Keep the brief, required members and newest diagnostic across bounded retries."""
+    for attempt in range(4):
+        try:return ask(messages,limit)
+        except urllib.error.HTTPError as exc:
+            if attempt==3 or exc.code not in (400,413,415,422):raise
+            reason=exc.read(4096).decode('utf8','replace').lower()
+            size=exc.code==413 or any(w in reason for w in (
+                'context_length_exceeded','context length','context window','too many tokens',
+                'request too large','payload too large','too many images','maximum context'))
+            content=messages[1]['content']
+            visual=isinstance(content,list)
+            if not size and not (visual and (exc.code==415 or any(w in reason for w in
+                    ('image','multimodal','media type','content part','vision')))):raise
+            if size and len(messages)>=4:
+                # Avoid resending large failed programs. Keep the actual last error.
+                feedback=messages[-1]['content']
+                prefix='Previous steps omitted. Files persist. Inspect before continuing. Last feedback:\n'
+                messages[2:]=[dict(role='user',content=prefix+feedback[-1800:])]
+                continue
+            if not visual:raise
+            if size:
+                start=next((i for i,x in enumerate(content) if i and i%2 and
+                            x.get('text','').startswith('Enlargement of ')),None)
+                if start:
+                    del content[start:]
+                    continue
+            messages[1]['content']=content[0]['text'].rsplit('\nRead the following original sheets',1)[0]
 
 def unpack(text):
     if '```' in text:
@@ -60,13 +72,13 @@ async def solve(s,paths,evidence,prior=None):
     pre=await execute(s,SCAN)
     if pre.get('exit_code')!=0:return
     messages=[{'role':'system','content':GUIDE},{'role':'user','content':s.instruction+'\n\nInitial working directory: '+s.workdir+'\nRequired destination relative to that directory: '+str(p)+'\nInventory and samples:\n'+pre.get('output','')[:3500]+evidence}]
-    messages[1]['content']=await attach(s,p,messages[1]['content'])
     if p.suffix=='.zip':
         from requirements_zip import required_members
         groups=required_members(s.instruction)
         if groups:
             messages[1]['content']+='\nPackage checklist inferred from the brief (file names only):\n'+'\n'.join(' or '.join(g) for g in groups)[:3000]
             messages[0]['content']+=' Verify the archive against every required member, including allowed alternatives. Do not create empty stand-ins.'
+    messages[1]['content']=await attach(s,p,messages[1]['content'])
     seen=set()
     for turn in range(4):
         if (s.time_left() or 0)<580:break
