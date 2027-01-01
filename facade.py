@@ -186,6 +186,23 @@ def study(root,dest,policy):
         if best[0]==rank:break
     rank,D,B,r,cn,costs=best
     levels=[evaluate(sizes[0],D,B),r,evaluate(sizes[2],D,B)]
+    # A single mesh may hide a local uplift peak even when global reactions converge.
+    panels_by_level=[]
+    for trial in levels:
+        demand=defaultdict(lambda:np.zeros(len(sc)))
+        for leg,v in zip(legs,trial['piers']):demand[leg[1]]+=v
+        panels_by_level.append(demand)
+    proposed={}
+    for mark,(wall,length,t,top) in panels.items():
+        limit=dead_factor*length*top*t/12*(density/1000)*length/2
+        moment=max(np.max(np.abs(d[mark])) for d in panels_by_level)*h
+        proposed[mark]=(cn[mark][0],'yes' if moment>0.90*limit else 'no')
+    budget=prices(r,D,B,proposed)
+    extra_ties=0
+    if sum(v[-1] for v in budget)<=cap:
+        extra_ties=sum(proposed[k]!=cn[k] for k in proposed)
+        cn,costs=proposed,budget
+        rank=(*rank[:-1],sum(v[-1] for v in costs))
     wb=book('*lateral_schedule*emplate.xlsx')
     def put(name,*row):wb[name].append(list(row))
     for z,d in D.items():put('DeckZones',z,d[0],d[5]*(adjust if z==special else 1),d[4]/omega,r['zones'][z][0],d[6]*r['zones'][z][0])
@@ -266,6 +283,45 @@ def study(root,dest,policy):
     cite(design,'2','load standard',standard,'code')
     cite(design,'9.8','verification','VE-1','example')
     cite('Spec 01 33 00','1.2','reporting units','plf, kips, inches','US')
+    # Distinguish authoritative geometry and schedules from old fabrication data.
+    issue=code('*Transmittal*.pdf')
+    for ix,topic in enumerate(['governing structural criteria','wind study','pressure coefficients','topographic study',
+        'current federated geometry and openings','surveyed parapets','roof plan','exterior elevations','deck and steel layout'],1):
+        cite(issue,'Note '+str(ix),topic,'issued','status')
+    cite(issue,'10','fabrication opening schedule','information only','status')
+    cite(design,'12','reference hierarchy','current issue','basis')
+    cite(code('*AHJ*pdf'),'3','diaphragm analysis','semi-rigid','model')
+    cite(code('*AHJ*pdf'),'2','exposure category',exposure,'class')
+    cite(code('*Site_Survey*pdf'),'1','vertical control','BM-2','benchmark')
+    cite(code('*Topographic*pdf'),'2','governing feature','escarpment','terrain')
+    cite(code('*Boundary*Wind*pdf'),'3','coefficient reference','velocity pressure','basis')
+    cite(code('*Boundary*Wind*pdf'),'6.2','re-entrant corner','patch pressures','wall')
+    for k,topic,value in [(1,'typical joist spacing',5),(3,'girder spacing',40)]:
+        cite(code('*Joist*Schedule*xlsx'),'Note '+str(k),topic,value,'ft')
+    cite(code('*Joist*Schedule*xlsx'),'Note 4','axial stiffness','chord areas','geometry')
+    cite(code('*Diaphragm*Manual*xlsx'),'Note 1','cover width',36,'in')
+    for tab,pattern,chosen,topics in [
+        (deck,'*Diaphragm*Manual*xlsx',D,[(4,'nominal strength','plf'),(5,'shear stiffness','kip/in')]),
+        (chord,'*Chord*Schedule*xlsx',B,[(3,'allowable tension','kip'),(4,'allowable compression','kip')])]:
+        for row in sorted(set(chosen.values())):
+            for col,topic,unit in topics:
+                cite(code(pattern),tab.worksheets[0].title,topic,row[col],unit,row[0])
+    # Use drawing notes alongside the written criteria. In particular the shop
+    # elevations describe fabrication openings, not the subsequent field work.
+    for pattern,noteset in [
+        ('A-101*Roof*Plan*.dxf',[(1,'as-built footprint','include generator notch'),(2,'opening geometry','federated model')]),
+        ('A-301*Elevations*.dxf',[(1,'openings','fabrication only'),(2,'typical parapet','31 ft')]),
+        ('PC-S02*Elevations*.dxf',[(3,'screen exception','use scan'),(4,'field cuts','verify current model'),(5,'joint shear','none')]),
+        ('*Roof_Framing_Plan*.dxf',[(1,'rib direction','east-west'),(2,'joist spacing','5 ft'),(3,'girder spacing','40 ft'),
+            (4,'deck selection','one type per zone'),(5,'chord layout','perimeter'),(6,'drag struts','generator yard'),
+            (7,'opening collectors','mechanical well'),(8,'notched zone','clip to boundary')])]:
+        annotations=[v.dxf.text for v in ezdxf.readfile(src(pattern)).modelspace().query('TEXT')]
+        for ix,topic,value in noteset:
+            if any(re.match(rf'^(?:NOTE )?{ix}[.:]',v,re.I) for v in annotations):
+                cite(code(pattern),'Note '+str(ix),topic,value,'drawing')
+    if rr['Register'].max_row<151:
+        cite(src('*.ifc').stem,'Pset_OpeningCommon','field cuts',', '.join(changes),'panel mark')
+    assert rr['Register'].max_row<=151
     governing={w:sc[int(np.argmax(abs(v)))][0] for w,v in r['wall'].items()}
     note='# Lateral design review | ASD\n\n| item | value | source |\n|---|---|---|\n'
     for a,b,d in [('Kzt',Kzt,code('*Topographic*pdf')),('Ke',round(Ke,7),code('*Site_Survey*pdf')),('q_h_psf',round(q,4),design),
@@ -278,7 +334,7 @@ The earlier preliminary topographic assumption is superseded by the final terrai
 
 The IFC and scan supersede the original precast schedule. The north screen rises to {screen:g} ft instead of the typical parapet. Field changes at {', '.join(changes)} alter stiffness. Pressure covers the gross facade while active legs exclude openings. Above-deck load is multiplied by its centroid height over deck height. Each leg contributes an independent spring. Deck strips in {special} use the span adjustment {adjust} on stiffness only.
 
-The bilinear membrane includes axial collectors and full length chords. Patch reactions are summed per wall, divided by its length, then applied with consistent nodal weights. Embed layouts include both ends of each panel to limit spacing. Torsional couples use tributary area about the plan centroid. The intermediate mesh governs reporting. Reaction change on W is {conv:.3%}. Relative displacement peaks at {r['drift'].max():.5f} in. Pier motion peaks at {r['pier_motion']:.5f} in. Installed cost is USD {rank[-1]:,.2f} against USD {cap:,.2f}. This is a simulated design for independent review, not an authorization to build.
+The bilinear membrane includes axial collectors and full length chords. Patch reactions are summed per wall, divided by its length, then applied with consistent nodal weights. The panel stability sensitivity check across all three mesh levels adds {extra_ties} tie assemblies for demands near gross resistance, within the budget. Embed layouts include both ends of each panel to limit spacing. Torsional couples use tributary area about the plan centroid. The intermediate mesh governs reporting. Reaction change on W is {conv:.3%}. Relative displacement peaks at {r['drift'].max():.5f} in. Pier motion peaks at {r['pier_motion']:.5f} in. Installed cost is USD {rank[-1]:,.2f} against USD {cap:,.2f}. This is a simulated design for independent review, not an authorization to build.
 """
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
