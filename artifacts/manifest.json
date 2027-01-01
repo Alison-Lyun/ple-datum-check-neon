@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T08:05:04Z",
+  "created": "2027-01-01T09:04:48Z",
   "harness": {
     "name": "datum-neon",
-    "model_api": "openai-compatible/qwen25-7b",
-    "tree": "76d95bdb98e6aa9658ca1d9d47fbbbd18943a730accb04411964c8858809cc20",
+    "model_api": "openai-compatible/qwen35-4b-4bit",
+    "tree": "4e67a73cbb44e3141e8501b8c911b6bd8a73f9d80484d00b6f7e88db46d45590",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -17,6 +17,8 @@
       "bundle.py": "100644 c0e9c5819a6d61b93e25a1a4880ea6acde37c039",
       "cad.py": "100644 31f27de4b2dfea6677a02ac25a17d9d50082c723",
       "commission.py": "100644 06a899bb7aa43aa6b33656025be1e3ad53244a9b",
+      "consolidation.py": "100644 5128d117eff57900566c35068877b5383ce5251e",
+      "consolidation_flow.py": "100644 2d4dfa7325fd87194f532a00751ef3b5c617433b",
       "cooling.py": "100644 cc0ae36bd74789aa9d170bd7c05e51de7f062de8",
       "cooling_export.py": "100644 56f79b9e5205aed59f39261eac203291a07fd505",
       "delivery.py": "100644 e1210109314ec9f1ab1d9c56997aaec5ae2d4a23",
@@ -36,7 +38,7 @@
       "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
       "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
-      "harness.py": "100644 06744eb8a7585450daba1514de691f7d7882575c",
+      "harness.py": "100644 36ef9da3d92c527756fcf6017a93ce8d3b77dc9e",
       "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
@@ -79,7 +81,7 @@
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
       "spec_book.py": "100644 945f7de5af0f5e1bad51b643ff931a0fd1c158a7",
       "stages.py": "100644 e836d8c84a2dbeb7db70f47c075bc63de2c6aabe",
-      "submission.yaml": "100644 b7510e7520241e6a9df9f0270169df6ece51b70b",
+      "submission.yaml": "100644 09bf5028e3790dca580be3b4ae4928372e5fc479",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
@@ -94,7 +96,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "15fc58f572ba996cc2c1ca55e323e9268f7c960b",
+    "commit": "da4245def8d3765eeb1b97de333d6ed309f736e0",
     "dirty": false
   },
   "tasks": {
@@ -123,20 +125,6 @@
         "app/files/output/Decision_Memo.docx": "384d0aa864a51e2cc39d48cc0e38f9ca656881be"
       },
       "final_message": "a4d1d3daea9bfa5b617f211cb9273dd5c2af141e",
-      "deleted": [],
-      "skipped": []
-    },
-    "footing-settlement-verification": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "footing-settlement-verification",
-      "trial": "footing-settlement-verification__Yb7taD9",
-      "ended": "ok",
-      "reward": 0.209677,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {
-        "filesystem/Thelbridge_Verification_Memo_Item051_BlockC.docx": "84fccee5ce31e1ee2dcd2ea22a015f34cbc65294"
-      },
-      "final_message": "c76b7f2eda33e26849f82a149c3eb6e691723ff0",
       "deleted": [],
       "skipped": []
     },
@@ -435,16 +423,30 @@
       "skipped": []
     },
     "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "eor-review-corrections",
       "trial": "eor-review-corrections__mPhZRLY",
       "ended": "ok",
       "reward": 0.24549,
       "tree": "76d95bdb98e6aa9658ca1d9d47fbbbd18943a730accb04411964c8858809cc20",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "07d66aa921d2fd22a77e583fa08e2455b4200d1c"
       },
       "final_message": "6d5c3764f01301b338191ee9eda3cabe306ca378",
+      "deleted": [],
+      "skipped": []
+    },
+    "footing-settlement-verification": {
+      "run": "footing-settlement-verification",
+      "trial": "footing-settlement-verification__Bu9tYWq",
+      "ended": "ok",
+      "reward": 0.467742,
+      "tree": "4e67a73cbb44e3141e8501b8c911b6bd8a73f9d80484d00b6f7e88db46d45590",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Verification_Memo_Item051_BlockC.docx": "03bfdbccb5d4626ecad23cbe88517ef68fe2df3c"
+      },
+      "final_message": "8d7a7329e4d638499f495fb2e3d7887770c9ecb8",
       "deleted": [],
       "skipped": []
     }
