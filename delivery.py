@@ -37,7 +37,7 @@ def targets(prompt):
 def check_command(path):
     quoted=shlex.quote(path)
     cmd=f"test -f {quoted} && test -s {quoted} && ! test -L {quoted}"
-    if path.endswith(".zip"):
+    if PurePosixPath(path).suffix.lower() in (".zip",".docx",".xlsx",".pptx",".pdf",".dxf",".ifc",".json"):
         code=Path(__file__).with_name("inspect_archive.py").read_text()
         cmd+=" && python3 -c "+shlex.quote(code)+" "+quoted
     elif path.endswith(".py"):
@@ -51,3 +51,15 @@ async def missing(session,paths):
         if r.get('exit_code')!=0 or r.get('timed_out'):
             bad.append(p)
     return bad
+
+def local_outputs(prompt):
+    """Only explicit /filesystem destinations, never a cloud folder or input mention."""
+    names=[]
+    for m in re.finditer(r"(?i)\b(?:save(?:d)?|write|export|produce|store|deliver)\s+(?:(?:it|this|the|a|final|completed|finished|report|record|memo|result|output|document|file|workbook)\s+){0,5}(?:as|to|at|in)\s+[`'\"]?(/filesystem/(?:[\w.-]+/)*[\w.-]+\.(?:docx|xlsx|pdf|pptx|ifc|json|zip|dxf))(?=[\s'\",;:)`]|\.(?:\s|$)|$)",prompt):
+        p=PurePosixPath(m[1])
+        if not m[1].startswith('/filesystem/') or any(v.startswith('.') for v in p.parts) or len(m[1])>512:continue
+        # Do not turn optional or prohibited work into instructions to act.
+        prefix=re.split(r'[.!?\n]',prompt[max(0,m.start()-160):m.start()])[-1]
+        if re.search(r"(?i)\b(?:not|never|may|optional(?:ly)?|if|don't|avoid|instead of|no need to|can)\b",prefix):continue
+        if str(p) not in names:names.append(str(p))
+    return names[:8]

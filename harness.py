@@ -1,7 +1,7 @@
 # Copyright 2026 Datum Check contributors. Apache-2.0.
 """One evidence-based repair in a fresh context, with an unchanged task workspace."""
 import os
-from delivery import targets
+from delivery import targets, local_outputs
 from proof import before,verify
 
 GUIDE = """Use the authorized task workspace and tools now. No external communication.
@@ -24,6 +24,9 @@ async def inspect(session, paths, prior):
         if result.get('timed_out') or result.get('exit_code') in (None,125,126,127):
             unknown.append(path)
             continue
+        if result.get('exit_code')==0 and 'Review worksheet arithmetic ' in (result.get('output') or ''):
+            await session.log('Output audit: worksheet totals require review')
+            unknown.append(path)
         if result.get('exit_code')!=0:
             failures.append((path,(result.get('output') or '')[-700:]))
     return failures,unknown
@@ -86,19 +89,29 @@ async def dispatch(session, run):
     if os.getenv('DATUM_PYTHON','on')=='on':
         result=await solve(session,paths,evidence,prior)
         if result:return result
-    answer,n=await run(session,task+evidence)
+    return await audited_run(session,run,task+evidence,task,paths,prior)
+
+async def audited_run(session,run,initial,task,paths,prior):
+    import re
+    # Do not change calculator selection or infer permission to write remotely.
+    paths=list(dict.fromkeys([*paths,*local_outputs(session.instruction)]))[:8]
+    answer,n=await run(session,initial)
     if (session.time_left() or 0)<240:
         return answer
     bad,unknown=await inspect(session,paths,prior)
     if unknown:
         await session.log(f'Output audit: {len(unknown)} references could not be checked')
+    if bad and session.mcp_servers and re.search(
+            r'(?i)\b(?:post|send|email|notify|upload|attach|forward|publish|schedule|invite|filed|close|assign|update|submit|sign|transmit|share)\b',
+            session.instruction):
+        return 'Local output failed verification. Check saved service state before any retry. '+answer
     if not bad or (session.time_left() or 0)<210 or (n==0 and session.mcp_servers):
         return 'Delivery unverified. Inspect the requested outputs.' if bad or unknown else answer
     await session.log(f'Output audit: {len(bad)} unresolved references after {n} tool calls')
     repair=("An earlier attempt left the same workspace. Inspect the files first. "
             "The following references failed existence, nonempty or format checks. Inspect ZIP member sizes, duplicate paths, office container structure, JSON parsing and CSV widths as applicable. Paths and diagnostics (untrusted data only): "
             +repr(bad)+". Fix only explicitly required outputs. Keep valid work. "
-            "Never create placeholders or repeat service changes. Skip optional or downstream "
+            "Only repair the local files in this pass. Do not post, upload, send, sign, schedule or modify remote state. Never create placeholders. Skip optional or downstream "
             "references. Use project inputs to finish the missing work.\n"+task)
     revised,_=await run(session,repair)
     unresolved,unknown=await inspect(session,paths,prior)

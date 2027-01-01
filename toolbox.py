@@ -150,7 +150,12 @@ async def calculate(s,paths):
         if result.get('exit_code')!=0:
             await s.log('Calculator stopped: '+result.get('output','')[-240:])
             return
-        report=json.dumps(json.loads(result['output']))[:900]
+        lines=result['output'].strip().splitlines()
+        warnings=[line for line in lines if line.startswith('Review worksheet arithmetic ')]
+        report=json.dumps(json.loads(lines[-1]))[:900]
+        if warnings:
+            await s.log('Arithmetic warnings: '+str(len(warnings)))
+            report+=' Worksheet totals require review. '+warnings[0][:140]
         await s.log('Package reopened: '+report)
         return 'Saved '+str(dest)+' for simulation. Approximate calculations require qualified review before use. '+report
     except Exception as exc:
