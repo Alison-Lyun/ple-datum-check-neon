@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Saved and reopened /filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx. Keep the review open. Berm freeboard 1.29 ft, crest clearance 0.59 ft. The overflow rating and downstream protection require verification. Unsigned draft only.

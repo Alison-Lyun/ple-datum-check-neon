@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T10:28:19Z",
+  "created": "2027-01-01T11:32:47Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "6a3776b3c5bf0f6afc8adc055ddff0185caa70b77d989e4fade3644a9ac6150f",
+    "tree": "1254e4526c0448a7017bcb82e5ddd66d0671ee43dd3556fb4e888dfdf77f4f6a",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -41,7 +41,7 @@
       "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
       "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
-      "harness.py": "100644 f57164633759ca31ba6882366bb050b13c7980b4",
+      "harness.py": "100644 3d2b7b3150037bcd0dd22b9f1f7b98b85b069e78",
       "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
       "inspect_archive.py": "100644 1e90a6a4f1f650650b5bb192b8a5c32542167045",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
@@ -55,6 +55,8 @@
       "membrane.py": "100644 f2f184cc513e050650814530f5db29328dd27139",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
       "network.py": "100644 271bc198f3c420c58c0833f97aeb1e80296e99d3",
+      "overflow.py": "100644 a318553936da6840aaab06dd8273f0e6f3c5ff30",
+      "overflow_flow.py": "100644 2aa03cae23a74ad607b797a0a8e9f39ffd90f6cc",
       "overlap.py": "100644 4a17d5f44c8de15be7f5d7c1d0d038fbe636f235",
       "panels.py": "100644 0fc63bdb55fc25d9077d1c14dd432864882633aa",
       "path_export.py": "100644 5930af6fae725052edd123fff957b400cb45c44d",
@@ -94,6 +96,7 @@
       "test_arithmetic.py": "100644 3f9f26bc621720f2c13a336fb7efe1d3bd8246b0",
       "test_handoff.py": "100644 b0d6857523519a459f64fc29cd49393c30a696a1",
       "test_outputs.py": "100644 5c2aabc6beb89d1db7f1da79afcba80edee4f156",
+      "test_overflow.py": "100644 399b4521fd4c4854408978dc707efbf5955860cf",
       "test_packages.py": "100644 391aa6fb85048af193c436a45c51405539e974c4",
       "test_repair.py": "100644 4e74bebd7c71ab3c4f124c9f7160d919cbf7fa6f",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
@@ -107,7 +110,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 6ef55e9586b8612a3b968d8b308fc0076523bc7c"
     },
-    "commit": "6a6bb26be50661a1cd8571f8de48dabf95d44bdc",
+    "commit": "88150f005c48d8522936554f3541aaf47bddc117",
     "dirty": false
   },
   "tasks": {
@@ -136,20 +139,6 @@
         "app/files/output/Decision_Memo.docx": "384d0aa864a51e2cc39d48cc0e38f9ca656881be"
       },
       "final_message": "a4d1d3daea9bfa5b617f211cb9273dd5c2af141e",
-      "deleted": [],
-      "skipped": []
-    },
-    "emergency-spillway-check": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "emergency-spillway-check",
-      "trial": "emergency-spillway-check__vM2MLn8",
-      "ended": "ok",
-      "reward": 0.486486,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {
-        "filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx": "5b1008326fa47b243a941e87c3b68e603df2fb67"
-      },
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
       "deleted": [],
       "skipped": []
     },
@@ -448,16 +437,30 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "wind-diaphragm-shear",
       "trial": "wind-diaphragm-shear__k6do8HK",
       "ended": "ok",
       "reward": 0.165079,
       "tree": "6a3776b3c5bf0f6afc8adc055ddff0185caa70b77d989e4fade3644a9ac6150f",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "392205cb173e62f7dd68ea857fdec8fc27fbca22"
       },
       "final_message": "1cedea087ffdffe9c08f549e6042c45ff36861b4",
+      "deleted": [],
+      "skipped": []
+    },
+    "emergency-spillway-check": {
+      "run": "emergency-spillway-check",
+      "trial": "emergency-spillway-check__YT7ifGa",
+      "ended": "ok",
+      "reward": 0.540541,
+      "tree": "1254e4526c0448a7017bcb82e5ddd66d0671ee43dd3556fb4e888dfdf77f4f6a",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx": "13b3fed39c69516b627d9b1810304cf641f7fc99"
+      },
+      "final_message": "fe668622671b54fa3a36b47c3d7878b9e351819b",
       "deleted": [],
       "skipped": []
     }
