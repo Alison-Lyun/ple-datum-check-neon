@@ -66,6 +66,67 @@ def detail(wb,k,line,spans,cab,stations,inside,oh,roads):
         t,pressure,p,q=min((*pull(path,left,right),first,last),(*pull(path[::-1],right,left),last,first))
         wb['Pulls'].append([k,f'{k}-{i}',p,q,b-a,t,pressure,ratio,300/ratio**2])
 
+def reconcile(root,findings,refs,params,standard):
+    """Reconcile dated tender records with the independent schedules and geometry."""
+    import csv
+    appendix=locate(root,'Attachment*Wage*.txt')
+    decision=locate(root,'Labor_Unit*.xlsx').parent
+    current=locate(decision,'*.txt')
+    def version(f):
+        return re.search(r'([A-Z]{2}\d+)_Mod(\d+)',f.stem,re.I).groups()
+    code,rev=version(current)
+    orig,old=version(appendix)
+    if orig==code and int(rev)>int(old):
+        date=next(v for m,v in re.findall(r'(?m)^\s*(\d+)\s+(\d\d/\d\d/\d{4})',current.read_text(errors='replace')) if m==rev)
+        findings.append(['Attachment J-3 Wage Determination '+code,'Modification history',f'Attachment J-3 uses Mod {old} but {code} Modification {rev} was published {date} before bid opening.',f'Use {code} Mod {rev} for wages and fringes under 29 CFR 1.6 and RFP 2.1.'])
+        refs.append(('29 CFR Part 1','1.6','Wage determination at bid opening',f'{code} Modification {rev}, {date}'))
+    area=book(root,'Government_Estimate*.xlsx')['Summary']
+    factor=next(x[2] for x in area.values if 'Area Cost Factor' in str(x[1]))
+    used=params['area_cost_factor_applied']
+    if factor!=used:
+        findings.append(['Government Estimate Template','Summary lines 2-3',f'Area cost factor (ACF) {factor} duplicates location adjustment on locally priced detailed takeoffs.',f'Do not apply MILCON ACF. Use {used:.2f} per UFS 3-701-01 4-1.1, RFP 3.1.'])
+        refs.append(('UFS 3-701-01','4-1.1','No area cost factor on bottom-up local quantities',f'ACF = {used:.2f}'))
+    geo=readpdf(root,'GEO-*.pdf')
+    summary=dict(re.findall(r'(?m)^(B-\d+)\n[^\n]+\n[\d. -]+\n([ABC])$',geo.split('Table 2 - Summary')[-1]))
+    for log in sorted(root.rglob('B-*.csv')):
+        rows=list(csv.reader(log.open()))
+        layers=[r for r in rows if len(r)>4 and r[0][:1].isdigit() and r[2].startswith(('S','G'))]
+        if not layers:continue
+        name=dict((r[0],r[1]) for r in rows if len(r)==2).get('boring_id')
+        if summary.get(name)!='B':continue
+        top,base,kind=layers[0][:3]
+        findings.append(['GEO-24-0117 Geotechnical Report','Table 2 '+name,f'{name}: Type B summary conflicts with granular {kind} from {top} to {base} ft in the boring log.',f'Apply Type C where excavation enters this layer or extends below groundwater. IEDS 4.12, 29 CFR 1926 Subpart P Appendix A.'])
+    site=locate(root,'C-*_Site*.dxf')
+    tags=[e.dxf.text for e in ezdxf.readfile(site).modelspace() if e.dxftype()=='TEXT']
+    for r in csv.DictReader(locate(root,'*Tree*csv').open()):
+        tree=r['tree_id']
+        if r['status'].lower()=='retain' and not any(tree in t for t in tags):
+            findings.append([site.stem,'Trees layer '+tree,f'{tree} absent from site plan but retained in arborist survey at ({r["x_ft"]}, {r["y_ft"]}).',f'Use survey. Protect {tree} with {r["dbh_in"]} ft radius per IEDS 4.14.'])
+    seen=set()
+    for r in csv.DictReader(locate(root,'*Utility*csv').open()):
+        tag=r['utility_id']
+        if tag in seen or r['type'].lower()!='water':continue
+        seen.add(tag)
+        for t in tags:
+            m=re.search(r'TOP OF PIPE APPROX (\d+) IN',t)
+            if m and tag in t and float(m[1])!=float(r['top_of_pipe_depth_in']):
+                findings.append([site.stem,'Water main '+tag,f'{tag} drawing top of pipe depth {m[1]} in conflicts with SUE utility survey {r["top_of_pipe_depth_in"]} in.',f'Use survey depth {r["top_of_pipe_depth_in"]} in per IEDS 1.3 and confirm by potholing.'])
+                break
+    for doc,section,topic,rule in [
+        ('29 CFR 1926 Subpart P','Appendix A','Classify by weakest exposed material','Granular or submerged soil Type C'),
+        ('29 CFR 1926 Subpart P','1926.652(a)(1)','Protection against cave-ins','Trench shield for depth >= 5 ft'),
+        ('29 CFR 1926 Subpart P','1926.651(h)','Water accumulation precautions','Control water below groundwater elevation'),
+        ('Labor Unit Database','Notes 1-2','Adjust legacy crew productivity and pulling hours','67/80 then 0.85 for mechanical pull units'),
+        ('UFC 3-550-01','3-11.2.1','Primary underground distribution','Concrete encased ductbank'),
+        ('UFC 3-550-01','3-11.1.2','Primary cable','15 kV shielded, 133 percent insulation'),
+        ('UFC 3-550-01','Appendix B','Bored crossing','HDPE SDR 11'),
+        ('UFGS 33 71 02','3.7.1','Ground ductbank','4/0 AWG bare copper'),
+        ('UFC 3-501-01','3-2.11','Cable pulling calculation','Check tension and sidewall bearing pressure per pull'),
+        ('UFGS 33 71 02','3.3','Pull limits','Use approved cable submittal'),
+        ('UFGS 26 20 00','3.1.8','Cable tray supports','6 ft spacing'),
+        ('UFC 3-740-05','13-4','Midpoint escalation',params['escalation_factor'])]:
+        refs.append((doc,section,topic,rule))
+
 def corridor_package(root,dest,mode,source):
     wb=openpyxl.load_workbook(locate(root,'*TEMPLATE*.xlsx'))
     rfp=readpdf(root,'RFP*.pdf')
@@ -80,7 +141,8 @@ def corridor_package(root,dest,mode,source):
     old=dict(re.findall(r'\n([\w-]+)\n51P PICKUP (\d+) A',readpdf(root,'*One-Line*.pdf')))
     plan=readpdf(root,'*Installation_Electrical*.pdf')
     refs=[('UFC 3-550-01','3-11.2.2','Spare capacity and separation','1/3 vacant'),('UFC 3-550-01','3-11.6','Calculated pull spacing','600 ft maximum'),('UFC 3-550-01','3-11.5.5','Air Force manhole setbacks','50 ft to paving, 200 ft to fueling'),('UFC 3-520-01','Table 3-1','Protect indoor MV','raceway or enclosed tray'),('UFGS 33 71 02','3.7.4','Rail crossing','steel carrier'),('UFGS 33 71 02','3.7.9','Encasement','concrete'),('UFC 3-740-05','11-2.2','Profit weighting',p['profit_pct']),('UFS 3-701-01','Table 4-2','Interpolate midpoint',p['escalation_factor']),('UFC 3-740-05','13-3.2','Apply supervision after contingency',p['sioh_pct']),('29 CFR 1926','Subpart P','Shield deep excavations','5 ft')]
-    standard=plan.splitlines()[1].split('  ')[0]
+    standard=plan.splitlines()[1].split('  ')[0]+' Rev '+re.search(r'Revision (\d+)',plan)[1]
+    reconcile(root,findings,refs,p,standard)
     for key,line in re.findall(r'\n([1245]\.\d+) ([^\n]+)',plan):
         refs.append((standard,key,' '.join(line.split()[:6]),' '.join(re.findall(r'\b\d+(?:\.\d+)?\b',line))))
     for sec,rule,v in [('3.2','Base wage burden plus fringe','crew average'),('3.3','Equipment operating cost','crew hours'),('3.4','Waste and price adjustment','9.5% tax'),('3.6','Overhead factors','9.5% job, 4.5% home'),('3.7','Conduit count and earthwork','volume basis')]:

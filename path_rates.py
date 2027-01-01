@@ -60,10 +60,14 @@ def inputs(root,wb,rfp):
                 wb['EquipmentRates'].append([k,desc,source,hourly])
             crews[c][1]+=equipment[k]*qty/n
     units={}
+    pull_note=next(r[0] for r in labor['Notes'].values if 'mechanical cable puller' in str(r[0]))
+    pull_factor=float(re.search(r'use ([0-9.]+) multiplier',pull_note)[1])
+    pull_codes=set(re.findall(r'[A-Z]{2,}-[A-Z]+',pull_note.split(';')[0]))
     for k,desc,u,mh,base,c,*_ in list(labor['LaborUnits'].values)[5:]:
         if not k:continue
         if 'P-405' in base:mh*=67/80
-        if k in ('PULL-MV','XARM','GUY','STRING'):mh*=.85
+        if k in pull_codes:mh*=pull_factor
+        if k in ('XARM','GUY','STRING'):mh*=.85
         units[k]=(u,mh,*crews[c],0)
     quote=readpdf(cost,'Supplier*.pdf')
     idx=json.loads(locate(cost,'BLS*.json').read_text())['Results']['series']

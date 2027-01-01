@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T15:36:08Z",
+  "created": "2027-01-01T16:22:54Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "1a6ab6b5b0da0452b575a6ee15e7c5d0b9d5ece09a928379786e6b368db59e6d",
+    "tree": "89c54a422a62b5e6cd50c6c05c96ac7f6884973b38feac840b0a3bc9e20b19af",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -28,9 +28,11 @@
       "delivery.py": "100644 4ce6d22c4f0c79f481b6d81ba79cd91ac13c589e",
       "design_basis.py": "100644 954f579b004f7e387c66c07d433161db74ed15b3",
       "design_sources.py": "100644 35eda66200700f4579bddd6b8a895154746b7d65",
+      "drawing_view.py": "100644 607adac48b9592099e8e1aa0772f7519895d3c28",
       "electrical.py": "100644 9ea16494593763bff9e6a23d35e05aeff43c853d",
       "estimate.py": "100644 9ee2e0e2d1a312e67e619599fdf5296f6028172d",
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
+      "experiment_drawing.py": "100644 46df807af7e67b57b12080cc0bf05a680083b756",
       "facade.py": "100644 1aa4ce2781b2622100a5be33d0974d9ad6174dfd",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "footing.py": "100644 d4d137036bb489d336902aef8c4c8eca74dcc12a",
@@ -42,9 +44,9 @@
       "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
       "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
-      "harness.py": "100644 3ea10c08ff3e85b9c8166d55b353b086d815d409",
+      "harness.py": "100644 83845655b925ac135abf6689ed1eb75cdeaf07a0",
       "hydronics.py": "100644 86514fc8cf77307edacf90e8e1700683e9044263",
-      "inspect_archive.py": "100644 317a7b839f32b7368ae6c187cdb2d636ea5b8b01",
+      "inspect_archive.py": "100644 3b56268b9e949f56f914a268970a450bc7cd0229",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
       "intervals.py": "100644 6183f623105d00b30b024d009caa512c1d756952",
       "issue.py": "100644 2efe7f266859a7736c9acc1ce0967da102891d7c",
@@ -61,14 +63,14 @@
       "overflow_flow.py": "100644 2aa03cae23a74ad607b797a0a8e9f39ffd90f6cc",
       "overlap.py": "100644 b9eb94e670a779e312c0654d9886387a61e82bc1",
       "panels.py": "100644 bb12cc4d4d2254657c260eb15d924c21e753b34d",
-      "path_export.py": "100644 5930af6fae725052edd123fff957b400cb45c44d",
+      "path_export.py": "100644 a2ee73024c10913ce44c35c906382879895fa2ca",
       "path_plan.py": "100644 221382cca8e8e75267b939c5e870a10e93bab5a6",
       "path_prices.py": "100644 2ed516883080fc5b37ea27b33483f09869f0b541",
-      "path_rates.py": "100644 c52f70173b85d16b7c80185eac420576f261a9b2",
+      "path_rates.py": "100644 488b5a891f2be4a16065a0eb079b90abdefa5039",
       "plume_audit.py": "100644 6d536784d7a58aa383c24d754c4e90d2120f5c74",
       "plume_flow.py": "100644 0e076980fd8af26016941895e5617ab2bdaadd8b",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
-      "proof.py": "100644 270a964e439f3adf33eda59fa48f2a025888194b",
+      "proof.py": "100644 05d81a8cb4aea2e8eada2fe319323323bc806f71",
       "quantities.py": "100644 9c83cb54da7b5d01f6d72a72a0a514a7f940d1a4",
       "queue_evidence.py": "100644 21a4d3bc1ce99e49122642023ddf71c9dfc0d07c",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
@@ -84,7 +86,7 @@
       "roof.py": "100644 4bee2c39bf66cffd93f3cd1c5c6d9db9ee8aa98d",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
       "seismic.py": "100644 9aa0af4667ebf9dc4d3164ec8cd8a961a27183ec",
-      "serve.py": "100644 41978d80b44690dd828c028b26e7431d4c124476",
+      "serve.py": "100644 c601f900a6a631f838afea4815ad5eb025acf778",
       "sheets.py": "100644 ce95d65e1c8cb53f004435e91192df7b592bdb27",
       "shortform.py": "100644 1c7e0a2efb4df17ee7cd0844b2307806b94c9f61",
       "siteplan.py": "100644 bb578e949f100af585fac2e7913e7e30eb8e582d",
@@ -92,11 +94,13 @@
       "spec_book.py": "100644 5a7ace0e24646ba5e730e1df909cb84b2cb0d8c8",
       "stages.py": "100644 d6937de57894aff31e17b48410fe85f0001378e8",
       "submission.yaml": "100644 0d9e41816c6eae0595b6133743eddd84730092ab",
-      "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
+      "task_env/__init__.py": "100644 58ef70e395c9c0399834bfa4eee780652533b7b7",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "test_arithmetic.py": "100644 3f9f26bc621720f2c13a336fb7efe1d3bd8246b0",
+      "test_drawing_view.py": "100644 c93cae986bdff87643d5956f16bb86c5e676f791",
       "test_handoff.py": "100644 b0d6857523519a459f64fc29cd49393c30a696a1",
+      "test_labels.py": "100644 52ca38419176090d8591fa39f224747f4aa3a236",
       "test_locator.py": "100644 53b9cca079f07a3e5cc60599dac218682aad51c1",
       "test_multimodal.py": "100644 3ea1cb6a876f0bf01909e30a9d990add3b79bb14",
       "test_outputs.py": "100644 5c2aabc6beb89d1db7f1da79afcba80edee4f156",
@@ -105,6 +109,7 @@
       "test_relative.py": "100644 9917d958b098edeafaaf1191317d10b5b08e79da",
       "test_repair.py": "100644 4e74bebd7c71ab3c4f124c9f7160d919cbf7fa6f",
       "test_series.py": "100644 12a4b84f9c809849333494b91512a63b0413eb52",
+      "test_totals.py": "100644 11003efb073c737d022fb8e6c7283586bc96e50a",
       "test_transport.py": "100644 cf925a7a49aca88b4461ba0d8b92716a9801fab4",
       "test_wall_segment.py": "100644 d0927070eb90d34da3bea8bf81ccfbec9d6f81b1",
       "test_wind_example.py": "100644 b93941524df0ff2cca5e3df1c3b66a14bc61b050",
@@ -118,9 +123,9 @@
       "verify_program.py": "100644 78203fb679123bc3afb24eb5aca0981eb94a2fbe",
       "wash_export.py": "100644 39ab651b967495f339febf2df73f9b1b0a7f47e3",
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
-      "workbook.py": "100644 4fe6ebf87a3dc07d6414793a7e36f156a1155c71"
+      "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "aabae1923699e0e9a266a24558904f04f5020e1e",
+    "commit": "083502f0afe0eb2804c6f9ee0f6ec73fe3ff951c",
     "dirty": false
   },
   "tasks": {
@@ -205,20 +210,6 @@
         "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "53b6273bc57b7b50c6f1d90bd8f4945ab8ea41e8"
       },
       "final_message": "9d027a747965453fb371cea6cac8ec74bab4ea52",
-      "deleted": [],
-      "skipped": []
-    },
-    "mv-conveyance-study": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "mv-conveyance-study",
-      "trial": "mv-conveyance-study__duZag2b",
-      "ended": "ok",
-      "reward": 0.262463,
-      "tree": "cedbb2fab21e977386014fde3e0ef1809fbc05738a4d5efe14c234974ee8fa05",
-      "files": {
-        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "5bed260a3d5b001ad982d1e7e62fa16030e950cd"
-      },
-      "final_message": "33e5bd017d2021b1caf5524ae2829b889518824f",
       "deleted": [],
       "skipped": []
     },
@@ -461,16 +452,30 @@
       "skipped": []
     },
     "division-26-specifications": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "division-26-specifications",
       "trial": "division-26-specifications__Rh7HkeZ",
       "ended": "ok",
       "reward": 0.263791,
       "tree": "1a6ab6b5b0da0452b575a6ee15e7c5d0b9d5ece09a928379786e6b368db59e6d",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "0b446587075829a9365380195e809df4fc3b8676"
       },
       "final_message": "72aeef4c599b99050a722ac67a1d2a21708a771a",
+      "deleted": [],
+      "skipped": []
+    },
+    "mv-conveyance-study": {
+      "run": "mv-conveyance-study",
+      "trial": "mv-conveyance-study__n5wpTRd",
+      "ended": "ok",
+      "reward": 0.341789,
+      "tree": "89c54a422a62b5e6cd50c6c05c96ac7f6884973b38feac840b0a3bc9e20b19af",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "01d1bedae4d1e763053516633cbca212f191955a"
+      },
+      "final_message": "4a128b51e00d2eab477afae90dd5301d6a2e9b69",
       "deleted": [],
       "skipped": []
     }
