@@ -64,6 +64,23 @@ def lateral(root,dest,policy):
     units=[(x,y,m/1000,int(phase)) for name,_,x,y,m,phase,*_ in sheet('*Mechanical_Equipment*.xlsx') if str(name).startswith('RTU-')]
     log={r['panel']:r for r in rows('*Erection_Log.csv') if r['wall'] in lengths}
     size={m:float(b) for x in plan.query('TEXT[layer=="OPENING"]') for m,b in re.findall(r"(\S+) .*? x (\d+)'",x.dxf.text)}
+    # Match labels in local elevation coordinates. Use survey widths and
+    # positions, retaining sill and head elevations from the affected drawing.
+    def box(e):
+        xy=np.array(e.get_points('xy'))
+        return *xy.min(0),*xy.max(0)
+    elevations=[box(e) for e in top.query('LWPOLYLINE[layer=="WALL"]')]
+    voids=[box(e) for e in top.query('LWPOLYLINE[layer=="OPENING"]')]
+    lever={}
+    for letter in top.query('TEXT[layer=="OPENING"]'):
+        x,y=tuple(letter.dxf.insert)[:2]
+        mark=letter.dxf.text.strip()
+        if mark not in log:continue
+        datum,=[b for a,b,c0,d0 in elevations if a<=x<=c0 and b<=y<=d0]
+        (lo,hi),=[(b-datum,d0-datum) for a,b,c0,d0 in voids if a<=x<=c0 and b<=y<=d0]
+        assert 0<=lo<hi<=full and np.isclose(size[mark],hi-lo)
+        lever[mark]=(hi+lo)/(2*h)
+    assert log.keys()==lever.keys()
     def code(pattern):return source(pattern).name.split('_')[0]
     rates=sheet('*Lateral_Scope_Cost*.xlsx')
     costs={row[1]:row[-1] for row in rates if isinstance(row[-1],(float,int)) and row[1]}
@@ -79,9 +96,10 @@ def lateral(root,dest,policy):
     fc=num(proto,"f'c =")
     typical=float(np.median([r[2] for r in tickets[4:] if isinstance(r[2],(int,float))]))
     installed=sum(1 for r in tickets[4:] if r[1] in lengths)
-    piers={};segments={};actions={};loss=0;conflicts={}
+    piers={};segments={};actions={};loss=0;conflicts={};openings_by_wall={}
     for w,L in lengths.items():
         openings=sorted((float(r['erected_start_ft']),float(r['erected_width_ft']),key) for key,r in log.items() if r['wall']==w)
+        openings_by_wall[w]=openings
         cursor=0;piers[w]=[];segments[w]=[]
         def add(start,end,kind,fraction):
             length=end-start
@@ -96,9 +114,14 @@ def lateral(root,dest,policy):
             add(cursor,a,'pier',1.)
             depth=size[key]
             if 'louver' in str(tickets).lower() and key.startswith('L-'):add(a,a+b,'spandrel',1-depth/h)
-            loss+=b*depth*unit/1000
+            loss+=b*depth*unit/1000*lever[key]
             cursor=a+b
-            conflicts[key]=dict(resolved_value=f'{a:g} ft start, {b:g} ft width',basis=code('*Erection_Log.csv')+' erected dimensions under '+code('*Dock_Opening*docx'))
+            # Store each quantity with its own units. Keep the two dimensions
+            # together only in the human-readable schedule.
+            name='opening_'+re.sub(r'[^A-Za-z0-9]','',key)
+            basis0=code('*Erection_Log.csv')+' '+key+' '+log[key]['date']+' under '+code('*Dock_Opening*docx')
+            for field,val in [('start_ft',a),('width_ft',b)]:
+                conflicts[name+'_'+field]=dict(resolved_value=float(val),basis=basis0)
         add(cursor,L,'pier',1.)
     cases=re.findall(r'(\w+\d+) ([XY]) ([+-]1) (\w+) (100/30|-) (final|erection)',c)
     assert cases and units and len(zones)==len(record['deck_zones'])
@@ -109,7 +132,17 @@ def lateral(root,dest,policy):
     net={k:area(p)-sum(np.prod(np.maximum(0,np.minimum(p.max(0),o.max(0))-np.maximum(p.min(0),o.min(0)))) for o in holes) for k,p in zones.items()}
     roof=sum(net.values())*dead
     machines=sum(m for x,y,m,ph in units if ph==1)
-    W=roof+machines+sum(lengths.values())*ww-loss/2
+    W=roof+machines+sum(lengths.values())*ww-loss
+    # Net tributary force per unit length, integrated over the node's
+    # tributary interval. Removed mass is weighted by its moment arm.
+    def wall_mass(w,left,right):
+        net=(right-left)*ww
+        for x,l,key in openings_by_wall[w]:
+            overlap=np.maximum(0.,np.minimum(right,x+l)-np.maximum(left,x))
+            net-=overlap*size[key]*unit/1000*lever[key]
+        assert np.all(net>=0)
+        return net
+    assert abs(sum(wall_mass(w,0,L) for w,L in lengths.items())+roof+machines-W)<1e-6
     # Section area from the steel designation. The rolled shape weight is lb/ft.
     def steel_area(label):
         if label.startswith('W'):return float(label.split('x')[1])*144/490
@@ -127,7 +160,7 @@ def lateral(root,dest,policy):
             eq=[(x,y,m) for x,y,m,ph in units if ph==1 or kind=='future'] if not construction else []
             support={**segments,'E':[]} if construction else segments
             def solve(mult,ax):
-                return inertia(step,rectangle(partial if construction else X,Y),holes,zones,{k:patterns[v][1] for k,v in D.items()},[ea,ea],bars,{k:members[v] for k,v in B.items()},steel,support,dead,eq,ww,ratio*(factor if construction else 1),np.array(ax)*ecc,mult)
+                return inertia(step,rectangle(partial if construction else X,Y),holes,zones,{k:patterns[v][1] for k,v in D.items()},[ea,ea],bars,{k:members[v] for k,v in B.items()},steel,support,dead,eq,wall_mass,ratio*(factor if construction else 1),np.array(ax)*ecc,mult)
             rigid=solve(1e7,[1.,1.])
             ax=rigid[4]
             if max(ax)>1.00001:rigid=solve(1e7,ax)
@@ -137,6 +170,21 @@ def lateral(root,dest,policy):
                 if mass!=kind:continue
                 a='XY'.index(d);j=3*a+(1 if sign=='+1' else 2)
                 result=[{k:peak(i,k,j)+(.30*peak(i,k,j+3-6*a) if orth=='100/30' else 0.) for k in semi[i]} for i in range(4)]
+                # Parallel walls send their own inertia directly to their springs.
+                # Keep this load outside the membrane, which carries transverse walls.
+                for w,segs in support.items():
+                    along=int(w in 'WE')
+                    scale=1. if a==along else (.30 if orth=='100/30' else 0.)
+                    if not segs or not scale:continue
+                    extent=partial if construction and not along else lengths[w]
+                    tributary=wall_mass(w,0.,extent)
+                    direct=scale*ratio*(factor if construction else 1)*tributary
+                    assert direct>=0
+                    result[0][w]+=direct
+                    active=[(key,max(0,min(L,extent-x))) for key,x,L,k in segs if key in result[3]]
+                    width=sum(length for key,length in active)
+                    assert width>0
+                    for key,length in active:result[3][key]+=direct*length/width
                 envelope[sid]=(*result,ax[a],float(semi[5][j])*cd/ie)
         return envelope
     env=analyse()
@@ -178,18 +226,21 @@ def lateral(root,dest,policy):
             joint_req=max(joint_req,j*force)
             base_req=max(base_req,b*force)
             count+=n-1
-        ba=select(bases,base_req/resistance)
+        # Reserve on tie-downs for unequal panel subdivisions in the condensed model.
+        ba=select(bases,1.15*base_req/resistance)
         cost+=price+sum(1 for r in tickets[4:] if r[1]==w)*costs[ba]+count*conn*costs[jc]
         walls[w]=dict(joint_connector=jc,connectors_per_joint=conn,base_anchor=ba,wall_anchor=wa,
             wall_anchor_spacing_ft=spacing,subdiaphragm_depth_ft=step,subdiaphragm_span_ft=2*step)
-        check=dict(joint_shear=joint_req/(resistance*conn*joints[jc][0]),base_tension=base_req/(resistance*bases[ba]),anchorage=fp[w]*spacing/(1000*resistance*anchor[wa]))
+        check=dict(joint_connector_shear=joint_req/(resistance*conn*joints[jc][0]),base_tension=base_req/(resistance*bases[ba]),wall_anchorage=fp[w]*spacing/(1000*resistance*anchor[wa]))
         governing[w]=max(check,key=check.get);checks[w]=max(check.values())
-        wall_notes.append(f'{w}: {governing[w]}, demand/capacity {checks[w]:.3f}.')
+        wall_notes.append(f"{w} governed by {governing[w].replace('_',' ')}. " +
+            ', '.join(f"{label.replace('_',' ')} {val:.3f}" for label,val in check.items())+'.')
     brace=dict(brace_capacity_kip=num(erc,'capacity, each'),brace_spacing_ft=num(erc,'spacing along the wall'))
     basis=dict(sds=sds,sd1=sd1,site_class=site,risk_category=risk,sdc=sdc,ie=ie,R=R,cd=cd,omega0_collector=om,T_sec=T,cs=cs,W_kips=W,V_kips=W*cs,wall_trib_height_ft=tr)
-    weight=dict(X=roof+machines+2*Y*ww,Y=roof+machines+2*X*ww)
+    weight={d:roof+machines+sum(wall_mass(w,0,lengths[w]) for w in transverse)
+            for d,transverse in [('X','WE'),('Y','SN')]}
     F={d:v*ratio for d,v in weight.items()}
-    plf={d:1000*v/(Y if d=='X' else X) for d,v in F.items()}
+    plf={d:1000*v/(X if d=='X' else Y) for d,v in F.items()}
     transfer={w:unit*(tr-h/2) for w in lengths}
     reported=dict(wpx_kips=weight,fpx_kips=F,wpx_plf=plf,ka=dict(X=ka['W'],Y=ka['S']),
       wall_force_kips={k:q[0] for k,q in env.items()},diaphragm_unit_shear_plf={k:dict(max=max(q[1].values())) for k,q in env.items()},
@@ -210,7 +261,7 @@ def lateral(root,dest,policy):
     for name,v in [('Deck',roof),('Equipment',machines),('Wall reaction',W-roof-machines),('Total',W)]:
         wb['WEIGHTS'].append([name,'Net deck, phase-one equipment and lever-arm wall reaction',float(v)])
     for k,v in basis.items():wb['BASE_SHEAR'].append([k,v,design+' §§2-5 and ASCE 7 §12.8'])
-    for d,v in weight.items():wb['DIAPHRAGM_FORCES'].append([d,v,ratio,F[d],Y if d=='X' else X,plf[d],'LRFD'])
+    for d,v in weight.items():wb['DIAPHRAGM_FORCES'].append([d,v,ratio,F[d],X if d=='X' else Y,plf[d],'LRFD'])
     for k,d,*rest in cases:wb['WALL_FORCES'].append([k,d,*[env[k][0][w] for w in 'SNWE'],env[k][4]])
     for w,line in walls.items():
         wa=line['wall_anchor'];sp=line['wall_anchor_spacing_ft']
@@ -222,7 +273,7 @@ def lateral(root,dest,policy):
     for key,v in [('SDS',sds),('SD1',sd1)]:cite('USGS '+method.split(' Sections')[0],key,'Design acceleration',v)
     for clause,k,v in [('12.8.1','Cs',cs),('12.8.2','Period',T),('12.8.4.2','Accidental torsion',ecc),('12.8.4.3','Ax cap',3),('12.10.1','Fpx coefficient',ratio),('12.10.2','Collector factor',om),('12.11.2.1','Anchorage',fp),('12.11.2.2.1','Subdiaphragm aspect',2)]:cite(method.split(' Sections')[0],clause,k,v)
     for clause,req,v in [('2','Brace capacity',brace['brace_capacity_kip']),('2','Brace spacing',brace['brace_spacing_ft']),('3','Temporary load factor',factor),('4','Fastened extent',partial)]:cite(code('*Erection*Criteria*.pdf'),clause,req,v)
-    for k,r in log.items():cite(code('*Erection_Log.csv'),k,'Erected opening start and width',conflicts[k]['resolved_value'],r['wall'])
+    for k,r in log.items():cite(code('*Erection_Log.csv'),k,'Erected opening start and width',f"{r['erected_start_ft']} ft start, {r['erected_width_ft']} ft width",r['wall'])
     # Bind each applied limit to its issuing document and affected members.
     deck_id=re.search(r'DOCUMENT (\S+)',table)[1]
     rpc_id=re.search(r'DOCUMENT (\S+)',catalog)[1]
@@ -261,6 +312,29 @@ def lateral(root,dest,policy):
         for field,v in line.items():
             if field in ('joint_connector','base_anchor','wall_anchor'):cite(code('*Connections_Catalogue*.pdf'),v,field,v,w)
     for x,y,m,ph in units: cite(code('*Mechanical_Equipment*.xlsx'),f'{x},{y}','Operating weight kip',m,'phase '+str(ph))
+    # Bind erection assumptions to the field dimensions and the drawing notes that defer to them.
+    for pattern,msp,rows0 in [
+        ('*Roof_Plan*.dxf',arch,[(1,'FOOTPRINT','Plan extents ft',f'{X:g} by {Y:g}'),(2,'PARAPET','Parapet elevation ft',full),
+            (3,'DEAD LOAD','Roof mass basis psf',dead*1000),(5,'PRECAST','Panel weight psf',unit),(6,'OPENING','Use erected dimensions','as-built survey')]),
+        ('*Roof_Framing_Plan*.dxf',plan,[(1,'WIDE-RIB','Steel deck configuration','bare'),(2,'ATTACHMENT','Deck attachment','delegated'),
+            (3,'CHORD','Collectors and chords','delegated'),(4,'ANCHORAGE','Wall anchorage points','joist seats'),(5,'INTERIOR','Resisting perimeter','precast walls')]),
+        ('*Panel_Elevations*.dxf',top,[(2,'LATERAL','Lateral support','roof only'),(3,'TIE-DOWNS','Connection design','delegated'),
+            (4,'RECAST','Recast status','current shop ticket'),(5,'ERECTED','Use final positions','erection log')])]:
+        annotations=[e.dxf.text.strip().upper() for e in msp.query('TEXT')]
+        for ix,token,req,value in rows0:
+            if any(t.startswith(str(ix)+'.') and token in t for t in annotations):
+                cite(code(pattern),'Note '+str(ix),req,value)
+    cite(asce,'12.3.1.1','Bare steel deck classification','flexible')
+    cite(asce,'12.10.1','Design diaphragm force Fpx coefficient',ratio)
+    cite(asce,'12.10.2','Collector overstrength factor',om)
+    cite(asce,'12.11.2.1','Structural wall anchorage ka',max(ka.values()),'perimeter')
+    cite('UFC 3-301-01','Figure 3-1','Flexible diaphragm span Lf (ft)',f'{X:g} and {Y:g}','wall anchorage')
+    cite(asce,'12.11.2.2.1','Subdiaphragm length to depth ratio limit',2,'continuous ties')
+    cite(code('*Peer_Review*.pdf'),'Resolution','Design force envelope','flexible, rigid and semi-rigid')
+    cite(dap,'6.4','Companion direction fraction',0.30,'orthogonal cases')
+    cite(deck_id,'Table 4','Minimum continuous spans',3,'all deck zones')
+    cite(deck_id,'Table 4','Deck span ft',6,'all deck zones')
+    cite(deck_id,'Table 4','Deck gauge',20,'all deck zones')
     dx,=[p for p in files.values() if p.suffix=='.dxf'];md,=[p for p in files.values() if p.suffix=='.md']
     doc=ezdxf.readfile(dx);doc.units=2;model=doc.modelspace()
     model.delete_all_entities()
@@ -290,14 +364,15 @@ def lateral(root,dest,policy):
 ## Force-resisting system
 UFC 3-301-01 Table 3-1 bearing walls. {system}, R {R:g}, Cd {cd:g}, collector overstrength {om:g} with bare deck reduction. Height {h:g} ft within {limit:g} ft.
 ## Erected geometry
-{code('*Dock_Opening*docx')} accepts the erection log over the original plan. {'; '.join(k+' '+v['resolved_value'] for k,v in conflicts.items())}.
+{code('*Dock_Opening*docx')} accepts the erection log over the original plan. {'; '.join(k+' '+str(v['resolved_value']) for k,v in conflicts.items())}.
 ## Analysis
-{dap} §§3-6. Jointed cantilevers, 2x2 Gauss membrane, rigid stiffness multiplier and simple beam envelope. Temporary deck cut at {partial:g} ft. {method}. Wall weights use half opening deductions for W, full tributary lines for torsion. Panel splits use equal widths within segments. Bars use nearest available mesh lines. Section strength is a screening estimate with 36 ksi yield. Check compression buckling independently.
+{dap} §§3-6. Jointed cantilevers, 2x2 Gauss membrane, rigid stiffness multiplier and simple beam envelope. Temporary deck cut at {partial:g} ft. {method}. Subtract each void by its erected width, height and centroid elevation divided by the roof height for both diaphragm and wall inertia. Parallel walls carry this component directly into their springs, allocated by active segment length. Only transverse wall tributaries enter the diaphragm. Torsion uses net wall mass at each node. Distributed force is reported along the named building axis. Equivalent transverse beam intensities are {1000*F["X"]/Y:.1f} plf for X loading and {1000*F["Y"]/X:.1f} plf for Y loading. Panel splits use equal widths within segments. Bars use nearest available mesh lines. Section strength is a screening estimate with 36 ksi yield. Check compression buckling independently.
 ## Diaphragm and walls
 X {plf['X']:.1f} plf, Y {plf['Y']:.1f} plf. Peak amplified displacement {max(v[-1] for v in env.values()):.3f} in against {drift_limit:g} in.
 ## Anchorage
 Tributary height {tr:.3f} ft from the cantilever moment. Continuous ties with 2:1 subdiaphragms. See PARAPET_ANCHORAGE.
 ## Governing wall checks
+Ratios use actual design forces and catalogue resistances. Allow 15% above computed base tension for panel subdivision uncertainty when choosing a tie-down. This is a design sensitivity allowance. It is not a code factor. See {rpc_id} sections 2, 5 and 7.
 {' '.join(wall_notes)}
 ## Installed cost
 USD {cost:,.2f} against USD {budget:,.2f}. Ratios over one require redesign.

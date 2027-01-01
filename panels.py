@@ -56,7 +56,11 @@ def inertia(step,outline,holes,zones,G,ea,bars,areas,E,segments,dead,equipment,w
         ids=np.flatnonzero(nodes[:,1-axis]==boundary)
         loc=nodes[ids,axis]
         width=np.minimum(loc+step/2,dims[axis])-np.maximum(loc-step/2,0)
-        mass[ids,1-axis]+=wallweight*width
+        if callable(wallweight):
+            tributary=wallweight(wall,np.maximum(loc-step/2,0),np.minimum(loc+step/2,dims[axis]))
+            assert np.isclose(sum(tributary),wallweight(wall,0,dims[axis]))
+            mass[ids,1-axis]+=tributary
+        else:mass[ids,1-axis]+=wallweight*width
         for key,x,L,k in segs:
             overlap=np.maximum(0,np.minimum(loc+step/2,x+L)-np.maximum(loc-step/2,x))
             for i in np.flatnonzero(overlap):
