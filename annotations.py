@@ -52,7 +52,15 @@ def read_plan(path,index):
                 rgb=a.colors.get('stroke')
                 if not rgb or len(rgb)!=3:continue
                 kind=['DELETION','ADDITION','CLARIFICATION'][rgb.index(max(rgb))]
-                annotations[a.info['id']]=(sn,locate(a.rect),a.info,kind,round(a.rect.get_area()/5184,3))
+                # The painted extent may exclude stroke margins. Use the stored
+                # PDF rectangle in page units for both position and cost.
+                tag,value=doc.xref_get_key(a.xref,'Rect')
+                if tag!='array':raise ValueError('No annotation box')
+                coords=[float(v) for v in value.strip('[]').split()]
+                if len(coords)!=4 or not all(map(math.isfinite,coords)):raise ValueError('Invalid rectangle')
+                box=pdf.Rect(*coords).normalize()*page.transformation_matrix
+                if box.is_empty or box.is_infinite:raise ValueError('Empty markup')
+                annotations[a.info['id']]=(sn,locate(box),a.info,kind,box.get_area()/(72**2))
     return annotations,refs
 
 def evaluate_log(folder,log,index,marks,refs):

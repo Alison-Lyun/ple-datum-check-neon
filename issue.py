@@ -5,6 +5,8 @@ def pack(index,issued,cap):
     for sn in sorted(issued):groups[index[sn]['DISCIPLINE_DESIGNATOR']].append(sn)
     def size(group):return sum(float(index[s]['PLOT_PDF_MB']) for s in group)
     blocks=sorted(groups.values(),key=size,reverse=True)
+    size_cap,page_cap=cap
+    if any(size(g)>size_cap+1e-6 or len(g)>page_cap for g in blocks):raise ValueError("Discipline exceeds a bundle limit")
     best=blocks
     def visit(i,bins):
         nonlocal best
@@ -14,12 +16,12 @@ def pack(index,issued,cap):
             return
         g=blocks[i]
         for j,b in enumerate(bins):
-            if size(b+g)<=cap+1e-6 and len(b+g)<=50:visit(i+1,bins[:j]+[b+g]+bins[j+1:])
+            if size(b+g)<=size_cap+1e-6 and len(b+g)<=page_cap:visit(i+1,bins[:j]+[b+g]+bins[j+1:])
         visit(i+1,bins+[g])
     visit(0,[])
     return best
 
-def optimize(index,rows,terms,memo,rates,mode,cap,layers,fees):
+def optimize(index,rows,terms,memo,rates,mode,cap,layers,fees,windows):
     start=dt.date.fromisoformat(str(rates['Production start'])[:10])
     bp=terms['PACKAGE']
     advertised=bool(terms['ADVERTISED_DATE'])
@@ -39,7 +41,7 @@ def optimize(index,rows,terms,memo,rates,mode,cap,layers,fees):
         bundles=pack(index,issued,cap)
         days=math.ceil(len(issued)/rates['Production throughput'])+len(bundles)*rates['Bundle processing']+len(reject)*rates['Non-concurrence processing']
         for amend in ([True] if advertised else [False,True]):
-            window=15 if amend else 30
+            window=windows[1 if amend else 0]
             finish=start+dt.timedelta(days=days+window)
             if amend:finish=max(ad,finish)
             delay=max(0,(finish-(bid if amend else ad)).days)
@@ -58,7 +60,17 @@ def optimize(index,rows,terms,memo,rates,mode,cap,layers,fees):
             key=(ledger['total_usd'],finish)
             choices.append((key if mode=='COST' else key[::-1],basis,reject,bundles,finish,costs))
     _,basis,reject,bundles,finish,costs=min(choices,key=lambda x:x[0])
-    note=f"{bp} advertises {ad} with bid opening {bid}. For {basis['issue_state']} allow {basis['backcheck_window_days']} calendar days. Budget 30 days ahead of advertising for pre-release checks and 15 for final backcheck before opening on an advertised set (ER 415-1-11, 6e and 6g, used for scheduling only). Projected finish {finish}. "
+    note=f"{bp} advertises {ad} with bid opening {bid}. "
+    if day and str(ad)!=terms.get('ADVERTISEMENT_SCHEDULED'):
+        note+=f"The later contracting officer memorandum overrides the earlier schedule date {terms.get('ADVERTISEMENT_SCHEDULED')}. "
+    if basis['issue_state']=='AMENDMENT':
+        note+=f"Advertised corrections require an amendment. Budget {windows[1]} calendar days under ER 415-1-11 section 6.e(4) for backcheck. Section 6.g requires resolution before opening. The {windows[0]} day pre-advertisement lead applies to another milestone. "
+    else:
+        note+=f"Resolve these changes in the original set before release. Use the {windows[0]} calendar day lead before advertisement in ER 415-1-11 section 6.g. The typical {windows[1]} day backcheck estimate in section 6.e(4) would not provide that lead. "
+    for option in sorted(set(c[1]['issue_state'] for c in choices)):
+        _,alt,_,_,end,_=min((c for c in choices if c[1]['issue_state']==option),key=lambda c:c[0])
+        note+=f"{option} finishes {end}, delay {alt['delay_days']} days, USD {alt['ledger']['total_usd']:,.2f}. "
+    note+=f"Selected {basis['issue_state']} by {mode.lower()} priority. "
     if basis['overflow_option']!='NONE':
         note+=f"Eight rows fit. Use option {basis['overflow_option']} consistently across the entire drawing set. Replacing oldest costs USD {costs[0]} versus USD {costs[1]} for spill after charging for crowded layouts. Choose the lower cost."
     return basis,reject,bundles,finish,note

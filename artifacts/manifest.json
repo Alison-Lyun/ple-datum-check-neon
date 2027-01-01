@@ -1,17 +1,17 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T04:18:45Z",
+  "created": "2027-01-01T08:05:04Z",
   "harness": {
     "name": "datum-neon",
-    "model_api": "openai-compatible/qwen35-4b-4bit",
-    "tree": "5c47179e084bd49d21c3cce4cc9fb5dc18c107219327d4a4a562b166fe641a6e",
+    "model_api": "openai-compatible/qwen25-7b",
+    "tree": "76d95bdb98e6aa9658ca1d9d47fbbbd18943a730accb04411964c8858809cc20",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
       "NOTICE": "100644 57b7eee5309a1a5168943099106c16f675596e85",
       "README.md": "100644 6e3b31a1389b70e35890174d41f0a1a4a28a7733",
-      "annotations.py": "100644 1d40102116ebea53cf02bf3bf65c9dc3df9826fa",
+      "annotations.py": "100644 d99d93a98657d189c1fd3f7abfcad33dae777dd1",
       "bearing.py": "100644 e254f4a6c014b76472f18e012fb0276c5a21cb42",
       "brief.py": "100644 a84feb385813ac501d75d0eff453a9770d2e75e2",
       "bundle.py": "100644 c0e9c5819a6d61b93e25a1a4880ea6acde37c039",
@@ -41,8 +41,8 @@
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
       "intervals.py": "100644 6183f623105d00b30b024d009caa512c1d756952",
-      "issue.py": "100644 c1c48179b56f614d42b9e510bd68ed785d8e7dc3",
-      "issue_export.py": "100644 f86c4afa5634fceb093b335d335a33b9b3ed3b0e",
+      "issue.py": "100644 2efe7f266859a7736c9acc1ce0967da102891d7c",
+      "issue_export.py": "100644 914cf0a6c950b3ccd2c75afb9dd234dac7f7dad5",
       "keynotes.py": "100644 de957a1a733ae5d98e4b6414788e7ab85f48cb09",
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "light_grid.py": "100644 4e4311925be5c5d6fb6995372b5e18f1f6f89be0",
@@ -79,7 +79,7 @@
       "soils.py": "100644 d1df8e2b6740f1e59e6690a64187b74da23f0a71",
       "spec_book.py": "100644 945f7de5af0f5e1bad51b643ff931a0fd1c158a7",
       "stages.py": "100644 e836d8c84a2dbeb7db70f47c075bc63de2c6aabe",
-      "submission.yaml": "100644 09bf5028e3790dca580be3b4ae4928372e5fc479",
+      "submission.yaml": "100644 b7510e7520241e6a9df9f0270169df6ece51b70b",
       "task_env/__init__.py": "100644 d5baef18ee181304641cec7c638976e752d72520",
       "task_env/plugin.yaml": "100644 8c04ee1f503a556332508c006b98f7e8bb8594ec",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
@@ -94,7 +94,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "aa01547818d7826ddd718925d395550e95a9c74b",
+    "commit": "15fc58f572ba996cc2c1ca55e323e9268f7c960b",
     "dirty": false
   },
   "tasks": {
@@ -322,20 +322,6 @@
       "deleted": [],
       "skipped": []
     },
-    "eor-review-corrections": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "eor-review-corrections",
-      "trial": "eor-review-corrections__oyjjuxE",
-      "ended": "ok",
-      "reward": 0.20549,
-      "tree": "64e4e421e365e036ffcb96ff81936bfba6d4cbc37ed4346787e9aab0e45712f7",
-      "files": {
-        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "438f74934e9c8880a6573174014e8acfd0f62804"
-      },
-      "final_message": "6d5c3764f01301b338191ee9eda3cabe306ca378",
-      "deleted": [],
-      "skipped": []
-    },
     "mv-conveyance-study": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "mv-conveyance-study",
@@ -435,16 +421,30 @@
       "skipped": []
     },
     "les-mesh-resolution": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "les-mesh-resolution",
       "trial": "les-mesh-resolution__WHGBgxW",
       "ended": "ok",
       "reward": 1.0,
       "tree": "5c47179e084bd49d21c3cce4cc9fb5dc18c107219327d4a4a562b166fe641a6e",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/CFDME-2025-041_resolution_note_revA.docx": "f753c0f94cc67f5b518d5d2103cd78e0767a710b"
       },
       "final_message": "5e141ea267c8b2d97ceb6001bac7d3742743cbc7",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "eor-review-corrections",
+      "trial": "eor-review-corrections__mPhZRLY",
+      "ended": "ok",
+      "reward": 0.24549,
+      "tree": "76d95bdb98e6aa9658ca1d9d47fbbbd18943a730accb04411964c8858809cc20",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "07d66aa921d2fd22a77e583fa08e2455b4200d1c"
+      },
+      "final_message": "6d5c3764f01301b338191ee9eda3cabe306ca378",
       "deleted": [],
       "skipped": []
     }

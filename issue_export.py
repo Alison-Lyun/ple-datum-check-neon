@@ -12,33 +12,64 @@ def authority(p):
     wb=openpyxl.load_workbook(next(p.glob('templates/*register*.xlsx')))
     sheet=wb.active
     sheet.delete_rows(2,sheet.max_row)
+    def rule(doc,key,what,value,unit,scope,why):
+        sheet.append([f'RQ-{sheet.max_row:03d}',doc,key,what,value,unit,'hard',scope,why])
     def record(prefix,requirements,scope):
         f=next(f for f in active if f.name.startswith(prefix))
         with pdf.open(f) as d:body=' '.join(' '.join(pg.get_text() for pg in d).split())
         for key,line in requirements.items():
             if key not in body:continue
-            sheet.append([f'RQ-{sheet.max_row:03d}',f.name,key,line,' '.join(re.findall(r'\b\d+\b',line)),'','hard',scope,'Use current criteria for '+scope])
+            if key=='12-3.5.1':
+                for limit,unit in re.findall(r'maximum of (\d+)\s*(Mb|sheets)',body,re.I):
+                    rule(f.name,key,line,int(limit),unit,scope,'Test both caps before accepting a PDF bundle.')
+            elif key=='12-3.6.1':
+                rule(f.name,key,line,', '.join(dict.fromkeys(re.sub(r'\s','',x) for x in re.findall(r'Z-\s*ANNO-REV[CS]',body))),'layer',scope,'Owner convention takes precedence for the issue plots.')
+            else:
+                rule(f.name,key,line,None,None,scope,'Use current criteria for '+scope)
         return body
     fc=record('fc_',{'12-3.3.4':'Apply owner criteria ahead of generic CAD conventions','12-3.5.1':'Limit PDF volume and page count','12-3.5.2':'Bookmark delivered sheets','12-3.5.2.1':'Keep each discipline together','12-3.5.5':'Identify final plots by work order','12-3.5.6':'Attach change identifiers to filenames','12-3.6.1':'Use separate Z layers for clouds and revision text','12-4':'Check signatures','12-4.1':'Separate checking initials and match professional seal to discipline','18-1':'Manage solicitation changes','18-3':'Assign sequential padded amendment numbers','18-4':'Include cost breakdown','18-5':'Use continuation format','18-5.1':'Synchronize drawing list, index and revision notes','Figure 18-1':'Separate added and replaced sheets'},'all packages and plots')
-    cap=int(re.search(r'maximum of (\d+)Mb',fc,re.I)[1])
+    cap=tuple(int(re.search(r'maximum of (\d+)\s*'+unit,fc,re.I)[1]) for unit in ('Mb','sheets'))
     layers=re.findall(r'Z-\s*ANNO-REV[CS]',fc)
     layers=list(dict.fromkeys(x.replace(' ','') for x in layers))
     cad=record('aec_cad',{'2.4.4':'Use discipline, type and sequence','2.4.4.1':'Supplement only for insertion','2.4.4.2':'Sort by discipline with notes first','Table 2-3':'Map discipline order','Table 2-4':'Select type by dominant view'},'sheet index and callouts')
     record('aec_graphics',{'2.1.8':'Preserve revision history','2.1.9':'Check responsible initials','7.1':'Distinguish amendments from post-award modifications','7.2':'Cloud and triangular indicator for revisions','7.3':'Fill 8 lines upwards before uniform overflow treatment','Figure 7-3':'Replace oldest history','Figure 7-4':'Allow spill above row 8'},'revision blocks')
     record('er_1165',{'5.8.2':'Backcheck before closing','5.8.3':'Verify four parts','5.8.3.1':'Identify concern','5.8.3.2':'Verify technical basis','5.8.3.3':'Record severity','5.8.3.4':'Assess proposed action','5.8.5':'Distinguish preferences from correction directives','5.8.7':'Document disposition','5.8.7.1':'Record agreement','5.8.7.2':'Explain resolution','5.8.7.3':'Trace all affected locations','5.9.1':'Escalate unresolved questions','5.9.1.2':'Respect elevated closure'},'all comments')
     record('erdc_',{'Markups':'Resolve red deletions, green additions and blue questions','Review of Markups':'Verify current annotation evidence'},'all markups')
-    record('er_415',{'6.':'Schedule backcheck before opening','g.':'Reserve advance review time'},'backcheck schedule')
+    reg=record('er_415',{},'backcheck schedule')
+    ad=int(re.search(r'started (\d+) calendar days prior to advertising',reg,re.I)[1])
+    post=int(re.search(r'about (\d+) calendar days allowed for back checking',reg,re.I)[1])
+    standard=next(f.name for f in active if f.name.startswith('er_415'))
+    rule(standard,'6.g','Reserve a pre-release review interval',ad,'calendar days','Pre-advertisement corrections','Use the advertisement milestone before the solicitation goes live.')
+    rule(standard,'6.e(4)','Allow time for reviewers to backcheck corrections',post,'calendar days','Amendment planning','Planning duration for a multidisciplinary review. Close all comments before opening under 6.g.')
+    rule(standard,'6.g','Resolve open items before opening bids',None,None,'All issues','Track the applicable deadline for each solicitation.')
+    return wb, active, rejected, cap, layers, cad, (ad,post)
+def finish_register(wb,p,memo,fees):
+    sheet=wb.active
+    schedule=next(p.glob('correspondence/*rate*.xlsx'))
+    rates=openpyxl.load_workbook(schedule,data_only=True)['PRODUCTION RATES']
+    for i,row in enumerate(rates.values,1):
+        name,basis,value,unit=row[:4]
+        if not isinstance(value,(float,int)) or not unit:continue
+        ref=f'{rates.title}!C{i}'
+        sheet.append([f'RQ-{sheet.max_row:03d}',schedule.name,ref,name,value,unit,'hard',basis,'Apply the issued project rate to the actual quantity.'])
+    doc=next(p.glob('correspondence/*memo*.docx'))
+    for key,amount,unit in zip(('Linear extension allowance','Quadratic extension allowance'),fees,('USD/day','USD/day²')):
+        clause=re.search(r'(\d+)\.\s+Schedule extension cost',memo,re.I)
+        if clause:sheet.append([f'RQ-{sheet.max_row:03d}',doc.name,clause[1],key,amount,unit,'hard','Overdue packages','Charge only the positive delay against the controlling milestone.'])
     buf=io.BytesIO()
     wb.save(buf)
-    return buf.getvalue(),[f.stem.replace('_',' ') for f in active],rejected,cap,layers,cad[cad.rfind('Table 2-3. Sheet file discipline designators. ' ,0,cad.find('Table 2-3 (cont.)')):]
+    return buf.getvalue()
 
 def review_package(root,dest,mode,source):
     p=root/'project'
-    register,current,rejected,cap,layers,cad=authority(p)
+    wb,active,rejected,cap,layers,cad,windows=authority(p)
+    current=[f.stem.replace('_',' ') for f in active]
+    cad=cad[cad.rfind('Table 2-3. Sheet file discipline designators. ' ,0,cad.find('Table 2-3 (cont.)')):]
     with zipfile.ZipFile(next(p.glob('correspondence/*memo*.docx'))) as z:
         memo=' '.join(t.text or '' for t in ET.fromstring(z.read('word/document.xml')).iterfind('.//{*}t'))
     job=re.search(r'WORK ORDER (\d+)',memo)[1]
     fees=[int(n.replace(',','')) for n in re.findall(r'\$([\d,]+)',memo)][:2]
+    register=finish_register(wb,p,memo,fees)
     rates={r[0]:r[2] for r in openpyxl.load_workbook(next(p.glob('correspondence/*rate*.xlsx')),data_only=True)['PRODUCTION RATES'].values}
     basis=dict(packages={},governing_standards=current,rejected_standards=rejected,void_markups=[],rate_parameters=dict(production_start=str(rates['Production start'])[:10],sheets_per_day=rates['Production throughput'],days_per_bundle=rates['Bundle processing']))
     items={f.name.replace('.schema.json','.csv'):[json.loads(f.read_text())['columns']] for f in p.glob('templates/*.schema.json')}
@@ -50,7 +81,7 @@ def review_package(root,dest,mode,source):
         marks,refs=read_plan(p/'drawings'/(bp.lower().replace('-','')+'_current'),index)
         log=ET.parse(next(p.glob('review/*'+bp+'.xml'))).getroot()
         rows=list(evaluate_log(p/'review',log,index,marks,refs))
-        b,reject,bundles,finish,note=optimize(index,rows,terms,memo,rates,mode,cap,layers,fees)
+        b,reject,bundles,finish,note=optimize(index,rows,terms,memo,rates,mode,cap,layers,fees,windows)
         basis['packages'][bp]=b
         notes.append(note)
         def join(s):return ';'.join(sorted(s))
