@@ -51,6 +51,10 @@ async def dispatch(session, run):
     from plume_flow import review as mesh_review
     decision=await mesh_review(session)
     if decision:return decision
+    from commission_flow import deliver, queue_letter
+    for review_case in (queue_letter,deliver):
+        decision=await review_case(session)
+        if decision:return decision
     from record_flow import review
     record=await review(session)
     if record:return record
