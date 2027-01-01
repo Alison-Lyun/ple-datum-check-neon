@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T23:36:22Z",
+  "created": "2027-01-01T04:18:45Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen35-4b-4bit",
-    "tree": "8f612e1710a8b396831dff60e3d2ae1a87bbd5a8dc90f7c55cde7f167c9c0cf1",
+    "tree": "5c47179e084bd49d21c3cce4cc9fb5dc18c107219327d4a4a562b166fe641a6e",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -36,7 +36,7 @@
       "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
       "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
-      "harness.py": "100644 3e6ba22e87fd4d2d0df00317404923fa334555f4",
+      "harness.py": "100644 06744eb8a7585450daba1514de691f7d7882575c",
       "hydronics.py": "100644 0efc18cbdcf907e7c808c496508eb8d1e436f7bf",
       "inspect_archive.py": "100644 9f7a6bcad7d3acff7668b0096fcc3209ce467fef",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
@@ -56,6 +56,8 @@
       "path_plan.py": "100644 221382cca8e8e75267b939c5e870a10e93bab5a6",
       "path_prices.py": "100644 2ed516883080fc5b37ea27b33483f09869f0b541",
       "path_rates.py": "100644 c52f70173b85d16b7c80185eac420576f261a9b2",
+      "plume_audit.py": "100644 6d536784d7a58aa383c24d754c4e90d2120f5c74",
+      "plume_flow.py": "100644 0e076980fd8af26016941895e5617ab2bdaadd8b",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
       "proof.py": "100644 2fd4d5c2435b126b588356fa2598637d3468f338",
       "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
@@ -92,7 +94,7 @@
       "wire_export.py": "100644 47e214a94a89615776a56df128724853fa3b27ff",
       "workbook.py": "100644 c6d788ca6a19a7141f5cdf0cbcc950651e9871f0"
     },
-    "commit": "74254c6b9013970b517534a629d3f62a30c5d474",
+    "commit": "aa01547818d7826ddd718925d395550e95a9c74b",
     "dirty": false
   },
   "tasks": {
@@ -147,20 +149,6 @@
       "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
       "files": {
         "filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx": "5b1008326fa47b243a941e87c3b68e603df2fb67"
-      },
-      "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
-      "deleted": [],
-      "skipped": []
-    },
-    "les-mesh-resolution": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "les-mesh-resolution",
-      "trial": "les-mesh-resolution__sPsa9Ms",
-      "ended": "ok",
-      "reward": 0.219512,
-      "tree": "89deff5ddbfa97df2cc1c3894b416ce9c6987d15291675d44fa03fb64d9b1b47",
-      "files": {
-        "filesystem/CFDME-2025-041_resolution_note_revA.docx": "fbf4b96f89f13ccaa87848a7bc3b74b6d157fb70"
       },
       "final_message": "17bcd20916beadbb79b26df55ab50999040deb8b",
       "deleted": [],
@@ -433,16 +421,30 @@
       "skipped": []
     },
     "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "data-hall-mep-routing",
       "trial": "data-hall-mep-routing__R4SJPTM",
       "ended": "ok",
       "reward": 0.923664,
       "tree": "8f612e1710a8b396831dff60e3d2ae1a87bbd5a8dc90f7c55cde7f167c9c0cf1",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "253159c03cfa2fdbf5851b7ff096e5a300fdd5d6"
       },
       "final_message": "ddca48cc0da34c5e1a88f1689f9d12b148c00bfc",
+      "deleted": [],
+      "skipped": []
+    },
+    "les-mesh-resolution": {
+      "run": "les-mesh-resolution",
+      "trial": "les-mesh-resolution__WHGBgxW",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "5c47179e084bd49d21c3cce4cc9fb5dc18c107219327d4a4a562b166fe641a6e",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/CFDME-2025-041_resolution_note_revA.docx": "f753c0f94cc67f5b518d5d2103cd78e0767a710b"
+      },
+      "final_message": "5e141ea267c8b2d97ceb6001bac7d3742743cbc7",
       "deleted": [],
       "skipped": []
     }

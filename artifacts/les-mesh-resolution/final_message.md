@@ -1,3 +1,1 @@
-custom rejected this request as malformed, so the model didn't answer. Start a clean session with /new or switch models with /model; if it keeps happening, run `hermes doctor`.
-
-Provider said: HTTP 400: Local inference memory limit: reduce tool output and context to 14000 tokens
+Reopened /filesystem/CFDME-2025-041_resolution_note_revA.docx. Hold for review. Local edge 0.125 m, index 29.94. Check probe coverage and averaging before relying on the 84% fraction. No new simulation.
