@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T13:21:21Z",
+  "created": "2027-01-01T14:01:19Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "7c2ff7bb2483121e54a7aec9eee0d495e3154b21acd03b5fee7ce7ff935313f6",
+    "tree": "53b0523f75f16b40919c341eb24d1b5d6dfe5cd678a301f421c5b519a94d8418",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -25,7 +25,7 @@
       "consolidation_flow.py": "100644 2d4dfa7325fd87194f532a00751ef3b5c617433b",
       "cooling.py": "100644 e821ffb73d9d6ca5a4f92981c9b4a1a2a24c5005",
       "cooling_export.py": "100644 43176e2da0aa304f087a0771df25bf80ad2aa873",
-      "delivery.py": "100644 3c4ca4f964237683981a035755d119c5486b9567",
+      "delivery.py": "100644 4ce6d22c4f0c79f481b6d81ba79cd91ac13c589e",
       "design_basis.py": "100644 954f579b004f7e387c66c07d433161db74ed15b3",
       "design_sources.py": "100644 35eda66200700f4579bddd6b8a895154746b7d65",
       "electrical.py": "100644 9ea16494593763bff9e6a23d35e05aeff43c853d",
@@ -42,9 +42,9 @@
       "hallmodel07.py": "100644 2a016b7006fad524b1de64b6a220d060df5fcfff",
       "hallread07.py": "100644 7558b560a619442934995fddb32db9e05d6dd978",
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
-      "harness.py": "100644 b93be48c182017e6f60cf6d2eda63de337563844",
+      "harness.py": "100644 3ea10c08ff3e85b9c8166d55b353b086d815d409",
       "hydronics.py": "100644 86514fc8cf77307edacf90e8e1700683e9044263",
-      "inspect_archive.py": "100644 1e90a6a4f1f650650b5bb192b8a5c32542167045",
+      "inspect_archive.py": "100644 317a7b839f32b7368ae6c187cdb2d636ea5b8b01",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
       "intervals.py": "100644 6183f623105d00b30b024d009caa512c1d756952",
       "issue.py": "100644 2efe7f266859a7736c9acc1ce0967da102891d7c",
@@ -68,7 +68,7 @@
       "plume_audit.py": "100644 6d536784d7a58aa383c24d754c4e90d2120f5c74",
       "plume_flow.py": "100644 0e076980fd8af26016941895e5617ab2bdaadd8b",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
-      "proof.py": "100644 0e30aa97ade3b5535563e79b98493ae4a41109cc",
+      "proof.py": "100644 270a964e439f3adf33eda59fa48f2a025888194b",
       "quantities.py": "100644 b05b0ea9c8439a098703c436a7a9a9feed5de7c0",
       "queue_evidence.py": "100644 21a4d3bc1ce99e49122642023ddf71c9dfc0d07c",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
@@ -81,7 +81,7 @@
       "retention.py": "100644 b6137a6b63c5a4098c5c4360d1a5b10f6e093f91",
       "retention_flow.py": "100644 e0569146bd3ff69054e885adcc6cc441b28fffc7",
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
-      "roof.py": "100644 21eef4f451ff2a89375259fc3e32e97078773062",
+      "roof.py": "100644 4bee2c39bf66cffd93f3cd1c5c6d9db9ee8aa98d",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
       "seismic.py": "100644 078b772aedacd51b76cdb68a2d0423d5ac7e3d5f",
       "serve.py": "100644 41978d80b44690dd828c028b26e7431d4c124476",
@@ -97,11 +97,14 @@
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "test_arithmetic.py": "100644 3f9f26bc621720f2c13a336fb7efe1d3bd8246b0",
       "test_handoff.py": "100644 b0d6857523519a459f64fc29cd49393c30a696a1",
+      "test_locator.py": "100644 53b9cca079f07a3e5cc60599dac218682aad51c1",
       "test_multimodal.py": "100644 3ea1cb6a876f0bf01909e30a9d990add3b79bb14",
       "test_outputs.py": "100644 5c2aabc6beb89d1db7f1da79afcba80edee4f156",
       "test_overflow.py": "100644 399b4521fd4c4854408978dc707efbf5955860cf",
       "test_packages.py": "100644 391aa6fb85048af193c436a45c51405539e974c4",
+      "test_relative.py": "100644 9917d958b098edeafaaf1191317d10b5b08e79da",
       "test_repair.py": "100644 4e74bebd7c71ab3c4f124c9f7160d919cbf7fa6f",
+      "test_series.py": "100644 12a4b84f9c809849333494b91512a63b0413eb52",
       "test_transport.py": "100644 cf925a7a49aca88b4461ba0d8b92716a9801fab4",
       "test_workspace.py": "100644 8becb60626c4810d9ef63cfeac7f09c63418c8a4",
       "thinking_patch.py": "100644 32ed33970c9f5894dc4b3734994555b00dac11b0",
@@ -113,9 +116,9 @@
       "verify_program.py": "100644 78203fb679123bc3afb24eb5aca0981eb94a2fbe",
       "wash_export.py": "100644 39ab651b967495f339febf2df73f9b1b0a7f47e3",
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
-      "workbook.py": "100644 87e39783d96b1982d3be730bec7ada7bdee0b47f"
+      "workbook.py": "100644 4fe6ebf87a3dc07d6414793a7e36f156a1155c71"
     },
-    "commit": "e52e1a46073a920fe102927a777614c4b0cc2f9b",
+    "commit": "edff170f09200b2f6eb5c27bd7f672d298a3614d",
     "dirty": false
   },
   "tasks": {
@@ -457,15 +460,15 @@
     },
     "roof-deck-design": {
       "run": "roof-deck-design",
-      "trial": "roof-deck-design__hK5dyp2",
+      "trial": "roof-deck-design__TVHpq8d",
       "ended": "ok",
-      "reward": 0.311905,
-      "tree": "7c2ff7bb2483121e54a7aec9eee0d495e3154b21acd03b5fee7ce7ff935313f6",
+      "reward": 0.328571,
+      "tree": "53b0523f75f16b40919c341eb24d1b5d6dfe5cd678a301f421c5b519a94d8418",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "33c7da880d99c93aa9d7bf24c73109f4645d1b0d"
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "5377d3b5f813f0488f42443cfeb8fa4597f22073"
       },
-      "final_message": "592a071beba47b386a752560f4d4508cd91dfb49",
+      "final_message": "af0b9b2f6cd52d77d4058d5f44d3899f44d04077",
       "deleted": [],
       "skipped": []
     }

@@ -7,7 +7,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 import ifcopenshell, openpyxl, ezdxf, pymupdf
 
-def panel_model(mask,step,bay,frames,axial,loads,stiffness):
+def panel_model(mask,step,bay,frames,axial,loads,stiffness,band=None):
     # Coordinate grid in feet, displacements in inches, forces in kips.
     nx,ny=mask.shape
     stride=int(round(bay/step));assert not ny%stride
@@ -38,8 +38,10 @@ def panel_model(mask,step,bay,frames,axial,loads,stiffness):
             ids=[node(i+x,j+y,a) for x,y in [(0,0),(1,0),(1,1),(0,1)] for a in (0,1)]
             u=1/(24*bay);v=1/(24*step)
             B=np.array([-u,-v,-u,v,u,v,u,-v])
-            term(ids,B,stiffness*step*bay*144)
-            panels.append((ids,B))
+            inner=band is not None and j==0 and band[0]<=i*step<band[1]
+            modulus=band[2] if inner else stiffness
+            term(ids,B,modulus*step*bay*144)
+            panels.append((ids,B,modulus,inner))
     for a,w,lo,hi,k in frames:
         for x in (lo,hi):
             i,j=(w,x) if a else (x,w)
@@ -52,28 +54,38 @@ def panel_model(mask,step,bay,frames,axial,loads,stiffness):
     def weights(q,n):return np.where((q==0)|(q==n),.5,1.)
     result=[];ratios=[];loss=0;diagnostics={}
     for scenario,a,force,wind,ecc,amp in loads:
-        q,m=(X,nx) if a else (Y,ny)
+        # r runs along the applied force. q is perpendicular to it.
         r,n=(Y,ny) if a else (X,nx)
-        line=weights(q,m) if wind else ((q==0)|(q==m)).astype(float)
-        dist=weights(r,n)*line
+        q,m=(X,nx) if a else (Y,ny)
+        line=((r==0)|(r==n)).astype(float) if wind else weights(r,n)
+        dist=weights(q,m)*line
         dist/=dist.sum()
-        offset=r/n-.5
+        offset=q/m-.5
         values=[];relative=[];residual=[]
         for e in ([-ecc,ecc] if not wind else [0,-ecc,ecc]):
             F=np.zeros(nd)
             applied=force*(.75 if wind and e else 1)
             F[a::2]=(applied*dist*(1+e*offset/(dist*offset**2).sum())).ravel()
+            pressure=F[a::2].reshape(shape)
+            assert np.isclose(pressure.sum(),applied)
+            assert np.isclose((pressure*offset).sum(),applied*e)
+            if wind:assert not pressure[(r>0)&(r<n)].any()
             D=solve(F)
             assert np.max(np.abs(K@D-F))<1e-5
             loss=max(loss,abs(D[a::2].sum()*1e-7/applied))
-            shear=max(abs(B@D[ids])*stiffness*12000 for ids,B in panels)
-            drift=max(abs(D[a::2]))
+            zones=[0.,0.]
+            for ids,B,modulus,inner in panels:
+                zones[inner]=max(zones[inner],abs(B@D[ids])*modulus*12000)
+            shear=max(zones)
+            movement=max(abs(D[a::2]))
             avg=np.mean([abs(D[h]) for h,k in springs if h%2==a])
             # Separate panel distortion from translation and rotation of the supporting lines.
             u=D[a::2]
-            y=r.ravel()/n
+            y=q.ravel()/m
             left,right=(np.mean(u[y==i]) for i in (0,1))
             relative.append(float(max(abs(u-left-(right-left)*y))))
+            drift=relative[-1]
+            assert drift<=2*movement+1e-8
             ratios.append(relative[-1]/avg)
             reaction=sum(k*D[h] for h,k in springs if h%2==a)
             residual.append(float(abs(reaction+u.sum()*1e-7-applied)/applied))
@@ -81,9 +93,9 @@ def panel_model(mask,step,bay,frames,axial,loads,stiffness):
 
             chord=max(abs(D[h]-D[l])*k for axis,(h,l),k,near in bars if axis!=a)
             drag=max(abs(D[h]-D[l])*k for axis,(h,l),k,near in bars if axis==a and near)
-            values.append([shear,drift,chord,drag*amp])
-        diagnostics[scenario]=(max(relative),max(residual))
-        result.append([scenario,'XY'[a],*map(float,np.max(values,axis=0))])
+            values.append([shear,drift,chord,drag*amp,*zones])
+        diagnostics[scenario]=(max(relative),max(residual),*np.max(values,axis=0)[4:])
+        result.append([scenario,'XY'[a],*map(float,np.max(values,axis=0)[:4])])
     return result,float(max(ratios)),float(loss),diagnostics
 
 def geometry(root,step):
@@ -226,6 +238,35 @@ def roof(root,dest,priority,brief_path):
         penalty=max(0,demands[key]-1,loss/.02-1)
         rows.append(((penalty,cost if priority=='COST' else demands[key],cost),g,n,ns,lateral,ratio,loss,key,gravity,resistance,up,U,limits,G,diagnostics))
     quality,g,n,ns,lateral,ratio,loss,key,gravity,resistance,up,U,limits,G,diagnostics=min(rows,key=lambda r:r[0])
+    # Screen a symmetric, one-girder-bay strip on the stiffer X frame line.
+    # Both patterns share deck gauge and support fasteners. No panel straddles a transition.
+    strip=None
+    inset=round(W/(4*step))*step
+    first_box=next((r for r in rects if r[:3]==[0,0,W] and r[3]>bay),None)
+    extra=sum(r[2]*(3 if 'Rectangle' in r[0] else 1) for r in prices['Indirects'].values if str(r[0]).startswith(('Rectangle','Zone','Pattern')) and isinstance(r[2],(float,int)))
+    if first_box and inset>width and W>2*inset and len(rects)+3<=num(e,r"not more than (?=[0-9]+ rectangles)"):
+        choices=[o for o in options if o[0]<=1 and o[2]==g and o[3]==n]
+        for _,base_cost,_,_,outer,S1,G1,*_ in choices:
+            for _,_,_,_,inner,S2,G2,*_ in choices:
+                if inner>=outer:continue
+                plan,rat,regloss,diag=panel_model(mask,step,bay,frames,axial,loads,G1,(inset,W-inset,G2))
+                controlling={}
+                for case,axis,_,d,c,f in plan:
+                    controlling[case]=max(diag[case][2]/(phi*S1),diag[case][3]/(phi*S2),d/limits[1],c/limits[2],f/limits[3])
+                peak=max(controlling.values())
+                estimate=base_cost+extra+(W-2*inset)*bay*(inner-outer)*price('SCREW-10')/(step*3)
+                rank=(max(0,peak-.95,regloss/.02-1),estimate if priority=='COST' else peak,estimate)
+                if rank>=quality:continue
+                quality=rank
+                G,ns,limits[0]=G1,outer,phi*S1
+                lateral,ratio,loss,diagnostics=plan,rat,regloss,diag
+                strip=(inner,G2,phi*S2)
+                key=max(controlling,key=controlling.get)
+    if strip:
+        rects.remove(first_box)
+        rects.extend([[0,bay,W,first_box[3]],[0,0,inset,bay],[W-inset,0,W,bay]])
+    inner_area=(W-2*inset)*bay if strip else 0
+    assert abs(sum((c-a)*(d-b) for a,b,c,d in rects)+inner_area-area)<1e-5
     # Compare the tabulated baseline with the catalogue's underlying formula.
     t0=num(cat,'t_20 =')
     factor=shapes[g][0]/t0
@@ -236,7 +277,7 @@ def roof(root,dest,priority,brief_path):
     # in the structural envelope, including any unresolved exceedance.
     envelope=key
     zone_checks={**{f'S{i+1:02}':v/resistance for i,v in enumerate(gravity)},'S09':up/U}
-    zone_checks.update({r[0]:r[2]/limits[0] for r in lateral})
+    zone_checks.update({r[0]:diagnostics[r[0]][2]/limits[0] for r in lateral})
     key=max(zone_checks,key=zone_checks.get)
     snowstudy=pdf('*Snow_Case_Study*.pdf')
     risk=re.search(r'ground snow load reported in section [0-9]+ is determined on a Risk Category ([IV]+) basis',snowstudy)[1]
@@ -262,9 +303,38 @@ def roof(root,dest,priority,brief_path):
     for i,label in enumerate([zone,f'{g} GA   36/{n}',f'SCREW-10 x {ns}']):
         space.add_text(label,height=1.3,dxfattribs={'layer':'S-DECK-TEXT'}).set_placement((a+1,(b+d)/2+2-2*i))
     for row in lateral:wb['Diaphragm'].append(row+[classification])
-    wb['CalcSummary'].append([zone,key,max(r[2] for r in lateral),limits[0],max(gravity),resistance,up,U])
+    wb['CalcSummary'].append([zone,key,max(diagnostics[r[0]][2] for r in lateral),limits[0],max(gravity),resistance,up,U])
+    extra_note=''
+    if strip:
+        inner,G2,S2=strip
+        box=[inset,0,W-inset,bay]
+        wb['Zones'].append(['Z02',*box,g,f'36/{n}','SCREW-10',inner])
+        poly(box,'S-DECK-ZONE')
+        for i,label in enumerate(['Z02',f'{g} GA   36/{n}',f'SCREW-10 x {inner}']):
+            space.add_text(label,height=1.3,dxfattribs={'layer':'S-DECK-TEXT'}).set_placement((inset+1,bay/2+2-2*i))
+        edge=num(e,'perimeter zone 2 -[0-9.]+ -[0-9.]+ -')-.9*(roofing+wt)
+        inner_checks={'S01':gravity[0]/resistance,'S09':edge/U}
+        for k,match in [('S02',('MEP',)),('S03',('PARAPET',)),('S04',('RTU','SCR'))]:
+            surcharge=0
+            for (name,face),(peak,start,end) in drifts.items():
+                if not name.startswith(match):continue
+                x,y,r,t,h=eq.get(name,(0,0,W,H,parapet))
+                if face in 'WE':
+                    if y>=bay or t<=0:continue
+                    low,high=inset,W-inset
+                else:
+                    if x>=W-inset or r<=inset:continue
+                    low,high=0,bay
+                if max(low,min(start,end))>=min(high,max(start,end)):continue
+                surcharge=max(surcharge,peak*(1-max(0,low-start,start-high)/abs(end-start)))
+            inner_checks[k]=(wt+collateral+pf+surcharge)/resistance
+        inner_gravity=max(inner_checks[k] for k in ['S01','S02','S03','S04'])*resistance
+        inner_checks.update({r[0]:diagnostics[r[0]][3]/S2 for r in lateral})
+        governing=max(inner_checks,key=inner_checks.get)
+        wb['CalcSummary'].append(['Z02',governing,max(diagnostics[r[0]][3] for r in lateral),S2,inner_gravity,resistance,edge,U])
+        extra_note=f' Z02 covers {inner_area:g} sf of the total with {inner} sidelaps per span at {G2:g} kip/in, governed by {governing}. It softens the middle of the first bay to reduce peak drag while keeping corner fastening. Both patterns align with full panels.'
     count=area/(step*3)
-    for item,value,unit in [(f'deck area {g} gage',area,'sf'),('support fasteners',n*count,'ea'),('sidelap connectors',ns*count,'ea')]:
+    for item,value,unit in [(f'deck area {g} gage',area,'sf'),('support fasteners',n*count,'ea'),('sidelap connectors',ns*count+(strip[0]-ns)*inner_area/(step*3) if strip else ns*count,'ea')]:
         wb['BOM'].append([item,value,unit])
     spec=one('*Structural_Design_Criteria_Roof*.pdf').name.split('_')[0]
     analysis=one('*Lateral_Analysis_Report*.pdf').name.split('_')[0]
@@ -350,26 +420,26 @@ def roof(root,dest,priority,brief_path):
 
 Ground snow load pg from the Risk Category {risk} site case study is {pg:g} psf before importance. Apply {imp:g} once to obtain {pf:.3f} psf balanced, density {gamma:.3f} pcf. Windward and sheltered triangular drifts are enveloped over four directions including truncated shapes. The one-zone design uses the largest local peak, conservatively extending that value everywhere. The roof equipment bears on separate framing. Service snow deflection is {delta:.3f} in against {step*12/240:.3f} in for a continuous panel. Verify short runs and bearing locally. Net corner uplift excludes suspended services.
 
-Including {snowShare:.0%} balanced snow with {dead:g} psf dead gives {w:.3f} psf over the footprint. SDS {sds:g}, Ie {ie:g} and R {R:g} give bounded Fpx {fpx:.3f} kip. {analysis} supplies axial stiffness and point springs. Wind enters at opposite walls, inertia by tributary area. Both signs of eccentricity are checked. Cells intersecting openings are excluded from quantities and interrupted shear panels are omitted. Axial framing continues in this approximation. Additional opening reinforcement requires separate review. Uniform strips have series stiffness {G:g} kip/in. The largest support-relative deflection to mean support movement ratio is {ratio:.3f}, giving {classification}. Regularization carries a net fraction {loss:.3g} of applied force.
+Including {snowShare:.0%} balanced snow with {dead:g} psf dead gives {w:.3f} psf over the footprint. SDS {sds:g}, Ie {ie:g} and R {R:g} give bounded Fpx {fpx:.3f} kip. {analysis} supplies axial stiffness and point springs. Wind enters at opposite walls, inertia by tributary area. Both signs of eccentricity are checked. Cells intersecting openings are excluded from quantities and interrupted shear panels are omitted. Axial framing continues in this approximation. Additional opening reinforcement requires separate review. Z01 strips have series stiffness {G:g} kip/in. The largest support-relative deflection to mean support movement ratio is {ratio:.3f}, giving {classification}. Regularization carries a net fraction {loss:.3g} of applied force.
 
-The stock screen rejects deliveries over {lead:g} weeks. A single {g} gage zone with 36/{n} and {ns} screws per span avoids pattern transitions at boundaries and openings. {area:g} sf in {len(rects)} rectangles. Installed estimate USD {quality[-1]:,.2f} includes indirects. Rank uniform candidates by peak exceedance before {priority.lower()}. Deck zone governed by {key} ({zone_checks[key]:.3f}). Overall structural envelope {envelope}. Hold for review. Maximum ratios in this approximation are shown below. Any value above unity is unresolved. No release for construction.
+The stock screen rejects deliveries over {lead:g} weeks. Z01 uses {g} gage with 36/{n} and {ns} screws per span.{extra_note} {area:g} sf in {len(rects)+int(bool(strip))} rectangles. Installed estimate USD {quality[-1]:,.2f} includes indirects. For split patterns target 5% lateral reserve for discretization uncertainty. Rank candidates by peak exceedance before {priority.lower()}. Z01 governed by {key} ({zone_checks[key]:.3f}). Overall structural envelope {envelope}. Hold for review. Maximum ratios in this approximation are shown below. Any value above unity is unresolved. No release for construction.
 """
     end_demand=.4*step*max(gravity)
     note+=f"""
 End reaction under the peak uniform load on three equal continuous spans is 0.4 w L = {end_demand:.2f} lb/ft against {capacity:g} lb/ft. Nominal pull-over {cap[g]:g} lb per support screw. The deck zone uses gravity, shear and uplift. Check collectors against splice capacities separately.
-The workbook conservatively includes full frame movement. For classification subtract linear interpolation between the mean displacements of the two opposite support lines. Values below include the maximum relative deflection across both eccentricity signs and fractional force imbalance including the weak springs.
+For diaphragm deformation and classification subtract the linear interpolation between mean displacements of opposite support lines across the span. This removes translation and rigid rotation. Wind loads enter at the two normal walls and seismic loads use tributary area. Signed eccentricities are transverse to the load. Check both the resultant and its moment before solving. Values below include the maximum relative deflection across both eccentricity signs and fractional force imbalance including the weak springs.
 """
     for case,axis,*values in lateral:
         note+=f'\n{case} relative {diagnostics[case][0]:.4f} in, imbalance {diagnostics[case][1]:.2e}.'
-        note+=f'\n- {case} {axis} shear, displacement, chord and collector ratios '+', '.join(f'{a/b:.3f}' for a,b in zip(values,limits))
+        note+=f'\n- {case} {axis} shear, displacement, chord and collector ratios '+', '.join(f'{u:.3f}' for u in [max(diagnostics[case][2]/limits[0],diagnostics[case][3]/strip[2] if strip else 0),*[a/b for a,b in zip(values[1:],limits[1:])]])
     with tempfile.TemporaryDirectory() as folder:
         tmp=Path(folder)
         wb.save(tmp/'deck_design.xlsx');reg.save(tmp/'constraint_register.xlsx')
         drawing.saveas(tmp/'roof_deck_plan.dxf')
-        assert len(ezdxf.readfile(tmp/'roof_deck_plan.dxf').modelspace().query('LWPOLYLINE[layer=="S-DECK-ZONE"]'))==len(rects)
+        assert len(ezdxf.readfile(tmp/'roof_deck_plan.dxf').modelspace().query('LWPOLYLINE[layer=="S-DECK-ZONE"]'))==len(rects)+int(bool(strip))
         for p in tmp.glob('*.xlsx'):
             assert all(s.max_row>1 for s in openpyxl.load_workbook(p))
         items={p.name:p.read_bytes() for p in tmp.iterdir()}
         items['design_basis.md']=note
         write_package(dest,items,{'deck_design.xlsx','constraint_register.xlsx','roof_deck_plan.dxf','design_basis.md'})
-    print(json.dumps(dict(files=sorted(items),area=area,rectangles=len(rects),cases=len(lateral),governing=key,peak_excess=quality[0],cost=quality[-1])))
+    print(json.dumps(dict(files=sorted(items),area=area,rectangles=len(rects)+int(bool(strip)),cases=len(lateral),governing=key,peak_excess=quality[0],cost=quality[-1])))
