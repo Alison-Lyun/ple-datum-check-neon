@@ -40,6 +40,120 @@ def table_issues(sheet):
                 expected=op(terms)
                 yield out,columns[0]+row.get('r',''),actual,expected,math.isclose(actual,expected,abs_tol=.05,rel_tol=.005)
 
+import itertools
+
+def relation_alerts(rows,triples=True):
+    """Check ratios and repeated sums/products on literal cells, ignoring labels."""
+    columns={}
+    for r,values in itertools.islice(rows,800):
+        for c,v in itertools.islice(values.items(),32):
+            if math.isfinite(v) and 1e-9<abs(v)<1e12:
+                columns.setdefault(c,{})[r]=v
+    cols=[k for k,d in columns.items() if len(d)>=12 and len(set(d.values()))>=5][:20]
+    def inspect(x,y,z,op):
+        a,b=columns[x],columns[y]
+        c=columns[z] if z else None
+        count=0
+        # At most one exceptional row. The median of three is robust to it.
+        ratio=1.
+        common=[]
+        for i,v in a.items():
+            if i not in b or (c is not None and i not in c):continue
+            if op=='+':estimate=v+b[i]
+            elif op=='*':estimate=v*b[i]
+            else:estimate=v
+            actual=c[i] if c is not None else b[i]
+            if abs(estimate)<1e-10:continue
+            pair=(i,actual,estimate)
+            common.append(pair)
+            if len(common)==3:
+                if op!='+':ratio=sorted(t/u for _,t,u in common)[1]
+                if abs(ratio)<1e-9 or abs(ratio)>1e9:return
+                if sum(not math.isclose(t,u*ratio,rel_tol=.0005,abs_tol=.00001) for _,t,u in common)>1:return
+            elif len(common)>=4:
+                if not math.isclose(actual,estimate*ratio,rel_tol=.0005,abs_tol=.00001):
+                    count+=1
+                    if count>1:return
+        if len(common)<12:return
+        bad=[(i,v,w*ratio) for i,v,w in common if not math.isclose(v,w*ratio,rel_tol=.0005,abs_tol=.00001)]
+        if len(bad)!=1:return
+        i,v,w=bad[0]
+        if not (.09<=v/w<=.11 or 9<=v/w<=11):return
+        for d in (a,b,c):
+            if d is not None and len({d[j] for j,_,_ in common if j!=i})<5:return
+        return (i,x,op,y,z,round(ratio,9),len(common))
+    for x,y in itertools.combinations(cols,2):
+        hit=inspect(x,y,None,'~')
+        if hit:yield hit
+        if not triples:continue
+        for z in cols:
+            if z in (x,y):continue
+            for op in ('+','*'):
+                hit=inspect(x,y,z,op)
+                if hit:yield hit
+
+def literal_rows(tree,labels=None):
+    for row in itertools.islice(tree.iterfind('{*}sheetData/{*}row'),1,801):
+        r=row.get('r','')
+        if not re.fullmatch('[0-9]{1,7}',r):continue
+        found={}
+        for cell in itertools.islice(row.iterfind('{*}c'),64):
+            ref=cell.get('r','')
+            if cell.find('{*}f') is not None:continue
+            if cell.get('t','n')!='n':
+                if labels is not None and cell.get('t') in ('s','inlineStr'):
+                    label=''.join(cell.itertext())[:80]
+                    if label:labels.setdefault(ref.rstrip('0123456789'),{})[int(r)]=label
+                continue
+            if not re.fullmatch('[A-Z]{1,3}'+r,ref):continue
+            try:found[ref[:-len(r)]]=float(cell.findtext('{*}v'))
+            except (TypeError,ValueError):pass
+        yield int(r),found
+
+def csv_rows(rows,labels=None):
+    for i,row in enumerate(itertools.islice(rows,800),2):
+        d={}
+        for j,field in enumerate(row[:32],1):
+            try:d[j]=float(field)
+            except (ValueError,TypeError):
+                if labels is not None and field:labels.setdefault(j,{})[i]=field[:80]
+        yield i,d
+def scale_alerts(rows):
+    """Single decimal-scale break in an otherwise compact numeric series."""
+    vals={}
+    for i,row in rows:
+        for k,x in row.items():
+            if math.isfinite(x):vals.setdefault(k,[]).append((abs(x),i))
+    for k,samples in vals.items():
+        if len(samples)<12:continue
+        samples.sort()
+        for seq,mult in [(samples,10),(samples[::-1],.1)]:
+            x,i=seq[-1]
+            lo,hi=sorted((seq[0][0],seq[-2][0]))
+            if lo<=0 or hi>2.5*lo or not lo*.98<=x/mult<=hi*1.02:continue
+            # Duplicates with a single absolute value may be case labels.
+            if len({v for v,_ in seq[:-1]})<4:continue
+            yield i,k,mult,len(seq)
+
+def review_series(rows,labels):
+    # One-off material categories can legitimately have very different rates.
+    from collections import Counter
+    rare=set()
+    for column in labels.values():
+        counts=Counter(column.values())
+        if 2<=len(counts)<=len(column)//3:
+            rare.update(i for i,v in column.items() if counts[v]==1)
+    for i,x,op,y,z,scale,n in relation_alerts(iter(rows)):
+        if i not in rare:yield i,(x,y,z) if z else (x,y),'row relation',n
+    for i,k,_,n in scale_alerts(rows):
+        if i not in rare:yield i,(k,),'scale',n
+
+def advise_series(name,rows,labels):
+    # Heuristics never invalidate the package or request an automatic edit.
+    for i,cols,kind,n in itertools.islice(review_series(rows,labels),2):
+        safe=re.sub('[^a-zA-Z0-9./_-]','_',name)[-75:]
+        print('Review numeric series',safe,'row',i,'columns',','.join(map(str,cols)),kind,'among',n)
+
 def check_part(name,body):
     """Read structural markers, never evaluate expressions or follow linked resources."""
     import ast, posixpath, re
@@ -63,6 +177,8 @@ def check_part(name,body):
                 tree=xml.fromstring(data)
                 tags[part.filename]=tree.tag.split('}')[-1]
                 if ext=='.xlsx' and tags[part.filename]=='worksheet':
+                    labels={}
+                    advise_series(name+'/'+part.filename,list(literal_rows(tree,labels)),labels)
                     mismatches=[(key,cell) for key,cell,_,_,ok in table_issues(tree) if not ok]
                     if mismatches:
                         # Some reviews intentionally record conflicting values. Warn, never auto-correct.
@@ -96,7 +212,10 @@ def check_part(name,body):
     elif ext=='.csv':
         rows=csv.reader(io.StringIO(body.decode('utf-8-sig')),strict=True)
         first=next(rows,[])
-        if not first or any(row and len(row)!=len(first) for row in rows):raise ValueError('inconsistent CSV columns')
+        sample=list(itertools.islice(rows,800))
+        if not first or any(row and len(row)!=len(first) for row in itertools.chain(sample,rows)):raise ValueError('inconsistent CSV columns')
+        labels={}
+        advise_series(name,list(csv_rows(sample,labels)),labels)
     elif ext in ('.md','.txt') and not body.strip():raise ValueError('blank text')
 
 def omitted(names,spec):

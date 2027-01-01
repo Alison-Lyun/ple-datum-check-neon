@@ -20,6 +20,14 @@ async def before(s,paths):
         if len(types)==1:ext=types.pop()
     return p,stamp,ext
 
+def series_note(result):
+    """A statistical discrepancy cannot justify an automatic rewrite."""
+    lines=(result.get('output') or '').splitlines()
+    for line in lines:
+        if re.fullmatch(r'Review numeric series [a-zA-Z0-9./_-]{1,75} row [0-9]{1,7} columns [A-Z0-9,]{1,16} (?:scale|row relation) among [0-9]{1,4}',line):
+            return ' '+line+'. Possible exception. Confirm units and specifications from source records before changing any value.'
+    return ''
+
 async def verify(s,p,prior):
     if prior and prior[0]==p:
         seconds=min(300,max(1,int(s.time_left() or 0)-100))
