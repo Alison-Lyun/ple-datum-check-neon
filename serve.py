@@ -31,6 +31,7 @@ import tempfile
 from typing import Any
 
 import taskbridge
+import drawing_view
 from harness import dispatch
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -305,9 +306,11 @@ async def run_once(session: taskbridge.Session, prompt: str, seconds: int) -> tu
     (home / "cache").mkdir()
     (home / "cache" / "terminal-output").touch()
     query = home / "task.md"
+    if drawing_view.enabled() and any(x in session.instruction.lower() for x in ('drawing','sheet','diagram','floor plan','pdf','png','jpeg')):
+      prompt+='\nFor visual details missing from text, use read_drawing through tool_search. Locate the page and region first. A whole page can lose decimals. Check units and labels independently.'
     query.write_text(prompt)
     provider, model, model_env = model_provider()
-    async with taskbridge.Relay(session) as relay:
+    async with drawing_view.DrawingRelay(session) as relay:
       # written as JSON, which is valid YAML, so serve.py does not need PyYAML
       (home / "config.yaml").write_text(
           json.dumps(hermes_config(session, relay, model), indent=2)
@@ -326,6 +329,7 @@ async def run_once(session: taskbridge.Session, prompt: str, seconds: int) -> tu
           TERMINAL_ENV="task",
           TERMINAL_CWD=session.workdir,
           TASK_WORKDIR=session.workdir,
+          DATUM_VIEW_AVAILABLE="1" if drawing_view.enabled() else "0",
           TASKBRIDGE_DIR=str(HERE),
           NO_COLOR="1",
           TERM="dumb",

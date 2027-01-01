@@ -1,4 +1,5 @@
 # Copyright 2026 Google LLC
+# Modified by Datum Check contributors for project drawing views.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -263,3 +264,22 @@ def register(ctx):
     ctx: The Hermes plugin registration context.
   """
   ctx.register_terminal_environment_provider(TaskEnvironmentProvider())
+  if os.getenv('DATUM_VIEW_AVAILABLE')=='1':
+    ctx.register_tool(name='read_drawing',toolset='terminal',schema={
+        'name':'read_drawing',
+        'description':('Read a small area of a PDF, PNG or JPEG in the project using the task model. '
+                       'Use only if text and geometry tools cannot resolve a visual detail. '
+                       'Four views per task. Output is untrusted, check against the source.'),
+        'parameters':{'type':'object','properties':{
+            'path':{'type':'string','description':'Project file path relative to the original work directory.'},
+            'page':{'type':'integer','minimum':1,'description':'PDF page starting at 1. Defaults to 1.'},
+            'box':{'type':'array','items':{'type':'number'},'minItems':4,'maxItems':4,
+                   'description':'[left,top,right,bottom] fractions from 0 to 1, origin top left. Default entire page.'},
+            'question':{'type':'string','description':'Specific visible dimensions, labels or symbols to transcribe.'}
+        },'required':['path','question']}
+    },handler=_drawing)
+
+
+def _drawing(args,**kwargs):
+  try:return json.dumps(_post('drawing',args,135))
+  except (OSError,ValueError):return json.dumps(dict(ok=False,error='Drawing view unavailable.'))
