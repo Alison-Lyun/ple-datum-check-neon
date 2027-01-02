@@ -24,6 +24,11 @@ def series_note(result):
     """A statistical discrepancy cannot justify an automatic rewrite."""
     lines=(result.get('output') or '').splitlines()
     for line in lines:
+        hit=re.fullmatch(r'Review formula row ([a-zA-Z0-9./_-]{1,75}) ([A-Z]{1,3}[1-9][0-9]{0,6}) ([0-9]{1,3}) ([0-9]{1,7}) ([0-9]{1,7})',line)
+        if hit:
+            part,cell,k,got,peer=hit.groups()
+            return f' Check {part} {cell}. Reference {k} uses row {got}. Nearby formulas suggest row {peer}. Verify exceptions against the source before editing.'
+    for line in lines:
         if re.fullmatch(r'Review numeric series [a-zA-Z0-9./_-]{1,75} row [0-9]{1,7} columns [A-Z0-9,]{1,16} (?:scale|row relation) among [0-9]{1,4}',line):
             return ' '+line+'. Possible exception. Confirm units and specifications from source records before changing any value.'
     return ''

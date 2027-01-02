@@ -171,6 +171,59 @@ def warn_totals(name,issues):
         hits+=1
         if hits==3:break
 
+def reference_outliers(sheet,edges=True):
+    """Compare simple arithmetic with four peers. Never evaluate or rewrite formulas."""
+    address=re.compile(r'([A-Z]{1,3})([1-9][0-9]{0,6})')
+    token=re.compile(r"(?:[A-Z_][A-Z_0-9.]*!)?[$]?[A-Z]{1,3}[$]?([1-9][0-9]{0,6})(?![A-Z0-9_(])|SUM[(]|[0-9]+(?:[.][0-9]+)?|[():,+*/%-]")
+    grid={}
+    for c in sheet.iterfind('.//{*}c'):
+        f=c.find('{*}f')
+        if f is None or f.attrib or not f.text or len(f.text)>256:continue
+        pos=address.fullmatch(c.get('r',''))
+        if not pos:continue
+        coord=pos[1],int(pos[2])
+        if len(grid)>=12000 or coord in grid:return
+        # Exclude strings, external references, named ranges and complex formulas.
+        text=f.text.upper()
+        i=0
+        shape=[]
+        refs=[]
+        while i<len(text):
+            t=token.match(text,i)
+            if not t:break
+            i=t.end()
+            if t[1]:
+                shape.append(t[0][:-len(t[1])]+'#')
+                refs.append(int(t[1]))
+            else:shape.append(t[0])
+        if i==len(text) and refs:grid[coord]=(tuple(shape),refs)
+    for (col,r),(shape,refs) in grid.items():
+        offsets=(-2,-1,1,2)
+        def peers_at(steps):
+            return [grid.get((col,r+i)) for i in steps]
+        peers=peers_at(offsets)
+        if any(p is None for p in peers) and edges:
+            # Require six contiguous peers near a boundary. Do not jump a
+            # subtotal, a change in formula structure, or a blank row.
+            left=next((n for n in range(6) if (col,r-n-1) not in grid),6)
+            offsets=(*range(-left,0),*range(1,7-left))
+            peers=peers_at(offsets)
+        if any(not p or p[0]!=shape for p in peers):continue
+        errors=[]
+        for j,values in enumerate(zip(*(p[1] for p in peers))):
+            if len(set(values))==1:expected=values[0]
+            elif len({v-d for v,d in zip(values,offsets)})==1:expected=values[0]-offsets[0]
+            else:break
+            if expected<1:break
+            if refs[j]!=expected:errors.append((j+1,refs[j],expected))
+        else:
+            if len(errors)==1:yield col+str(r),*errors[0]
+
+def advise_links(name,sheet):
+    safe=re.sub('[^a-zA-Z0-9./_-]','_',name)[-75:]
+    for cell,k,actual,expected in itertools.islice(reference_outliers(sheet),3):
+        print('Review formula row',safe,cell,k,actual,expected)
+
 def formula_candidate(sheet,cell,titles):
     """Infer a review hint only for two matching adjacent quantity × rate formulas."""
     loc=re.fullmatch(r'([A-Z]{1,3})([1-9][0-9]{0,6})',cell.get('r',''))
@@ -250,6 +303,7 @@ def check_part(name,body):
                 tags[part.filename]=tree.tag.split('}')[-1]
                 if ext=='.xlsx' and tags[part.filename]=='worksheet':
                     check_formulas(tree,part.filename,titles)
+                    advise_links(name+'/'+part.filename,tree)
                     labels={}
                     advise_series(name+'/'+part.filename,list(literal_rows(tree,labels)),labels)
                     warn_totals(name+'/'+part.filename,table_issues(tree,shared))
