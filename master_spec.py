@@ -49,6 +49,23 @@ def master_doc(tree,number,out,policy):
     doc.add_paragraph(squash(fragment(tree.find('DTE'))))
     generator_lighting='LIGHTING' in title and 'generator life-safety branch' in out.opr['5.6']
     base_tank='ENGINE-GENERATOR' in title and 'sub-base tank' in out.opr['5.5']
+    # Apply exclusions only inside a named inventory, never to a general
+    # reference to a related system. Keep material restrictions such as RoHS.
+    inventory=re.search(r'(?i)Not in this project:\s*([^.]+)',squash(out.sow))
+    excluded=inventory[1].lower() if inventory else ''
+    def outside(t):
+        for key,pattern in [('fire pump',r'fire pumps?'),('medium-voltage',r'medium[- ]voltage cable'),
+                 ('relay panels',r'lighting relay panels?'),('ups (owner-furnished',r'(?<!-)(?-i:UPS)|uninterruptible power suppl(?:y|ies)'),
+                 ('hazardous (classified)',r'hazardous (?:\(classified\) )?areas?')]:
+            if key in excluded and re.search(r'(?i)\b(?:'+pattern+r')\b',t):return True
+        return False
+    def trim_inventory(t):
+        if 'fire pump' in excluded:
+            t=re.sub(r'(?i),? except (?:provide )?fire pump (?:motors|controllers) as specified in Section 21 30 00 FIRE PUMPS\.', '.',t)
+            t=re.sub(r'(?i)(?: and in fire pump rooms|, fire pump rooms,)',lambda m:',' if m[0].endswith(',') else '',t)
+        if 'hazardous (classified)' in excluded:
+            t=t.replace(' in non-hazardous areas','')
+        return '' if outside(t) else t
     def omit(t):
         if generator_lighting and re.search(r'(?i)\b(?:mini inverters?|self-powered|emergency drivers?|batter(?:y|ies)|central emergency lighting|emergency lighting units?|emergency ballasts?|ELUs?|unit equipment)\b',t):return True
         if base_tank and re.search(r'(?i)\b(?:day tanks?|auxiliary fuel pump|fuel transfer pumps?|bulk fuel storage|remote fuel tank|paralleling|synchroniz(?:ation|ing|er)|load sharing)\b',t):return True
@@ -59,6 +76,7 @@ def master_doc(tree,number,out,policy):
         ground,=floats(r'(\d+) ohms',out.rule['6.1'])
         years,=floats(r'LED luminaires (\d+)',out.opr['6.2'])
         raw=fragment(node)
+        if not raw:return ""
         if 'STUDIES' in title:
             if raw.startswith('The scope of the studies must begin'):
                 return out.spec['3.5'].split('. ',1)[1]+' '+out.service
@@ -68,7 +86,7 @@ def master_doc(tree,number,out,policy):
         if re.search(r'(?i)^(?:Single rod electrode|Multiple rod electrodes|Ground mat) -',raw):
             return out.rule['6.1'] if raw.startswith('Single') else ''
         if any(squash(fragment(c)) not in out.manual for c in node.iter('SRF')):return ''
-        txt=tailor(raw,policy)
+        txt=trim_inventory(tailor(raw,policy))
         if omit(txt) or re.search(r'(?i)G,\s*;|[\s(]G,\s*$|[ ]{1}(?:kVA|kW|ohms|hours|percent|feet|volts) (?:maximum|minimum) without',txt):return ''
         if re.search(r'(?i)(?:^|\s)(?:prime engine|load sharing|parallel operation|bypass closed transition|class G1|MIL-DTL-16884|JP-5|generator sets in parallel|service entrance rated\.|rigid aluminum conduit|bus tap|residential|medical facility|rating: (?:amperes|volts))',txt):return ''
         if re.search(r'(?i)(?:\b(?:for|of|a|at|within|be|to|the|and|or)\s*[.,]$|:\s*(?:amps|volts|hours|percent|seconds|kW|amperes)\b|(?:at|of|than|for|within|exceed|be|a|to)\s+(?:volts|kVA|kW|hours|amperes|percent|seconds|ohms)\b)',txt):return ''
@@ -99,6 +117,7 @@ def master_doc(tree,number,out,policy):
             if txt.startswith('Include descriptive and technical data for existing'):return 'Provide manufacturer data, nameplate ratings and adjustable features for all proposed protective devices.'
             if txt.startswith('Document and.'):return 'Document and justify assumptions for unavailable protective device, equipment and system data.'
             if 'Load Flow Study' in txt:return ''
+            txt=txt.replace('existing and recommended ratings and settings','as-installed and recommended ratings and settings')
             txt=txt.replace('existing and new','installed').replace('existing equipment','installed equipment').replace('each existing','each installed')
             txt=txt.replace('Use the results of the load flow study to perform','Use verified operating conditions to perform').replace('load flow study and fault current study','fault current study')
         return re.sub(r'(AUTOMATIC TRANSFER SWITCHES)\s*\1',r'\1',out.cross(txt))
@@ -109,6 +128,7 @@ def master_doc(tree,number,out,policy):
                 ttl=resolve(c.find('TTL')) if c.find('TTL') is not None else ''
                 if not ttl or omit(ttl):continue
                 if generator_lighting and ttl=='Self-Diagnostic Circuitry for LED Drivers':continue
+                if outside(ttl):continue
                 if 'STUDIES' in title and ttl.lower()=='load flow study':continue
                 if re.search(r'(?i)\b(?:prime rated sets|capacity, prime|synchronizing panel|automatic paralleling|400 hertz|metal-clad cable|armored cable|liquid-tight flexible nonmetallic conduit|flat conductor cable|nonmetallic sheathed cable|lighting control panelboards|centralized control systems|led emergency drivers|meter base only|restrictions applicable to aluminum conduit)\b',ttl):continue
                 sub=idx+'.'+str(counter+1)
@@ -184,7 +204,7 @@ def master_doc(tree,number,out,policy):
             candidates=[squash(fragment(n)) for n in tree.findall('.//REF/RID')]
             if 'STUDIES' not in title:
                 cited=' '.join(t for rows in parts for level,t in rows if not any(t.startswith(c+' ') for c in candidates))+' '+policy
-            blocks=[(level,text) for level,text in blocks if not (re.search(r'\bUFC\s',text) or any(text.startswith(name+' ') and name not in cited for name in candidates))]
+            blocks=[(level,text) for level,text in blocks if not (re.search(r'\bUFC\s',text) or any(text.startswith(name+' ') and not re.search(r'(?<!\w)'+re.escape(name)+r'(?!\w)',cited) for name in candidates))]
         for level,text in blocks:
             if level:doc.add_heading(text,level)
             else:doc.add_paragraph(text)

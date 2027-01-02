@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-02T14:49:51Z",
+  "created": "2027-01-02T18:08:13Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "5a3ffc3eae0d57dc4acb042297171a0e4d94e3579c7ec7901ab1a08544d8051f",
+    "tree": "a7006b7cb9dea8f620da15b3f6a1d660740e56c8e3b0cf7c21be718b140acbc3",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -56,7 +56,7 @@
       "library_read.py": "100644 5bfe61e34d59911bdbbab4c92dd8beed274ba1ab",
       "light_grid.py": "100644 4e4311925be5c5d6fb6995372b5e18f1f6f89be0",
       "local_commands.py": "100644 ced8a5b062ec85ec70e97056fc850f4e13b24685",
-      "master_spec.py": "100644 989bdd01ad8ac76a2cf372fd1952d388ffee9017",
+      "master_spec.py": "100644 1f966a95055aea687e075cdf3cf5feecc847dc1e",
       "membrane.py": "100644 f2f184cc513e050650814530f5db29328dd27139",
       "metrology.py": "100644 9f9b9160b29b45fe7c84abf5899a86f77c5a30ba",
       "network.py": "100644 89427eabbbadf834577b2176b1fc1e5f34b5fd56",
@@ -129,7 +129,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "f05d626a65ef4e6797f7e68a1ef3e70061f06d98",
+    "commit": "521aa011411888f485602bd9442272dc618cff33",
     "dirty": false
   },
   "tasks": {
@@ -399,20 +399,6 @@
       "deleted": [],
       "skipped": []
     },
-    "division-26-specifications": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "division-26-specifications",
-      "trial": "division-26-specifications__Rh7HkeZ",
-      "ended": "ok",
-      "reward": 0.263791,
-      "tree": "1a6ab6b5b0da0452b575a6ee15e7c5d0b9d5ece09a928379786e6b368db59e6d",
-      "files": {
-        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "0b446587075829a9365380195e809df4fc3b8676"
-      },
-      "final_message": "72aeef4c599b99050a722ac67a1d2a21708a771a",
-      "deleted": [],
-      "skipped": []
-    },
     "mv-conveyance-study": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "mv-conveyance-study",
@@ -470,16 +456,30 @@
       "skipped": []
     },
     "seismic-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "seismic-diaphragm-shear",
       "trial": "seismic-diaphragm-shear__JtMFaAv",
       "ended": "ok",
       "reward": 0.363025,
       "tree": "5a3ffc3eae0d57dc4acb042297171a0e4d94e3579c7ec7901ab1a08544d8051f",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "d54d099a6483b22705c3f7b88555f00761463ba1"
       },
       "final_message": "8ce6a3b04110b1e322eaea666befdfb79717f5ba",
+      "deleted": [],
+      "skipped": []
+    },
+    "division-26-specifications": {
+      "run": "division-26-specifications",
+      "trial": "division-26-specifications__SDc8MRx",
+      "ended": "ok",
+      "reward": 0.271665,
+      "tree": "a7006b7cb9dea8f620da15b3f6a1d660740e56c8e3b0cf7c21be718b140acbc3",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "7b4008f63f5c81e7d5046ca7d1274f908ebf7153"
+      },
+      "final_message": "72aeef4c599b99050a722ac67a1d2a21708a771a",
       "deleted": [],
       "skipped": []
     }
