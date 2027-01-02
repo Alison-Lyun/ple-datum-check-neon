@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T22:53:53Z",
+  "created": "2027-01-02T02:28:02Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "e95dc58f23223fff23bc105faa8464e5cb6874c37521ae4057ea35978e9f79f8",
+    "tree": "4624b99a659d14fba6c7538367d3bc74c6e4077635354ebadc12f793b9286025",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -36,7 +36,7 @@
       "experiment_formula.py": "100644 1981703c5a6f25d6713929d4f3159adb8f680353",
       "facade.py": "100644 2e96ef2972559539ce11c7b59a0fe699f29072eb",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
-      "footing.py": "100644 d4d137036bb489d336902aef8c4c8eca74dcc12a",
+      "footing.py": "100644 ae69bd5eead14a57f99bd598597a35a3aa759a3e",
       "hallbuilder07.py": "100644 657be962b924f07ddcc87e327bbcc41768bdc52e",
       "hallfire07.py": "100644 8bcf27fbece318b924a40c4d0b638981b8763c9a",
       "hallfit07.py": "100644 b0ab43e3873c37ad5fb921024ea373b9c8fe900d",
@@ -128,7 +128,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "f3c3691051cecc4df2c0a2631606df8ac1b280a9",
+    "commit": "509a5f349b87b4ab80cc5b80842501fa128216dc",
     "dirty": false
   },
   "tasks": {
@@ -370,20 +370,6 @@
       "deleted": [],
       "skipped": []
     },
-    "foundation-strategy": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "foundation-strategy",
-      "trial": "foundation-strategy__G3Uf2Zo",
-      "ended": "ok",
-      "reward": 0.375,
-      "tree": "b107a1c0da46c397c0133851a840383a9aa82b0cc29c4b26dffc067f56b0b355",
-      "files": {
-        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "3efdabea4795887af5686cd39463fafc5622f415"
-      },
-      "final_message": "72ef89150266e4bd96b43ea7f40eb370ea11ddaf",
-      "deleted": [],
-      "skipped": []
-    },
     "roof-deck-design": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "roof-deck-design",
@@ -469,16 +455,30 @@
       "skipped": []
     },
     "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "eor-review-corrections",
       "trial": "eor-review-corrections__h5EZwUH",
       "ended": "ok",
       "reward": 0.899476,
       "tree": "e95dc58f23223fff23bc105faa8464e5cb6874c37521ae4057ea35978e9f79f8",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "418f0192649e74415af4f74be957b91c32388083"
       },
       "final_message": "6fb8e45b9818fab709a9f9f2b7f76e94d8629280",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "run": "foundation-strategy",
+      "trial": "foundation-strategy__trmQ84u",
+      "ended": "ok",
+      "reward": 0.834856,
+      "tree": "4624b99a659d14fba6c7538367d3bc74c6e4077635354ebadc12f793b9286025",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "847fd4f0b463b7e2b69c8407bdec0a9a81a1cef1"
+      },
+      "final_message": "72ef89150266e4bd96b43ea7f40eb370ea11ddaf",
       "deleted": [],
       "skipped": []
     }

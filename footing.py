@@ -142,7 +142,7 @@ def foundations(root,dest,policy,brief_path):
     local=one('*AHJ*.pdf').stem
     basis=one('*Basis_of_Design*.docx').stem
     ground='UFC 3-220-01 Change 3'
-    for clause,name,value,unit in [('Table 2-3','Bearing safety factors',sorted({v['fs_bearing'] for v in final.values()}),'ratio'),
+    for clause,name,value,unit in [
         ('2-4.7.1','Net bearing analysis','three methods',''),('2-4.7.1','Total movement',1,'in'),('2-4.7.1','Angular distortion','1/500','ratio'),
         ('2-4.7.1','Column pad width',24,'in'),('2-4.7.1','Continuous footing width','max(18, wall + 8)','in'),
         ('2-4.8.1','Minimum depth',18,'in'),('2-4.8.1','Cost comparison','spread / improved','USD'),('2-4.8.4','Local frost depth',frost,'in'),
@@ -161,7 +161,10 @@ def foundations(root,dest,policy,brief_path):
         cite(proposal,'2',rule,params[key],unit,'improved')
     cite(proposal,'4','Mobilisation per rig',rig,'USD')
     cite(proposal,'4','Pads per rig',capacity,'pads')
-    cite(proposal,'5','One production test per improved pad',test,'USD')
+    cite(proposal,'5','Production modulus verification test',1,'test per improved pad','improved',f'Allow USD {test} per improved pad.')
+    cite('EM 1110-2-2104','5.1','Concrete shear strength without shear reinforcement','Vc only','strength','footings','Use the ACI reference for the shear model. Project load memo governs in place of hydraulic load factors.')
+    cite(one('*BIM*standard*.md').name,'Rev. 2','Foundation geometry and ground improvement plan','all foundations, zero pier fields for shallow units','JSON','campus','Preserve common pad bearing level and whole pier quantities.',kind='SOFT')
+    cite(one('*schedule_TEMPLATE*.xlsx').name,'FOUNDATION SCHEDULE','One row per foundation','all pads','schedule','campus','Retain the template fields and units.',kind='SOFT')
     for key,val in [('Side slope',params['slope']),('Slope threshold ft',params['cut']),('Dewatering days per foot',days),('Working room ft',1)]:
         cite(one('*groundwater*.pdf').stem,'3',key,val)
     cite('EM 1110-2-2000','Table 2-2','Moderate water-soluble sulfate threshold',0.10,'percent',note='Assign S1 from 0.10 through 0.20 percent.')
@@ -172,12 +175,12 @@ def foundations(root,dest,policy,brief_path):
             affected=', '.join(k for k,v in final.items() if cls in v['exposure_classes'])
             cite('UFGS 03 30 00',section,'Durability '+cls+' minimum compressive strength',int(match[2]),'psi',affected,'Take the largest required strength and round up to a priced mix.')
             if match[1]!='N/A':cite('UFGS 03 30 00',section,'Durability '+cls+' maximum w/cm',float(match[1]),'ratio',affected,'Use the most restrictive applicable limit.')
-    for section,name,v in [('2','Occupancy and exposure','per pad'),('3','Restrictive exposure governs','min w/cm, max strength'),('3','Steel yield psi',60000),('3','Reinforcement ratio floor',.0018),('3','Effective depth in','t-4'),('3','Concrete and steel pcf','150, 490'),('4','Grid in',3),('4','Minimum thickness in',12),('4','Shared depth limit ft',stop),('5','Prices','issued budget')]:
+    for section,name,v in [('2','Occupancy and exposure','per pad'),('3','Restrictive exposure governs','min w/cm, max strength'),('3','Steel yield psi',60000),('3','Reinforcement ratio floor',.0018),('3','Effective depth in','t-4'),('3','Concrete and steel pcf','150, 490'),('4','Grid in',3),('4','Minimum thickness in',12),('4','Shared depth limit ft',stop)]:
         cite(basis,section,name,v)
     for k,v in rfi.items():
         if re.search(r'(?i)settlement|layered|isolated|bearing capacity|foundation support|preliminary',v):
             cite(one('*RFI*log*.xlsx').stem,k,'Closed clarification',v[:160])
-    for c,row in [('2','Service bearing and movement: D + L'),('2','Shear and flexure: 1.2D + 1.6L'),('2','Sliding: 0.6D + W'),('2','Eccentricity: D + L + W'),('2','Uplift: wind'),('3','Middle third: B/6'),('3','Base friction: 2/3 phi, no passive credit'),('3','Uplift: 0.6 times permanent resistance')]:
+    for c,row in [('2','Service bearing and movement: D + L'),('2','One-way and two-way footing shear and flexure: 1.2D + 1.6L'),('2','Sliding: 0.6D + W'),('2','Eccentricity: D + L + W'),('2','Uplift: wind'),('3','Middle third: B/6'),('3','Base friction: 2/3 phi, no passive credit'),('3','Uplift: 0.6 times permanent resistance')]:
         cite(one('*load_combination*.docx').stem,c,'Load and stability',row)
     cite('UFC 3-301-01','2-4.3','Load combinations','structural load memo')
     cite(one('*bid_schedule*.xlsx').stem,'unit_prices','Concrete, steel, excavation, backfill, dewatering',str((concrete,prices)),'USD')
@@ -199,7 +202,7 @@ def foundations(root,dest,policy,brief_path):
     cite(one('*RFI*log*.xlsx').stem,'RFI-019','Midpoint layer thickness',.25,'ft')
     cite(one('*RFI*log*.xlsx').stem,'RFI-019','Minimum compression integral depth',40,'ft',note='Use at least four widths.')
     cite(basis,'4','Common bearing elevation',1,'depth per pad')
-    cite(one('*load_combination*.docx').stem,'2','One-way shear, two-way shear and flexure','1.2D + 1.6L',note='Use factored strength reactions, not service loads.')
+
     if reg.max_row>97:raise ValueError('requirements exceed register limit')
     matrix=['# Campus feasibility | simulated alternatives','Direct footing costs exclude rig mobilisation, pad-wide dewatering and testing. Pad totals include dewatering and testing.']
     for pad,v in final.items():
