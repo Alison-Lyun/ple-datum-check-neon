@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-02T07:42:48Z",
+  "created": "2027-01-02T14:49:51Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "5b7eb74cca5e09faca6fbc67d4132fd1695f871ad766eb751203414ecd337029",
+    "tree": "5a3ffc3eae0d57dc4acb042297171a0e4d94e3579c7ec7901ab1a08544d8051f",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -47,7 +47,7 @@
       "hallscan07.py": "100644 358be60f86981020a996c4cafc68572a94f28c98",
       "harness.py": "100644 83845655b925ac135abf6689ed1eb75cdeaf07a0",
       "hydronics.py": "100644 86514fc8cf77307edacf90e8e1700683e9044263",
-      "inspect_archive.py": "100644 9f3deca549bcdcad81df2c3ac1c28e3f99372af7",
+      "inspect_archive.py": "100644 608f5e399c39235a44c5cdb09ebd5e778bad3414",
       "interval_flow.py": "100644 4e59f54617744683176a360fd4c29fe486b64963",
       "intervals.py": "100644 6183f623105d00b30b024d009caa512c1d756952",
       "issue.py": "100644 771c300489b5ff7e759249dcbf6649e4b37bc461",
@@ -71,7 +71,7 @@
       "plume_audit.py": "100644 6d536784d7a58aa383c24d754c4e90d2120f5c74",
       "plume_flow.py": "100644 0e076980fd8af26016941895e5617ab2bdaadd8b",
       "preview.py": "100644 9b87ce6a62f12737d2b079eec9fabecac3bcddb4",
-      "proof.py": "100644 05d81a8cb4aea2e8eada2fe319323323bc806f71",
+      "proof.py": "100644 f38c5251f4845d2e6e34fac57da088c85b1f2f7d",
       "quantities.py": "100644 9c83cb54da7b5d01f6d72a72a0a514a7f940d1a4",
       "queue_evidence.py": "100644 21a4d3bc1ce99e49122642023ddf71c9dfc0d07c",
       "raster.py": "100644 a9abc86ea6b068b403f56999d7d9d19b4f35b405",
@@ -86,7 +86,7 @@
       "review_questions.py": "100644 3192a72651eec7a2c182ee10040a22af55a385ee",
       "roof.py": "100644 4bee2c39bf66cffd93f3cd1c5c6d9db9ee8aa98d",
       "roots.py": "100644 52f372961767f784b3e1abe85e07b15524e0ffba",
-      "seismic.py": "100644 9aa0af4667ebf9dc4d3164ec8cd8a961a27183ec",
+      "seismic.py": "100644 9eedf758bb8c6664e7160773b14fa68f4f1da36b",
       "serve.py": "100644 c601f900a6a631f838afea4815ad5eb025acf778",
       "sheets.py": "100644 ce95d65e1c8cb53f004435e91192df7b592bdb27",
       "shortform.py": "100644 1c7e0a2efb4df17ee7cd0844b2307806b94c9f61",
@@ -109,6 +109,7 @@
       "test_outputs.py": "100644 5c2aabc6beb89d1db7f1da79afcba80edee4f156",
       "test_overflow.py": "100644 399b4521fd4c4854408978dc707efbf5955860cf",
       "test_packages.py": "100644 391aa6fb85048af193c436a45c51405539e974c4",
+      "test_reference_rows.py": "100644 166f39173c26421655a9576a5f09c4bb25f3f002",
       "test_relative.py": "100644 9917d958b098edeafaaf1191317d10b5b08e79da",
       "test_repair.py": "100644 4e74bebd7c71ab3c4f124c9f7160d919cbf7fa6f",
       "test_series.py": "100644 12a4b84f9c809849333494b91512a63b0413eb52",
@@ -128,7 +129,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "1ed885ed2f51c926b1771eab810b3f3689a6fef4",
+    "commit": "f05d626a65ef4e6797f7e68a1ef3e70061f06d98",
     "dirty": false
   },
   "tasks": {
@@ -384,20 +385,6 @@
       "deleted": [],
       "skipped": []
     },
-    "seismic-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "seismic-diaphragm-shear",
-      "trial": "seismic-diaphragm-shear__AYK5jAY",
-      "ended": "ok",
-      "reward": 0.351261,
-      "tree": "68bda2ec79514da1162d9da26ba539464605fcec26cea2d9f0aef0ca77bd1261",
-      "files": {
-        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "d8bd4b6fcffe56e117a64b4406205ec0e0a8e54b"
-      },
-      "final_message": "adec20aa49e703a7ade49c1cd5a15370be0e7dc3",
-      "deleted": [],
-      "skipped": []
-    },
     "data-hall-device-takeoff": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "data-hall-device-takeoff",
@@ -469,16 +456,30 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "wind-diaphragm-shear",
       "trial": "wind-diaphragm-shear__3YzdSxN",
       "ended": "ok",
       "reward": 0.303175,
       "tree": "5b7eb74cca5e09faca6fbc67d4132fd1695f871ad766eb751203414ecd337029",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "ee52052fd2b0c0fde8e8670aea076e06996b728e"
       },
       "final_message": "4b965c7e65e239a57e0d1cb7e586112571240578",
+      "deleted": [],
+      "skipped": []
+    },
+    "seismic-diaphragm-shear": {
+      "run": "seismic-diaphragm-shear",
+      "trial": "seismic-diaphragm-shear__JtMFaAv",
+      "ended": "ok",
+      "reward": 0.363025,
+      "tree": "5a3ffc3eae0d57dc4acb042297171a0e4d94e3579c7ec7901ab1a08544d8051f",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "d54d099a6483b22705c3f7b88555f00761463ba1"
+      },
+      "final_message": "8ce6a3b04110b1e322eaea666befdfb79717f5ba",
       "deleted": [],
       "skipped": []
     }

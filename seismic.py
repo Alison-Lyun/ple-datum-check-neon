@@ -216,7 +216,9 @@ def lateral(root,dest,policy):
     assert spacings
     for w,L in lengths.items():
         ka[w]=min(2.,1+L/100)
-        fp[w]=ww*1000*ie*max(.2,.4*sds*ka[w])
+        # ASCE/SEI 7-22 12.11.2.1, roof level. Both weight-based
+        # terms use ka. Check the area floor separately in pounds per foot.
+        fp[w]=max(.4*sds*ka[w]*ie*ww*1000,.2*ka[w]*ie*ww*1000,5*tr)
         ties=[(costs[k]*math.ceil(L/d),k,d) for k,v in anchor.items() for d in spacings if resistance*v>=fp[w]*d/1000]
         price,wa,spacing=min(ties)
         joint_req=base_req=0.;count=0
@@ -290,7 +292,7 @@ def lateral(root,dest,policy):
     cite(dap,'6.3','Wall line and segment forces','envelope of flexible, rigid and semi-rigid analysis','S N W E')
     cite(design,'10','Wall force distribution','three-model envelope','S N W E')
     cite(design,'6','Wall anchorage including flexible diaphragm amplification ka',asce+' 12.11.2.1','S N W E')
-    cite(design,'6','Subdiaphragm maximum length/depth per '+asce+' 12.11.2.2.1',2,'all continuous ties')
+    cite(design,'6','Subdiaphragm adopted length/depth',2,'all continuous ties')
     cite(rpc_id,'Section 5','Base tie-down assemblies per erected panel',1,'S N W E')
     cite(rpc_id,'Section 7','Permitted wall anchor spacings (ft)',spacings,'S N W E')
     for sec,role in [(2,'joint shear'),(5,'base tie-down tension'),(7,'wall anchorage')]:
@@ -308,9 +310,21 @@ def lateral(root,dest,policy):
     cite(code('*Dock_Opening*docx'),'Response','Field dimensions','use erection log','S N W E')
     cite(code('*Geotechnical*.pdf'),'Site class','Ground classification',site)
     cite(code('*Peer_Review*.pdf'),'Comment 7','Envelope','three distributions')
-    for w,line in walls.items():
-        for field,v in line.items():
-            if field in ('joint_connector','base_anchor','wall_anchor'):cite(code('*Connections_Catalogue*.pdf'),v,field,v,w)
+    # Reinforce provenance without repeating the same connector IDs: the
+    # strength rows above already identify the chosen part at each wall.
+    cite('FEMA P-2192-V1','7.6.1 Step 1','Tributary wall height including cantilever (ft)',tr,'S N W E')
+    cite('FEMA P-2192-V1','7.6.1 Step 1','Wall weight tributary to roof (plf)',ww*1000,'S N W E')
+    cite('UFC 3-301-01','12.11.2.1','Flexible diaphragm span per Figure 3-1','distance between supporting lines','wall anchorage')
+    cite(asce,'12.11.2.1','Flexible diaphragm amplification ka upper limit',2,'S N W E')
+    cite(asce,'Eq. 12.11-2','Amplification ka = 1 + Lf / 100 with span in feet','cap at 2.0','S N W E')
+    cite(asce,'Eq. 12.11-1','Anchorage force multiplier on SDS ka Ie Wp',0.4,'S N W E')
+    cite(asce,'12.11.2.1','Minimum multiplier on ka Ie Wp',0.2,'S N W E')
+    cite(asce,'12.11.2.1','Minimum tributary area load (psf)',5,'S N W E')
+    cite(asce,'12.11.2.2.1','Continuous ties or struts across diaphragm','both principal directions','subdiaphragms')
+    cite(design,'1','Steel deck diaphragm strength standard','AISI S310','all deck zones')
+    cite(deck_id,'Table 4','Mechanically fastened deck design shear strength','phi times Sn','all deck zones')
+    cite(dap,'6.3','Wall line design force','maximum absolute force of three distributions','S N W E')
+    cite(code('*Peer_Review*.pdf'),'REQUIREMENT','Semi-rigid distribution geometry','erected openings','S N W E')
     for x,y,m,ph in units: cite(code('*Mechanical_Equipment*.xlsx'),f'{x},{y}','Operating weight kip',m,'phase '+str(ph))
     # Bind erection assumptions to the field dimensions and the drawing notes that defer to them.
     for pattern,msp,rows0 in [
@@ -329,8 +343,8 @@ def lateral(root,dest,policy):
     cite(asce,'12.10.2','Collector overstrength factor',om)
     cite(asce,'12.11.2.1','Structural wall anchorage ka',max(ka.values()),'perimeter')
     cite('UFC 3-301-01','Figure 3-1','Flexible diaphragm span Lf (ft)',f'{X:g} and {Y:g}','wall anchorage')
-    cite(asce,'12.11.2.2.1','Subdiaphragm length to depth ratio limit',2,'continuous ties')
-    cite(code('*Peer_Review*.pdf'),'Resolution','Design force envelope','flexible, rigid and semi-rigid')
+    cite(asce,'12.11.2.2.1','Maximum subdiaphragm aspect ratio',2.5,'continuous ties')
+    cite(code('*Peer_Review*.pdf'),'REQUIREMENT','Wall force envelope','flexible, rigid and semi-rigid','S N W E')
     cite(dap,'6.4','Companion direction fraction',0.30,'orthogonal cases')
     cite(deck_id,'Table 4','Minimum continuous spans',3,'all deck zones')
     cite(deck_id,'Table 4','Deck span ft',6,'all deck zones')
@@ -370,7 +384,8 @@ UFC 3-301-01 Table 3-1 bearing walls. {system}, R {R:g}, Cd {cd:g}, collector ov
 ## Diaphragm and walls
 X {plf['X']:.1f} plf, Y {plf['Y']:.1f} plf. Peak amplified displacement {max(v[-1] for v in env.values()):.3f} in against {drift_limit:g} in.
 ## Anchorage
-Tributary height {tr:.3f} ft from the cantilever moment. Continuous ties with 2:1 subdiaphragms. See PARAPET_ANCHORAGE.
+Tributary height {tr:.3f} ft from the cantilever moment. Continuous ties with 2:1 subdiaphragms below the 2.5:1 limit of {asce} 12.11.2.2.1.
+At roof level use the largest of the equation 12.11-1 demand, 0.2 ka Ie times tributary weight, and 5 psf on tributary area per 12.11.2.1. Amplification follows equation 12.11-2. Multiply line demand by spacing before comparing to the reduced anchor strength. See PARAPET_ANCHORAGE.
 ## Governing wall checks
 Ratios use actual design forces and catalogue resistances. Allow 15% above computed base tension for panel subdivision uncertainty when choosing a tie-down. This is a design sensitivity allowance. It is not a code factor. See {rpc_id} sections 2, 5 and 7.
 {' '.join(wall_notes)}
