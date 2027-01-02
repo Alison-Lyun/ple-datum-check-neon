@@ -1,11 +1,11 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-02T02:28:02Z",
+  "created": "2027-01-02T07:42:48Z",
   "harness": {
     "name": "datum-neon",
     "model_api": "openai-compatible/qwen25-7b",
-    "tree": "4624b99a659d14fba6c7538367d3bc74c6e4077635354ebadc12f793b9286025",
+    "tree": "5b7eb74cca5e09faca6fbc67d4132fd1695f871ad766eb751203414ecd337029",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -34,7 +34,7 @@
       "evidence.py": "100644 06f3fd3562e4fd26e0ad53d4caccca3f8ff26e8f",
       "experiment_drawing.py": "100644 46df807af7e67b57b12080cc0bf05a680083b756",
       "experiment_formula.py": "100644 1981703c5a6f25d6713929d4f3159adb8f680353",
-      "facade.py": "100644 2e96ef2972559539ce11c7b59a0fe699f29072eb",
+      "facade.py": "100644 920ac4dfbb2f0464a4e012cd4d9f746a9e1ba420",
       "foam.py": "100644 0ddd72cf0b4cabfd33ee7b02baf67a6da27306b1",
       "footing.py": "100644 ae69bd5eead14a57f99bd598597a35a3aa759a3e",
       "hallbuilder07.py": "100644 657be962b924f07ddcc87e327bbcc41768bdc52e",
@@ -128,7 +128,7 @@
       "wire_export.py": "100644 eb62b9649a5542c99420e2f6fe6bffcea5d8864d",
       "workbook.py": "100644 eeb17f5334ae1b1840ec3f0d50703e3f4ce27d50"
     },
-    "commit": "509a5f349b87b4ab80cc5b80842501fa128216dc",
+    "commit": "1ed885ed2f51c926b1771eab810b3f3689a6fef4",
     "dirty": false
   },
   "tasks": {
@@ -440,20 +440,6 @@
       "deleted": [],
       "skipped": []
     },
-    "wind-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "wind-diaphragm-shear",
-      "trial": "wind-diaphragm-shear__4S2CPLM",
-      "ended": "ok",
-      "reward": 0.225397,
-      "tree": "b9014d3d59c668e2a190c21f293048d3656b1d177dc7d365130bba323e3c4cfc",
-      "files": {
-        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "48d4b252d8395dc29671667e9fba662abd209b2f"
-      },
-      "final_message": "4b965c7e65e239a57e0d1cb7e586112571240578",
-      "deleted": [],
-      "skipped": []
-    },
     "eor-review-corrections": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "eor-review-corrections",
@@ -469,16 +455,30 @@
       "skipped": []
     },
     "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "foundation-strategy",
       "trial": "foundation-strategy__trmQ84u",
       "ended": "ok",
       "reward": 0.834856,
       "tree": "4624b99a659d14fba6c7538367d3bc74c6e4077635354ebadc12f793b9286025",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "847fd4f0b463b7e2b69c8407bdec0a9a81a1cef1"
       },
       "final_message": "72ef89150266e4bd96b43ea7f40eb370ea11ddaf",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "run": "wind-diaphragm-shear",
+      "trial": "wind-diaphragm-shear__3YzdSxN",
+      "ended": "ok",
+      "reward": 0.303175,
+      "tree": "5b7eb74cca5e09faca6fbc67d4132fd1695f871ad766eb751203414ecd337029",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "ee52052fd2b0c0fde8e8670aea076e06996b728e"
+      },
+      "final_message": "4b965c7e65e239a57e0d1cb7e586112571240578",
       "deleted": [],
       "skipped": []
     }
